@@ -109,7 +109,10 @@ export default class RenderWorker {
 
   private readyWindow(): Promise<BrowserWindow> {
     this.ready ??= new Promise((resolve) => {
-      const window = openWindow('worker', { isThrottledInBackground: false });
+      const window = openWindow('worker', {
+        isThrottledInBackground: false,
+        onDevReload: () => this.restart('The engine code changed. Try again.'),
+      });
       this.window = window;
       const onStart = ({ sender }: IpcMainEvent) => {
         if (sender !== window.webContents) return;
@@ -117,15 +120,13 @@ export default class RenderWorker {
         resolve(window);
       };
       ipcMain.on(Channel.WorkerStart, onStart);
-      window.webContents.on('render-process-gone', () => {
-        this.running?.reject(new Error('The renderer crashed. Try again.'));
-        this.close();
-      });
+      window.webContents.on('render-process-gone', () => this.restart('The renderer crashed. Try again.'));
     });
     return this.ready;
   }
 
-  private close(): void {
+  private restart(reason: string): void {
+    this.running?.reject(new Error(reason));
     this.window?.destroy();
     this.window = null;
     this.ready = null;

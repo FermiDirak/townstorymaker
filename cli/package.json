@@ -11,6 +11,7 @@
   "scripts": {
     "tsmaker": "bun src/index.ts",
     "build": "bun run typecheck && bun build src/index.ts --target node --outfile out/tsmaker.js",
+    "add-command": "chmod +x out/tsmaker.js && ln -sf \"$PWD/out/tsmaker.js\" \"$(dirname \"$(command -v bun)\")/tsmaker\"",
     "typecheck": "tsc --noEmit",
     "test": "bun test . ../shared"
   },

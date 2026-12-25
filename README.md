@@ -48,7 +48,7 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 
 **You provide:**
 
-- `script.md`: the story in plain prose. The agent never changes your words.
+- `script.md`: the story in plain prose. The agent never changes your words, but it can help you write them if you ask.
 - A voice: your own recording, or a command that runs the text-to-speech service of your choice. On a Mac, the built-in voice works without any setup.
 - Music you have the rights to use (optional).
 
@@ -56,7 +56,7 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 
 ## How it works
 
-1. You give your agent `script.md`.
+1. You create a project in the app, then copy a prompt from it into your agent. It starts from your story, or helps you write one.
 2. It writes `direction.md`, a one-page plan for the cast, places and key moments. You approve it.
 3. It builds the shots, checking screenshots as it goes. Timing is estimated until there's a voice.
 4. You watch and tell your agent what to change, such as "shot 12, hold longer".
@@ -67,6 +67,7 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 ```
 my-episode/
   AGENTS.md        instructions for your agent
+  story-guide.md   how it helps you write, if you ask
   script.md        the words (yours)
   direction.md     the plan (agent writes, you approve)
   episode.json     the edit: which shots play, in what order
@@ -128,7 +129,13 @@ Word timings come from the pauses in the audio and the length of each word, not 
 
 ## The app
 
-One screen, for watching rather than editing:
+It opens on a start screen, where you create a project or open one. A project has three tabs:
+
+- **Editor:** watch the video.
+- **Prompts:** text to copy into your agent, to start a video, change a shot or review the whole thing.
+- **Assets:** a placeholder for now. It will show the project's actors, places, props and sounds.
+
+The Editor is for watching rather than editing:
 
 - **Video:** the 9:16 preview.
 - **Script:** highlights as it plays. Click a word to jump to it.
@@ -184,12 +191,12 @@ With [Bun](https://bun.sh) installed, build both parts:
 
 ```sh
 (cd client && bun install && bun run build)
-(cd cli && bun install && bun run build && bun link)
+(cd cli && bun install && bun run build && bun run add-command)
 ```
 
-`bun link` adds the `tsmaker` command to your terminal. It starts the app by itself when it needs to.
+`add-command` adds `tsmaker` to your terminal, next to `bun`. It starts the app by itself when it needs to.
 
-- `client/` is the app and the engine. `bun run dev` opens it and reloads as you edit.
+- `client/` is the app and the engine. `bun run dev` opens it and reloads as you edit, staying on the same project and shot. Restart it after changing dependencies or `electron.vite.config.ts`.
 - `cli/` is the `tsmaker` command. Run it from source with `bun run tsmaker`.
 - `shared/` is what both use: the project format, the timeline and the word timing.
 

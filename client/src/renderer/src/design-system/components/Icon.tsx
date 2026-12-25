@@ -8,6 +8,8 @@ export enum IconName {
   SafeArea = 'safeArea',
   Export = 'export',
   Warning = 'warning',
+  Copy = 'copy',
+  Check = 'check',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -17,6 +19,8 @@ const PATHS: Record<IconName, string> = {
   [IconName.Next]: 'M4.5 3.5v9l6-4.5zM12 3.5v9',
   [IconName.SafeArea]: 'M4.5 1.5h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 11h9M10 5v3.5',
   [IconName.Export]: 'M8 10V2.5M5 5.2l3-2.9 3 2.9M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3',
+  [IconName.Copy]: 'M6 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1zM10.5 3V2.5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1V9a1 1 0 0 0 1 1',
+  [IconName.Check]: 'M3 8.5 6.5 12 13 4.5',
   [IconName.Warning]: 'M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1',
 };
 

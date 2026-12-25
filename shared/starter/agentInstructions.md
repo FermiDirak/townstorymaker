@@ -5,6 +5,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 ## Files
 
 - `script.md`: the story. It belongs to the user, so never change its words. If a line doesn't work on screen, tell them.
+- `story-guide.md`: how to help with the story. Read it only if the user asks for that. Then you may write `script.md`, once they approve the words.
 - `direction.md`: your one-page plan for the cast, places and key moments.
 - `episode.json`: which shots play, in what order, and over which words.
 - `shots/<id>.ts`: exactly what each shot looks like.

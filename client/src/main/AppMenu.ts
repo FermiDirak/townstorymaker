@@ -1,10 +1,10 @@
 import {
-  app, dialog, Menu, type MenuItemConstructorOptions,
+  app, Menu, type MenuItemConstructorOptions,
 } from 'electron';
 import { basename, dirname } from 'node:path';
-import errorMessage from '../../../shared/errorMessage';
 import type RecentProjects from './RecentProjects';
 import type Viewer from './Viewer';
+import attempt from './attempt';
 
 type MenuAction = () => void | Promise<void>;
 
@@ -62,24 +62,13 @@ export default class AppMenu {
         return AppMenu.item(label, () => this.viewer.open(folder));
       }),
       ...(folders.length > 0 ? [{ type: 'separator' as const }] : []),
-      AppMenu.item('Clear Menu', () => {
-        this.recentProjects.clear();
-        this.update();
-      }, { enabled: folders.length > 0 }),
+      AppMenu.item('Clear Menu', () => this.viewer.clearRecentProjects(), { enabled: folders.length > 0 }),
     ];
   }
 
   private static item(
     label: string, action: MenuAction, options: MenuItemConstructorOptions = {},
   ): MenuItemConstructorOptions {
-    return { ...options, label: label.replaceAll('&', '&&'), click: () => void AppMenu.run(action) };
-  }
-
-  private static async run(action: MenuAction): Promise<void> {
-    try {
-      await action();
-    } catch (error) {
-      dialog.showErrorBox("That didn't work", errorMessage(error));
-    }
+    return { ...options, label: label.replaceAll('&', '&&'), click: () => void attempt(action) };
   }
 }

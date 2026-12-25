@@ -1,32 +1,46 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { ExportStatus } from '../../bridge/bridge';
+import { spokenForm } from '../../../../shared/Script';
+import type { ExportStatus, RecentProject } from '../../bridge/bridge';
 import { Button, colors } from './design-system';
 import type EpisodePlayer from './episode/EpisodePlayer';
+import { ShotStatus } from './episode/EpisodePlayer';
 import studioBridge from './studioBridge';
+import { EditorPage } from './studio/EditorPage';
+import { HomePage } from './studio/HomePage';
 import { Message } from './studio/Message';
-import { PreviewPanel } from './studio/PreviewPanel';
-import { ScriptPanel } from './studio/ScriptPanel';
-import { ShotStrip } from './studio/ShotStrip';
+import { PromptsPage } from './studio/PromptsPage';
 import { StatusBar } from './studio/StatusBar';
+import { TabBar } from './studio/TabBar';
 import { WindowHeader } from './studio/WindowHeader';
-import usePlayerKeys from './studio/usePlayerKeys';
+import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
 const { viewer } = studioBridge;
 
 export function App({ player }: { player: EpisodePlayer }) {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
+  const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const { folder, stage, error } = state;
-  usePlayerKeys(player);
+  const shots = stage?.timeline.shots ?? [];
+  const previews = Object.values(state.previews);
+  const { page, isVideoNew, showPage } = useStudioPage({
+    folder,
+    isEmpty: stage !== null && shots.length === 0,
+    isWatchable: previews.some(({ status }) => status === ShotStatus.Ready),
+  });
 
   useEffect(() => {
     viewer.onProject((update) => {
       if (update) void player.load(update);
       else player.close();
     });
-    viewer.onGo((shotId) => player.go(shotId));
+    viewer.onGo((shotId) => {
+      player.go(shotId);
+      showPage(StudioPage.Editor);
+    });
     viewer.onExportStatus(setExportStatus);
+    viewer.onRecentProjects(setRecentProjects);
     viewer.start();
   }, [player]);
 
@@ -35,43 +49,63 @@ export function App({ player }: { player: EpisodePlayer }) {
     stage && error,
     ...(stage?.timeline.problems.map(({ message }) => message) ?? []),
   ].filter((problem) => typeof problem === 'string');
+  const shot = shots[state.shotIndex];
 
   return (
     <View style={styles.window}>
       <WindowHeader
         title={stage?.episode.title ?? 'TownStorymaker Studio'}
         exportStatus={exportStatus}
-        isExportable={stage !== null && stage.episode.shots.length > 0}
+        isExportable={shots.length > 0}
         onExport={viewer.exportVideo}
         onShowExport={viewer.showExport}
-      />
-      {folder === null && (
-        <Message title="No project open" detail="Ask your agent to run “tsmaker open”, or pick a project folder.">
-          <Button label="Open a project" onPress={viewer.chooseProject} />
-        </Message>
+      >
+        {folder !== null && (
+          <TabBar
+            tabs={[
+              { id: StudioPage.Editor, label: 'Editor', isNew: isVideoNew },
+              { id: StudioPage.Prompts, label: 'Prompts' },
+              { id: StudioPage.Assets, label: 'Assets' },
+            ]}
+            selectedId={page}
+            onSelect={showPage}
+          />
+        )}
+      </WindowHeader>
+      {folder === null && recentProjects && (
+        <HomePage
+          recentProjects={recentProjects}
+          onCreate={viewer.createProject}
+          onChoose={viewer.chooseProject}
+          onOpen={viewer.openRecentProject}
+        />
       )}
-      {folder !== null && !stage && (
-        <Message title="Can't show this project" detail={error ?? ''} isError>
-          <Button label="Open another project" onPress={viewer.chooseProject} />
-        </Message>
+      {folder !== null && page === StudioPage.Editor && (stage
+        ? <EditorPage player={player} state={state} stage={stage} />
+        : (
+          <Message title="Can't show this project" detail={error ?? ''} isError>
+            <Button label="Open another project" onPress={viewer.chooseProject} />
+          </Message>
+        )
       )}
-      {stage && (
-        <>
-          <View style={styles.panels}>
-            <PreviewPanel player={player} state={state} stage={stage} />
-            <ScriptPanel player={player} state={state} stage={stage} />
-          </View>
-          {stage.episode.shots.length > 0 && (
-            <ShotStrip player={player} state={state} shots={stage.timeline.shots} />
-          )}
-          <StatusBar previews={Object.values(state.previews)} problems={problems} />
-        </>
+      {folder !== null && page === StudioPage.Prompts && (
+        <PromptsPage
+          key={folder}
+          folder={folder}
+          isStarted={shots.length > 0}
+          currentShot={shot
+            ? { shotId: shot.shotId, word: spokenForm(shot.words[state.wordIndex]?.text ?? '') || null }
+            : null}
+        />
       )}
+      {folder !== null && page === StudioPage.Assets && (
+        <Message title="Assets are coming soon" detail="This project's actors, places, props and sounds will show up here." />
+      )}
+      {shots.length > 0 && <StatusBar previews={previews} problems={problems} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   window: { flex: 1, backgroundColor: colors.canvas },
-  panels: { flex: 1, minHeight: 0, flexDirection: 'row' },
 });

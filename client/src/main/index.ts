@@ -2,20 +2,46 @@ import { app, session } from 'electron';
 import { join } from 'node:path';
 import AppMenu from './AppMenu';
 import CommandServer from './CommandServer';
+import DevSession from './DevSession';
 import ProjectAssets from './ProjectAssets';
 import RecentProjects from './RecentProjects';
 import RenderWorker from './RenderWorker';
 import StudioCommands from './StudioCommands';
 import Viewer from './Viewer';
+import attempt from './attempt';
+import devServerURL from './devServerURL';
 
 const BACKGROUND_FLAG = '--background';
 const DEAD_PROXY = 'http://127.0.0.1:9';
 const IDLE_CHECK_MS = 60_000;
 const IDLE_CHECKS_BEFORE_QUIT = 10;
+const DEV_RESTART_TIMEOUT_MS = 5000;
+const DEV_RESTART_POLL_MS = 50;
 
 app.setName('TownStorymaker Studio');
 if (process.env.TSMAKER_HOME) app.setPath('userData', join(process.env.TSMAKER_HOME, 'app'));
 ProjectAssets.registerScheme();
+
+async function isOnlyInstance(): Promise<boolean> {
+  const deadline = Date.now() + (devServerURL ? DEV_RESTART_TIMEOUT_MS : 0);
+  while (!app.requestSingleInstanceLock()) {
+    if (Date.now() >= deadline) return false;
+    await new Promise((resolve) => { setTimeout(resolve, DEV_RESTART_POLL_MS); });
+  }
+  return true;
+}
+
+async function resumeDevSession(viewer: Viewer): Promise<void> {
+  const session = new DevSession(join(app.getPath('userData'), 'dev-session.json'), process.ppid);
+  let resuming = session.restore();
+  app.on('before-quit', () => {
+    session.save(resuming ?? { folder: viewer.folder, shotId: viewer.position?.shotId ?? null });
+    app.exit();
+  });
+  if (resuming?.folder) await viewer.open(resuming.folder);
+  if (resuming?.shotId) await viewer.go(resuming.shotId).catch(() => {});
+  resuming = null;
+}
 
 async function start(): Promise<void> {
   await session.defaultSession.setProxy({ mode: 'fixed_servers', proxyRules: DEAD_PROXY });
@@ -35,14 +61,15 @@ async function start(): Promise<void> {
 
   assets.serve();
   server.listen();
-  app.on('activate', () => viewer.openLastProject());
+  app.on('activate', () => viewer.show());
   app.on('second-instance', (_event, args) => {
-    if (!args.includes(BACKGROUND_FLAG)) viewer.openLastProject();
+    if (!devServerURL && !args.includes(BACKGROUND_FLAG)) viewer.show();
   });
   app.on('will-quit', () => server.close());
 
   if (!process.argv.includes(BACKGROUND_FLAG)) {
-    viewer.openLastProject();
+    if (devServerURL) await attempt(() => resumeDevSession(viewer));
+    viewer.show();
     return;
   }
   app.dock?.hide();
@@ -52,7 +79,13 @@ async function start(): Promise<void> {
   }, IDLE_CHECK_MS);
 }
 
-if (app.requestSingleInstanceLock()) void app.whenReady().then(start);
-else app.quit();
+void isOnlyInstance().then(async (isOnly) => {
+  if (!isOnly) {
+    app.quit();
+    return;
+  }
+  await app.whenReady();
+  await start();
+});
 
 app.on('window-all-closed', () => {});

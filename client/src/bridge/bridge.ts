@@ -21,6 +21,12 @@ export interface ProjectUpdate {
   error: string | null;
 }
 
+export interface RecentProject {
+  folder: string;
+  name: string;
+  location: string;
+}
+
 export interface ViewerPosition {
   folder: string;
   shotId: string | null;
@@ -62,7 +68,11 @@ export interface StudioBridge {
     onGo(listener: (shotId: string) => void): void;
     onExportStatus(listener: (status: ExportStatus) => void): void;
     reportPosition(position: ViewerPosition): void;
+    onRecentProjects(listener: (projects: RecentProject[]) => void): void;
+    createProject(): void;
     chooseProject(): void;
+    openRecentProject(folder: string): void;
+    findInstallCommand(): Promise<string | null>;
     exportVideo(): void;
     showExport(): void;
   };
@@ -81,7 +91,11 @@ export enum Channel {
   Go = 'viewer:go',
   ExportStatus = 'viewer:exportStatus',
   Position = 'viewer:position',
+  RecentProjects = 'viewer:recentProjects',
+  CreateProject = 'viewer:createProject',
   ChooseProject = 'viewer:chooseProject',
+  OpenRecentProject = 'viewer:openRecentProject',
+  FindInstallCommand = 'viewer:findInstallCommand',
   ExportVideo = 'viewer:exportVideo',
   ShowExport = 'viewer:showExport',
   WorkerStart = 'worker:start',

@@ -10,10 +10,11 @@ interface ButtonProps {
   icon?: IconName;
   onPress?: () => void;
   isDisabled?: boolean;
+  isPrimary?: boolean;
 }
 
 export function Button({
-  label, icon, onPress, isDisabled = false,
+  label, icon, onPress, isDisabled = false, isPrimary = false,
 }: ButtonProps) {
   const { isHovered, hoverHandlers } = useHover();
   return (
@@ -22,7 +23,11 @@ export function Button({
       onPress={onPress}
       disabled={isDisabled}
       {...hoverHandlers}
-      style={[styles.button, isHovered && !isDisabled && styles.hovered]}
+      style={[
+        styles.button,
+        isPrimary && styles.primary,
+        isHovered && !isDisabled && (isPrimary ? styles.primaryHovered : styles.hovered),
+      ]}
     >
       {icon && <Icon name={icon} color="onButton" />}
       <Text color="onButton">{label}</Text>
@@ -41,4 +46,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.button,
   },
   hovered: { backgroundColor: colors.buttonHover },
+  primary: { backgroundColor: colors.accent },
+  primaryHovered: { backgroundColor: colors.accentHover },
 });

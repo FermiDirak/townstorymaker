@@ -8,11 +8,13 @@ import {
   basename, dirname, join, sep,
 } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectUpdate, type ViewerPosition,
+  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition,
 } from '../bridge/bridge';
 import Project from '../../../shared/Project';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
+import attempt from './attempt';
+import findInstallCommand from './findInstallCommand';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
@@ -61,14 +63,23 @@ export default class Viewer {
     this.listen(Channel.ViewerStart, () => {
       this.isStarted = true;
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
+      this.sendRecentProjects();
+      this.pendingShotId ??= this.position?.shotId ?? null;
       this.sendPendingShot();
     });
     this.listen(Channel.Position, (position: ViewerPosition) => {
       if (position.folder === this.folder) this.position = position;
     });
-    this.listen(Channel.ChooseProject, () => void this.chooseProject());
+    this.listen(Channel.CreateProject, () => void attempt(() => this.createProject()));
+    this.listen(Channel.ChooseProject, () => void attempt(() => this.chooseProject()));
+    this.listen(Channel.OpenRecentProject, (folder: string) => {
+      if (this.recentProjects.folders.includes(folder)) void attempt(() => this.open(folder));
+    });
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
     this.listen(Channel.ShowExport, () => this.showExport());
+    ipcMain.handle(Channel.FindInstallCommand, ({ sender }) => (
+      sender === this.window?.webContents ? findInstallCommand() : null
+    ));
   }
 
   get isOpen(): boolean {
@@ -130,13 +141,14 @@ export default class Viewer {
   closeProject(): void {
     this.reset();
     this.send(Channel.Project, null);
+    this.sendRecentProjects();
     this.onChange();
   }
 
-  openLastProject(): void {
-    const [lastFolder] = this.recentProjects.folders;
-    if (this.isOpen || this.folder !== null || lastFolder === undefined) this.show();
-    else void this.open(lastFolder);
+  clearRecentProjects(): void {
+    this.recentProjects.clear();
+    this.sendRecentProjects();
+    this.onChange();
   }
 
   async chooseProject(): Promise<void> {
@@ -219,6 +231,15 @@ export default class Viewer {
     this.send(Channel.Project, update);
     this.sendPendingShot();
     this.onChange();
+  }
+
+  private sendRecentProjects(): void {
+    const home = app.getPath('home') + sep;
+    this.send(Channel.RecentProjects, this.recentProjects.folders.map((folder): RecentProject => ({
+      folder,
+      name: basename(folder),
+      location: dirname(folder).replace(home, `~${sep}`),
+    })));
   }
 
   private sendPendingShot(): void {

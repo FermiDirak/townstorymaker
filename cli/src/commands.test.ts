@@ -39,7 +39,7 @@ function writeEpisode(manifest: unknown): void {
 test('new creates a project that other commands can use', async () => {
   expect(await run(root, 'new', 'no-sitting')).toBe('');
   const folder = join(root, 'no-sitting');
-  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'script.md']);
+  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'script.md', 'story-guide.md']);
   expect(JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))).toEqual({ version: 1, title: 'No Sitting', shots: [] });
   expect(await run(folder, 'check')).toBe('');
   expect(requests).toEqual([{ command: 'check', folder }]);

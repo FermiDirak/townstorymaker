@@ -1,12 +1,19 @@
-import { app, BrowserWindow, type BrowserWindowConstructorOptions } from 'electron';
+import { BrowserWindow, type BrowserWindowConstructorOptions } from 'electron';
 import { join } from 'node:path';
+import devServerURL from './devServerURL';
 
 interface PageOptions extends Omit<BrowserWindowConstructorOptions, 'webPreferences'> {
   isThrottledInBackground?: boolean;
+  onDevReload?: (window: BrowserWindow) => void;
 }
 
 export default function openWindow(
-  page: 'viewer' | 'worker', { isThrottledInBackground = true, ...options }: PageOptions,
+  page: 'viewer' | 'worker',
+  {
+    isThrottledInBackground = true,
+    onDevReload = ({ webContents }) => webContents.reload(),
+    ...options
+  }: PageOptions,
 ): BrowserWindow {
   const window = new BrowserWindow({
     ...options,
@@ -21,9 +28,11 @@ export default function openWindow(
   });
   window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  window.webContents.on('will-navigate', (event) => event.preventDefault());
-  const devServerURL = process.env.ELECTRON_RENDERER_URL;
-  if (devServerURL && !app.isPackaged) void window.loadURL(`${devServerURL}#${page}`);
+  window.webContents.on('will-navigate', (event) => {
+    event.preventDefault();
+    if (devServerURL && event.url === window.webContents.getURL()) onDevReload(window);
+  });
+  if (devServerURL) void window.loadURL(`${devServerURL}#${page}`);
   else void window.loadFile(join(import.meta.dirname, '../renderer/index.html'), { hash: page });
   return window;
 }
