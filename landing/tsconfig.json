@@ -21,7 +21,21 @@
         "name": "next"
       }
     ],
-    "allowJs": true
+    "allowJs": true,
+    "paths": {
+      "@engine/*": [
+        "../client/src/engine/*"
+      ],
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "three": [
+        "./node_modules/@types/three"
+      ],
+      "three/addons/*": [
+        "./node_modules/@types/three/examples/jsm/*"
+      ]
+    }
   },
   "include": [
     "next-env.d.ts",
@@ -29,7 +43,8 @@
     "components",
     "next.config.ts",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "town"
   ],
   "exclude": [
     "node_modules",

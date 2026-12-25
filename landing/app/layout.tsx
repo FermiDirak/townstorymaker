@@ -5,7 +5,7 @@ import './globals.css';
 
 const nunito = Nunito({ subsets: ['latin'], variable: '--font-nunito' });
 
-const title = 'TownStorymaker: write a story, get an “In this town” video';
+const title = 'TownStoryMaker: write a story, get an “In this town” video';
 const description = 'A Mac app that turns your script into a vertical “In this town” video. Your coding agent builds the shots. $19.99, paid once.';
 
 export const metadata: Metadata = {

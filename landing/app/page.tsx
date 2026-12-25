@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
 import Film from '../components/Film';
+import LawMaker from '../components/LawMaker';
 import Phone from '../components/Phone';
+import Town from '../components/Town';
 
 const PRICE = '$19.99';
 
@@ -13,26 +15,18 @@ const samples = [
 
 const steps = [
   {
-    still: 'write-down',
-    alt: 'A blocky character in a yellow shirt holding a page that says My Idea',
     title: 'Write the story',
     text: 'One ridiculous rule, a few short paragraphs, plain words. If you’re stuck, your agent can pitch five ideas. It never changes a line you wrote.',
   },
   {
-    still: 'built-street',
-    alt: 'A small robot standing in front of a street of houses',
     title: 'Your agent builds the town',
     text: 'It plans the cast and places, you approve the plan, and it builds every shot in 3D. Cuts and captions follow the voice, word by word.',
   },
   {
-    still: 'hold-that',
-    alt: 'The writer in a red chair, giving the robot directions in the rain',
     title: 'Ask for changes',
     text: 'Watch it in the app and say what’s wrong. “Shot 12, hold longer” is a complete instruction.',
   },
   {
-    still: 'famous',
-    alt: 'The whole town cheering on a stage',
     title: 'Export and post',
     text: 'You get a 1080 × 1920 MP4 at 30 frames a second, ready for TikTok, Reels and Shorts. The videos you make are yours.',
   },
@@ -60,36 +54,47 @@ const questions = [
 export default function Page() {
   return (
     <>
-      <header className="top">
-        <span className="wordmark">TownStorymaker</span>
-        <a href="#buy">Buy for {PRICE}</a>
-      </header>
-
       <main>
-        <section className="hero">
-          <div className="hero-film"><Film name="trailer" title="The TownStorymaker trailer" isEager /></div>
-          <h1>In this town, nobody edits videos.</h1>
-          <p className="lede">
-            You write a short story. Your coding agent turns it into an “In this town” video, with a cast, a street and a Mayor.
-          </p>
-          <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
-          <p className="terms">For Mac. Pay once.</p>
-        </section>
+        <Town mood="day">
+          <header className="top">
+            <span className="wordmark">TownStoryMaker</span>
+            <a href="#buy">Buy for {PRICE}</a>
+          </header>
+          <section className="hero">
+            <div className="hero-film"><Film name="trailer" title="The TownStoryMaker trailer" isEager /></div>
+            <h1>In this town, nobody edits videos.</h1>
+            <p className="lede">You write a short story. Your coding agent turns it into an “In this town” video. For Mac, paid once.</p>
+            <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
+          </section>
+        </Town>
 
-        <section className="street" aria-labelledby="samples">
-          <h2 id="samples">Three stories from town</h2>
-          <p>Each one was written as a script and made in TownStorymaker. Tap one for sound.</p>
+        <section className="samples" aria-labelledby="samples">
+          <div className="samples-title">
+            <h2 id="samples">Three towns.<br />Three terrible laws.</h2>
+            <p>Every one of these started as a page of plain writing. Tap a phone for sound.</p>
+          </div>
           <ul className="phones">
             {samples.map((sample) => <Phone key={sample.name} {...sample} />)}
           </ul>
         </section>
 
-        <section className="how" aria-labelledby="how">
-          <h2 id="how">You write it. The town acts it out.</h2>
+        <section className="law-section" aria-labelledby="law"><LawMaker /></section>
+
+        <section className="studio" aria-labelledby="studio">
+          <h2 id="studio">Your agent does the work.<br />You sit in the big chair.</h2>
+          <div className="window">
+            <span className="lights" aria-hidden="true"><i /><i /><i /></span>
+            <Image
+              src="/stills/studio.jpg"
+              alt="TownStoryMaker Studio, with the video on the left, the script on the right and every shot along the bottom"
+              width={2560}
+              height={1720}
+              sizes="(max-width: 1240px) 94vw, 1160px"
+            />
+          </div>
           <ol>
-            {steps.map(({ still, alt, title, text }) => (
-              <li key={still}>
-                <Image src={`/stills/${still}.jpg`} alt={alt} width={1000} height={563} sizes="(max-width: 760px) 92vw, 540px" />
+            {steps.map(({ title, text }) => (
+              <li key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
@@ -109,19 +114,21 @@ export default function Page() {
           </dl>
         </section>
 
-        <section className="buy-section" id="buy" aria-labelledby="buy-title">
-          <div className="sign">
-            <h2 id="buy-title">Now entering<br />your town</h2>
-            <p className="price">{PRICE}</p>
-            <p>The Studio app for Mac, the command-line tool your agent uses, and a starter town with its cast.</p>
-            <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
-          </div>
-          <div className="posts" aria-hidden="true" />
-        </section>
+        <Town mood="night">
+          <section className="buy-section" id="buy" aria-labelledby="buy-title">
+            <div className="sign">
+              <h2 id="buy-title">Now entering<br />your town</h2>
+              <p className="price">{PRICE}</p>
+              <p>The Studio app for Mac, the command-line tool your agent uses, and a starter town with its cast.</p>
+              <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
+            </div>
+            <div className="posts" aria-hidden="true" />
+          </section>
+        </Town>
       </main>
 
       <footer>
-        <span>TownStorymaker</span>
+        <span>TownStoryMaker</span>
         <span>It is illegal to ask the Mayor about the umbrella.</span>
       </footer>
     </>

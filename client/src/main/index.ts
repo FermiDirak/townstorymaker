@@ -1,5 +1,6 @@
 import { app, session } from 'electron';
 import { join } from 'node:path';
+import icon from '../../resources/icon.png?asset';
 import AppMenu from './AppMenu';
 import CommandServer from './CommandServer';
 import DevSession from './DevSession';
@@ -85,6 +86,7 @@ void isOnlyInstance().then(async (isOnly) => {
     return;
   }
   await app.whenReady();
+  if (!app.isPackaged) app.dock?.setIcon(icon);
   await start();
 });
 
