@@ -14,6 +14,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: tsmaker:",
   "font-src 'self' data:",
+  'media-src blob:',
   'connect-src tsmaker: data: blob:',
 ].join('; ');
 

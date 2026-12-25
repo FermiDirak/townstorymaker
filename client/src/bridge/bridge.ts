@@ -1,6 +1,6 @@
 import type { Voice } from '../../../shared/Voice';
 
-export interface CompiledShot {
+export interface CompiledCode {
   code: string | null;
   sourceMap: string | null;
   error: string | null;
@@ -12,11 +12,23 @@ export interface ProjectSnapshot {
   episodeText: string;
   scriptText: string;
   voice: Voice;
-  shots: Record<string, CompiledShot>;
+  shots: Record<string, CompiledCode>;
+}
+
+export interface AssetFile {
+  path: string;
+  modifiedAt: number;
+  compiled: CompiledCode | null;
+}
+
+export interface AssetLibrary {
+  assetURL: string;
+  files: AssetFile[];
 }
 
 export interface ProjectUpdate {
   folder: string;
+  library: AssetLibrary;
   snapshot: ProjectSnapshot | null;
   error: string | null;
 }

@@ -33,10 +33,14 @@ export default class FrameRenderer {
   draw(shotScene: ShotScene, time: number): void {
     const { width, height } = this.canvas;
     shotScene.evaluate(time);
-    this.renderer.render(shotScene.scene, shotScene.camera.lens);
-    this.context.drawImage(this.renderer.domElement, 0, 0, width, height);
+    this.drawScene(shotScene.scene, shotScene.camera.lens);
     const caption = captionAt(shotScene.shot, shotScene.shot.start + time);
     if (caption) drawCaption(this.context, caption, width, height);
+  }
+
+  drawScene(scene: THREE.Scene, lens: THREE.Camera): void {
+    this.renderer.render(scene, lens);
+    this.context.drawImage(this.renderer.domElement, 0, 0, this.canvas.width, this.canvas.height);
   }
 
   dispose(): void {

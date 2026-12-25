@@ -9,8 +9,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 - `direction.md`: your one-page plan for the cast, places and key moments.
 - `episode.json`: which shots play, in what order, and over which words.
 - `shots/<id>.ts`: exactly what each shot looks like.
-- `cast/`, `sets/`, `props/`: characters, places and objects that shots share.
-- `audio/`: music, sound effects and recordings.
+- `assets/`: everything shots share: characters, places, objects, models, music, sounds and recordings. One file per thing, named after it. Look here before making something new. Export a function for each thing that works without any options, so the user can see it in the app's Assets tab.
 - `.tsmaker/`: generated. Don't edit it.
 
 ## Steps
@@ -19,7 +18,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 2. Run `tsmaker open` so the user can watch the video come together.
 3. Add the shots to `episode.json`. Run `tsmaker check` to confirm they cover the script.
 4. Run `tsmaker voice`, so shots are built to their real timing.
-5. Write the cast and sets first, then one shot at a time. Look at each with `tsmaker look <id>`, open the picture, and fix what's wrong.
+5. Make the characters and places first, then one shot at a time. Look at each with `tsmaker look <id>`, open the picture, and fix what's wrong.
 6. Look at the whole video on one sheet with `tsmaker look`. Fix what's unclear or repetitive.
 7. Run `tsmaker check` and fix every error. Warnings can be deliberate, such as a face hidden until a reveal.
 
@@ -30,7 +29,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 - Use close shots for reactions and wide ones for the town. Don't repeat the same framing twice in a row.
 - People change pose or face at least once in most shots. Acting is snappy: hit a pose and hold it.
 - Keep faces above the captions, which sit about 70% of the way down.
-- The same person, place and prop look the same in every shot. That's why they live in shared files.
+- The same person, place and prop look the same in every shot. That's why they live in `assets/`.
 - Let the twist land. Plant its clues without pointing at them.
 
 ## episode.json
@@ -40,7 +39,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
   "version": 1,
   "title": "No Sitting",
   "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
-  "music": [{ "file": "audio/loop.mp3", "from": "town-standing", "to": "except-me", "volume": 0.2 }],
+  "music": [{ "file": "assets/loop.mp3", "from": "town-standing", "to": "except-me", "volume": 0.2 }],
   "shots": [
     { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
     { "id": "except-me", "says": "Except for me.", "hold": 0.5 }
@@ -51,12 +50,12 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 - `says` quotes the words the shot covers. All together they must match the script, in order, with nothing missing. Leave out the title. A shot can start or end in the middle of a sentence.
 - `hold` adds seconds of silence after the words. A shot without `says` is silent and needs a `hold`.
 - `music` is optional. Each entry loops one file from the start of one shot to the end of another. Entries can overlap, so a rain loop can play under a song. Only use music the user has the rights to.
-- `voice` is optional on a Mac, which has a built-in voice. `command` can run any text-to-speech tool: it reads the text file `{input}` and writes the audio file `{output}`. Or use the user's own recording with `"voice": { "files": ["audio/voice.mp3"] }`: one file for the whole script, or one per paragraph.
+- `voice` is optional on a Mac, which has a built-in voice. `command` can run any text-to-speech tool: it reads the text file `{input}` and writes the audio file `{output}`. Or use the user's own recording with `"voice": { "files": ["assets/voice.mp3"] }`: one file for the whole script, or one per paragraph.
 
 ## A shot
 
 ```ts
-// cast/narrator.ts
+// assets/narrator.ts
 import { character } from 'townstorymaker';
 
 export const narrator = () => character({ name: 'narrator', shirt: '#e0564f', hair: '#4a2f23', hairStyle: 'messy' });
@@ -65,7 +64,7 @@ export const narrator = () => character({ name: 'narrator', shirt: '#e0564f', ha
 ```ts
 // shots/except-me.ts
 import { chair, defineShot, street } from 'townstorymaker';
-import { narrator } from '../cast/narrator';
+import { narrator } from '../assets/narrator';
 
 export default defineShot(({ scene, camera, cue, sound }) => {
   const seat = chair({ at: [0, 0, 0] });
@@ -88,10 +87,10 @@ Every shot is built from scratch, so put everything it needs in the scene. Times
 - `cue(word)`: when that word starts. `cue(word, 'end')` is when it ends. For a repeated word, `cue('no#2')` is the second one. Capitals and punctuation don't matter.
 - `duration`: the shot's length.
 - `mood(name)`: the light and sky. The default is `day`. Use `indoor` for rooms. For another sky, set `scene.background = new Color('#a9b8c2')`.
-- `sound(name, { at, volume })`: a built-in sound, or a file such as `'audio/gasp.mp3'`. It keeps playing into the next shot if it's longer than this one.
+- `sound(name, { at, volume })`: a built-in sound, or a file such as `'assets/gasp.mp3'`. It keeps playing into the next shot if it's longer than this one.
 - `onFrame((time) => { ... })`: change any three.js object by hand. Work everything out from `time`; frames can be drawn in any order.
 - `random()`: use this instead of `Math.random()`, so every render is the same.
-- `await loadModel('props/cake.glb')`: a model made in Blender or downloaded. Make the function `async`.
+- `await loadModel('assets/cake.glb')`: a model made in Blender or downloaded. Make the function `async`.
 
 ### People
 
@@ -122,9 +121,9 @@ Then add one move: `.pushIn(0.15)`, `.pullOut(0.2)`, `.pan(0.5)`, `.orbit(20)` o
 
 For anything else: `camera.place([x, y, z], thing or [x, y, z], { fov })`.
 
-### Places and things
+### Places and objects
 
-Sets are open toward the camera. Run `tsmaker list sets` and `tsmaker list props` for all of them and their options. Every one takes `at` and `turn`. To build something new, put parts together:
+Places are open toward the camera. Run `tsmaker list objects` for everything built in and its options. Every one takes `at` and `turn`. To build something new, put parts together:
 
 ```ts
 import { box, cylinder } from 'townstorymaker';
@@ -153,7 +152,7 @@ They work from any folder inside the project.
 | `tsmaker check` | Find problems, including hidden faces |
 | `tsmaker where` | Learn which shot the user is looking at, when they say "this one" |
 | `tsmaker go <id>` | Show the user a shot |
-| `tsmaker list` | See the names of poses, faces, sets, props, moods and sounds |
+| `tsmaker list` | See the names of poses, faces, objects, moods and sounds |
 | `tsmaker voice` | Record the script. Only changed paragraphs are recorded again |
 | `tsmaker render` | Export the finished video |
 

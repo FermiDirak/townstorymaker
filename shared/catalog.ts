@@ -26,13 +26,10 @@ export const faces = {
   crying: 'frown and tears',
 };
 
-export const sets = {
+export const objects = {
   street: 'street({ houses }): grass, road, houses, trees and lamps. People stand around [0, 0, 0]',
   room: 'room({ wall, floor }): 8 wide: three walls, a floor, a window and a rug',
   stage: 'stage({ curtain }): a wooden stage with curtains, for the whole town to watch',
-};
-
-export const props = {
   chair: 'chair({ color }): the seat is 0.55 high, for sitOn',
   bench: 'bench({ color }): has a seat, for sitOn',
   bed: 'bed({ color }): 1.5 wide, 2.4 long, headboard at the back. sitOn sits on its right side, so turn it -90 to face the camera',
@@ -82,7 +79,7 @@ export const sounds = {
 };
 
 const catalog = {
-  poses, faces, sets, props, moods, cameras, sounds,
+  poses, faces, objects, moods, cameras, sounds,
 };
 
 export type PoseName = keyof typeof poses;

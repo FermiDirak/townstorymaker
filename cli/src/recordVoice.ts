@@ -34,7 +34,7 @@ function voiceCommand(project: Project): string {
     throw new Error('"voice.command" in episode.json must contain {input}, the text file to read, and {output}, the audio file to write.');
   }
   if (process.platform === 'darwin') return MAC_COMMAND;
-  throw new Error('Set "voice" in episode.json: {"command": "..."} to run a text-to-speech command, or {"files": ["audio/voice.mp3"]} to use a recording.');
+  throw new Error('Set "voice" in episode.json: {"command": "..."} to run a text-to-speech command, or {"files": ["assets/voice.mp3"]} to use a recording.');
 }
 
 export default async function recordVoice(project: Project, onProgress: (line: string) => void): Promise<{ files: string[]; newCount: number }> {

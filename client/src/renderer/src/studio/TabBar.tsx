@@ -51,7 +51,7 @@ export function TabBar<T extends string>({ tabs, selectedId, onSelect }: TabBarP
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', gap: space.xs },
+  bar: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   tab: {
     height: size.control,
     flexDirection: 'row',

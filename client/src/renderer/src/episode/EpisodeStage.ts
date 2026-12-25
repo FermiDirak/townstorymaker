@@ -1,12 +1,12 @@
-import type * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import Episode from '../../../../../shared/Episode';
 import Script from '../../../../../shared/Script';
 import Timeline from '../../../../../shared/Timeline';
 import type { ProjectSnapshot } from '../../../bridge/bridge';
-import ShotScene from '../../../engine/ShotScene';
+import ShotScene, { type ShotDefinition } from '../../../engine/ShotScene';
 import ShotError from './ShotError';
-import runShotCode, { describeShotError } from './runShotCode';
+import assetURL from './assetURL';
+import loadModel from './loadModel';
+import runCode, { describeCodeError } from './runCode';
 
 const MAX_LIVE_SCENES = 8;
 
@@ -55,11 +55,11 @@ export default class EpisodeStage {
   }
 
   describeError(shotId: string, error: unknown): string {
-    return describeShotError(error, shotId, this.snapshot.shots[shotId]);
+    return describeCodeError(error, `shots/${shotId}.ts`, this.snapshot.shots[shotId]);
   }
 
   assetURL(path: string): string {
-    return this.snapshot.assetURL + path.split('/').map(encodeURIComponent).join('/');
+    return assetURL(this.snapshot.assetURL, path);
   }
 
   dispose(): void {
@@ -77,20 +77,16 @@ export default class EpisodeStage {
     if (compiled.code === null) throw new ShotError(`shots/${shotId}.ts doesn't exist yet.`);
     const shot = this.timeline.shots.find((candidate) => candidate.shotId === shotId)!;
     try {
-      const definition = runShotCode(shotId, compiled.code);
-      return await ShotScene.build(definition, shot, (path) => this.loadModel(path));
+      const file = `shots/${shotId}.ts`;
+      const { default: definition } = runCode(file, compiled.code);
+      if (typeof definition !== 'function') {
+        throw new ShotError(`${file} must "export default defineShot(...)".`);
+      }
+      return await ShotScene.build(
+        definition as ShotDefinition, shot, (path) => loadModel(this.assetURL(path), path),
+      );
     } catch (error) {
       throw new ShotError(this.describeError(shotId, error), { cause: error });
-    }
-  }
-
-  private async loadModel(path: string): Promise<THREE.Group> {
-    try {
-      const { scene } = await new GLTFLoader().loadAsync(this.assetURL(path));
-      scene.traverse((object) => { Object.assign(object, { castShadow: true, receiveShadow: true }); });
-      return scene;
-    } catch {
-      throw new Error(`Can't load the model "${path}". Paths start at the project folder and end in .glb.`);
     }
   }
 }

@@ -1,11 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spokenForm } from '../../../../shared/Script';
-import type { ExportStatus, RecentProject } from '../../bridge/bridge';
+import type { AssetLibrary, ExportStatus, RecentProject } from '../../bridge/bridge';
+import type AssetGallery from './assets/AssetGallery';
 import { Button, colors } from './design-system';
 import type EpisodePlayer from './episode/EpisodePlayer';
 import { ShotStatus } from './episode/EpisodePlayer';
 import studioBridge from './studioBridge';
+import { AssetsPage } from './studio/AssetsPage';
 import { EditorPage } from './studio/EditorPage';
 import { HomePage } from './studio/HomePage';
 import { Message } from './studio/Message';
@@ -17,10 +19,16 @@ import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
 const { viewer } = studioBridge;
 
-export function App({ player }: { player: EpisodePlayer }) {
+interface AppProps {
+  player: EpisodePlayer;
+  gallery: AssetGallery;
+}
+
+export function App({ player, gallery }: AppProps) {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
+  const [library, setLibrary] = useState<AssetLibrary | null>(null);
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
   const previews = Object.values(state.previews);
@@ -32,6 +40,7 @@ export function App({ player }: { player: EpisodePlayer }) {
 
   useEffect(() => {
     viewer.onProject((update) => {
+      setLibrary(update?.library ?? null);
       if (update) void player.load(update);
       else player.close();
     });
@@ -43,6 +52,11 @@ export function App({ player }: { player: EpisodePlayer }) {
     viewer.onRecentProjects(setRecentProjects);
     viewer.start();
   }, [player]);
+
+  const showShot = (shotId: string) => {
+    player.go(shotId);
+    showPage(StudioPage.Editor);
+  };
 
   const problems = [
     exportStatus.state === 'failed' && exportStatus.message.replace(/\n/g, ' '),
@@ -98,8 +112,15 @@ export function App({ player }: { player: EpisodePlayer }) {
             : null}
         />
       )}
-      {folder !== null && page === StudioPage.Assets && (
-        <Message title="Assets are coming soon" detail="This project's actors, places, props and sounds will show up here." />
+      {folder !== null && page === StudioPage.Assets && library && (
+        <AssetsPage
+          key={folder}
+          folder={folder}
+          library={library}
+          gallery={gallery}
+          stage={stage}
+          onShowShot={showShot}
+        />
       )}
       {shots.length > 0 && <StatusBar previews={previews} problems={problems} />}
     </View>

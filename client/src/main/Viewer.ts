@@ -17,6 +17,7 @@ import attempt from './attempt';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
+import loadLibrary from './loadLibrary';
 import loadSnapshot from './loadSnapshot';
 import openWindow from './openWindow';
 
@@ -216,15 +217,16 @@ export default class Viewer {
     const folder = this.folder!;
     this.loadCount += 1;
     const load = this.loadCount;
-    let update: ProjectUpdate;
-    try {
-      update = { folder, snapshot: await loadSnapshot(folder, this.assets), error: null };
-    } catch (error) {
-      update = { folder, snapshot: null, error: errorMessage(error) };
-    }
+    const [library, project] = await Promise.all([
+      loadLibrary(folder, this.assets),
+      loadSnapshot(folder, this.assets).then(
+        (snapshot) => ({ snapshot, error: null }),
+        (error) => ({ snapshot: null, error: errorMessage(error) }),
+      ),
+    ]);
     if (load !== this.loadCount) return;
-    this.lastUpdate = update;
-    this.send(Channel.Project, update);
+    this.lastUpdate = { folder, library, ...project };
+    this.send(Channel.Project, this.lastUpdate);
     this.sendPendingShot();
     this.onChange();
   }

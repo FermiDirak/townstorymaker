@@ -72,10 +72,7 @@ my-episode/
   direction.md     the plan (agent writes, you approve)
   episode.json     the edit: which shots play, in what order
   shots/           one TypeScript file per shot
-  cast/            characters
-  sets/            places
-  props/           objects, as code or .glb files from Blender
-  audio/           voice, music and sound effects
+  assets/          characters, places, objects, models and sounds, one file each
   renders/         finished videos
   .tsmaker/        generated: word timings and cache
 ```
@@ -87,7 +84,7 @@ my-episode/
   "version": 1,
   "title": "No Sitting",
   "music": [
-    { "file": "audio/loop.mp3", "from": "town-standing", "to": "doctors-note" }
+    { "file": "assets/loop.mp3", "from": "town-standing", "to": "doctors-note" }
   ],
   "shots": [
     { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
@@ -100,7 +97,7 @@ my-episode/
 
 ```ts
 import { chair, defineShot, street } from 'townstorymaker';
-import { narrator } from '../cast/narrator';
+import { narrator } from '../assets/narrator';
 
 export default defineShot(({ scene, camera, cue }) => {
   const me = narrator();
@@ -120,7 +117,7 @@ By default, `tsmaker voice` uses your Mac's built-in voice. To use something els
 
 ```json
 "voice": { "command": "my-tts --text-file {input} --out {output}" }
-"voice": { "files": ["audio/voice.mp3"] }
+"voice": { "files": ["assets/voice.mp3"] }
 ```
 
 The command runs once per paragraph, and again only for paragraphs that change. Recordings can be one file for the whole script, or one per paragraph.
@@ -133,7 +130,7 @@ It opens on a start screen, where you create a project or open one. A project ha
 
 - **Editor:** watch the video.
 - **Prompts:** text to copy into your agent, to start a video, change a shot or review the whole thing.
-- **Assets:** a placeholder for now. It will show the project's actors, places, props and sounds.
+- **Assets:** see everything in the project's `assets/` folder. Turn things around, try a character's poses and faces, play sounds, and find out which shots use them.
 
 The Editor is for watching rather than editing:
 
@@ -181,7 +178,7 @@ Three rules hold it together:
 
 1. **A frame depends only on its time.** Any moment can be drawn on its own, and the export matches the preview.
 2. **Shots are code.** Helpers cover the common moves, and full three.js is there when they don't.
-3. **Bring your own models.** Load any `.glb` file from Blender as a prop or place.
+3. **Bring your own models.** Load any `.glb` file from Blender as an object or place.
 
 Shot code runs in a sandboxed window without access to your files or the internet, but `voice.command` runs in your terminal. Read it before running `tsmaker voice` in a project someone sent you.
 

@@ -37,6 +37,14 @@ Then make the video. Show me your plan before you build any shots.`,
   };
 }
 
+export function changeAssetPrompt(folder: string, name: string, path: string): string {
+  return `${introduction(folder)}
+
+Look at "${name}" in ${path}. Your change will show up in every shot that uses it, so check those too.
+
+What to change: `;
+}
+
 export function improvementPrompts(folder: string, shot: CurrentShot | null): Prompt[] {
   return [
     ...(shot ? [{
