@@ -16,7 +16,6 @@ const studio: StudioBridge = {
     createProject: () => ipcRenderer.send(Channel.CreateProject),
     chooseProject: () => ipcRenderer.send(Channel.ChooseProject),
     openRecentProject: (folder) => ipcRenderer.send(Channel.OpenRecentProject, folder),
-    findInstallCommand: () => ipcRenderer.invoke(Channel.FindInstallCommand),
     exportVideo: () => ipcRenderer.send(Channel.ExportVideo),
     showExport: () => ipcRenderer.send(Channel.ShowExport),
   },

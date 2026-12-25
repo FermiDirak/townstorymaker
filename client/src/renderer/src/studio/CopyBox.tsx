@@ -8,10 +8,9 @@ const COPIED_MS = 2000;
 
 interface CopyBoxProps {
   text: string;
-  label: string;
 }
 
-export function CopyBox({ text, label }: CopyBoxProps) {
+export function CopyBox({ text }: CopyBoxProps) {
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const isCopied = copiedText === text;
 
@@ -31,7 +30,7 @@ export function CopyBox({ text, label }: CopyBoxProps) {
       <Text variant={TextVariant.Mono} selectable style={styles.text}>{text}</Text>
       <View style={styles.actions}>
         <Button
-          label={isCopied ? 'Copied' : label}
+          label={isCopied ? 'Copied' : 'Copy prompt'}
           icon={isCopied ? IconName.Check : IconName.Copy}
           isPrimary
           onPress={() => void copy()}

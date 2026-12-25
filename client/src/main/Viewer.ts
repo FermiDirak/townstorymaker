@@ -14,7 +14,6 @@ import Project from '../../../shared/Project';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
-import findInstallCommand from './findInstallCommand';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
@@ -77,9 +76,6 @@ export default class Viewer {
     });
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
     this.listen(Channel.ShowExport, () => this.showExport());
-    ipcMain.handle(Channel.FindInstallCommand, ({ sender }) => (
-      sender === this.window?.webContents ? findInstallCommand() : null
-    ));
   }
 
   get isOpen(): boolean {

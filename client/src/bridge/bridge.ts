@@ -72,7 +72,6 @@ export interface StudioBridge {
     createProject(): void;
     chooseProject(): void;
     openRecentProject(folder: string): void;
-    findInstallCommand(): Promise<string | null>;
     exportVideo(): void;
     showExport(): void;
   };
@@ -95,7 +94,6 @@ export enum Channel {
   CreateProject = 'viewer:createProject',
   ChooseProject = 'viewer:chooseProject',
   OpenRecentProject = 'viewer:openRecentProject',
-  FindInstallCommand = 'viewer:findInstallCommand',
   ExportVideo = 'viewer:exportVideo',
   ShowExport = 'viewer:showExport',
   WorkerStart = 'worker:start',
