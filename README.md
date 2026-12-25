@@ -1,0 +1,200 @@
+# TownStorymaker
+
+## What is an "In this town" video?
+
+A viral short-form story format for TikTok, Reels and YouTube Shorts, created by [Gneef](https://www.youtube.com/@Gneef). A blocky, Roblox-style character lives in a town with one ridiculous rule.
+
+> In this town, it's illegal to sit down. Except for me.
+
+**The story**
+
+1. **Hook:** "In this town..."
+2. **Rule:** something ridiculous that everyone treats as normal.
+3. **Exception:** why the narrator is different.
+4. **Escalation:** the rule keeps making things worse.
+5. **Climax and twist:** we learn what was really going on, and the video ends.
+
+**The style**
+
+- One deadpan first-person narrator, for about 60 to 100 seconds
+- Quick cuts, about 3 seconds each, timed to the words
+- A camera that's almost always moving
+- Big captions, one word at a time
+- The same few song loops, switching to a different song at the climax
+- Vertical 9:16
+
+## What is TownStorymaker?
+
+An open-source studio that turns a written story into an "In this town" video. You write the script, your own coding agent (such as Claude Code or Codex) directs it, and you watch, ask for changes and export.
+
+It has two parts:
+
+- **A CLI** for the agent to check, look at and render its work.
+- **A desktop app**, TownStorymaker Studio, for you to watch the video, jump between shots and export.
+
+Both work on the same project folder, so the app updates as your agent works.
+
+> **Status:** early. The app and the CLI work from source, but there's no download yet. Only tested on a Mac.
+
+## Install
+
+For now, [run it from source](#development). Later, one download will install both: the CLI will come inside the app, which will offer to add the `tsmaker` command to your terminal.
+
+You bring your own coding agent. There's nothing else to install, not even ffmpeg.
+
+`tsmaker new my-episode` creates a project, with an `AGENTS.md` that teaches your agent how to use the studio.
+
+## Input and output
+
+**You provide:**
+
+- `script.md`: the story in plain prose. The agent never changes your words.
+- A voice: your own recording, or a command that runs the text-to-speech service of your choice. On a Mac, the built-in voice works without any setup.
+- Music you have the rights to use (optional).
+
+**You get:** a 1080 × 1920 MP4 at 30 fps, ready for TikTok, Reels and Shorts.
+
+## How it works
+
+1. You give your agent `script.md`.
+2. It writes `direction.md`, a one-page plan for the cast, places and key moments. You approve it.
+3. It builds the shots, checking screenshots as it goes. Timing is estimated until there's a voice.
+4. You watch and tell your agent what to change, such as "shot 12, hold longer".
+5. You export the video.
+
+## A project
+
+```
+my-episode/
+  AGENTS.md        instructions for your agent
+  script.md        the words (yours)
+  direction.md     the plan (agent writes, you approve)
+  episode.json     the edit: which shots play, in what order
+  shots/           one TypeScript file per shot
+  cast/            characters
+  sets/            places
+  props/           objects, as code or .glb files from Blender
+  audio/           voice, music and sound effects
+  renders/         finished videos
+  .tsmaker/        generated: word timings and cache
+```
+
+`episode.json` says **what plays when**. Each shot quotes the part of the script it covers:
+
+```json
+{
+  "version": 1,
+  "title": "No Sitting",
+  "music": [
+    { "file": "audio/loop.mp3", "from": "town-standing", "to": "doctors-note" }
+  ],
+  "shots": [
+    { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
+    { "id": "doctors-note", "says": "Except for me.", "hold": 0.5 }
+  ]
+}
+```
+
+`shots/doctors-note.ts` says **exactly what it looks like**:
+
+```ts
+import { chair, defineShot, street } from 'townstorymaker';
+import { narrator } from '../cast/narrator';
+
+export default defineShot(({ scene, camera, cue }) => {
+  const me = narrator();
+  const seat = chair();
+  scene.add(street(), seat, me);
+
+  me.sitOn(seat, { at: cue('except') }).face('smug', { at: cue('me') });
+  camera.frame(me, { size: 'full' }).pushIn(0.15);
+});
+```
+
+`cue('me')` is the moment that word is spoken, so the timing follows the voice.
+
+### The voice
+
+By default, `tsmaker voice` uses your Mac's built-in voice. To use something else, add one of these to `episode.json`:
+
+```json
+"voice": { "command": "my-tts --text-file {input} --out {output}" }
+"voice": { "files": ["audio/voice.mp3"] }
+```
+
+The command runs once per paragraph, and again only for paragraphs that change. Recordings can be one file for the whole script, or one per paragraph.
+
+Word timings come from the pauses in the audio and the length of each word, not from speech recognition. They're close, but not exact in long sentences without a pause.
+
+## The app
+
+One screen, for watching rather than editing:
+
+- **Video:** the 9:16 preview.
+- **Script:** highlights as it plays. Click a word to jump to it.
+- **Shots:** a thumbnail for each one. They fill in as the agent builds them.
+
+Press space to play or pause, and the arrow keys to move between shots.
+
+## The CLI
+
+| Command | What it does |
+|---|---|
+| `tsmaker new` | Creates a project |
+| `tsmaker open` | Opens the project in the app |
+| `tsmaker go 12` | Moves the app to shot 12 |
+| `tsmaker look 12` | Saves a picture of shot 12 and prints its path |
+| `tsmaker look` | Does the same for every shot, on one sheet |
+| `tsmaker where` | Says which shot you're looking at |
+| `tsmaker list poses` | Lists what's available to use |
+| `tsmaker voice` | Makes the voice and finds when each word is spoken |
+| `tsmaker check` | Finds script mismatches, missing assets and covered faces |
+| `tsmaker render` | Exports the video |
+
+Shots can be named by number or ID.
+
+Run `tsmaker` anywhere inside a project: it looks for `episode.json` in the current folder, then in each parent. From somewhere else, add `--project <folder>`.
+
+## Architecture
+
+```
+  agent ──> CLI ──┐                 ┌──> app (preview)
+                  ├──> project ──> engine
+  you ────> app ──┘     folder      └──> render (MP4)
+```
+
+- **Engine:** TypeScript and three.js. It owns the clock, lighting, cameras, captions and sound, and comes with a starter town and cast.
+- **App:** React Native (through React Native Web) inside Electron.
+- **CLI:** a thin client of the app. If the app is closed, the CLI starts it without a window.
+- **Render:** the app draws each frame with the same engine in a hidden window, and Electron's built-in encoder turns the frames into a video.
+
+Three rules hold it together:
+
+1. **A frame depends only on its time.** Any moment can be drawn on its own, and the export matches the preview.
+2. **Shots are code.** Helpers cover the common moves, and full three.js is there when they don't.
+3. **Bring your own models.** Load any `.glb` file from Blender as a prop or place.
+
+Shot code runs in a sandboxed window without access to your files or the internet, but `voice.command` runs in your terminal. Read it before running `tsmaker voice` in a project someone sent you.
+
+## Development
+
+With [Bun](https://bun.sh) installed, build both parts:
+
+```sh
+(cd client && bun install && bun run build)
+(cd cli && bun install && bun run build && bun link)
+```
+
+`bun link` adds the `tsmaker` command to your terminal. It starts the app by itself when it needs to.
+
+- `client/` is the app and the engine. `bun run dev` opens it and reloads as you edit.
+- `cli/` is the `tsmaker` command. Run it from source with `bun run tsmaker`.
+- `shared/` is what both use: the project format, the timeline and the word timing.
+
+`bun run test` in `cli/` tests the CLI and `shared/`.
+
+The app's colours come from the [Theme Darker](https://marketplace.visualstudio.com/items?itemName=tal7aouy.theme) for VS Code.
+
+## License
+
+[MIT](LICENSE). The videos you make are yours.

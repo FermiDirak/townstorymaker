@@ -1,0 +1,22 @@
+{
+  "name": "townstorymaker-cli",
+  "version": "0.1.0",
+  "description": "The tsmaker command, for coding agents and people.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "tsmaker": "./out/tsmaker.js"
+  },
+  "scripts": {
+    "tsmaker": "bun src/index.ts",
+    "build": "bun run typecheck && bun build src/index.ts --target node --outfile out/tsmaker.js",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test . ../shared"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5",
+    "@types/node": "^24.19",
+    "typescript": "^6.0"
+  }
+}

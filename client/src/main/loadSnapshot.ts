@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs';
+import Project from '../../../shared/Project';
+import type { ProjectSnapshot } from '../bridge/bridge';
+import type ProjectAssets from './ProjectAssets';
+import compileShot from './compileShot';
+
+export default async function loadSnapshot(folder: string, assets: ProjectAssets): Promise<ProjectSnapshot> {
+  const project = Project.at(folder);
+  const { script, voice, episode } = project;
+  if (script.words.length === 0) throw new Error('script.md has no story yet.');
+  const compiled = await Promise.all(episode.shots.map(async ({ id }) => (
+    [id, await compileShot(folder, id)] as const
+  )));
+  return {
+    folder,
+    assetURL: assets.urlFor(folder),
+    episodeText: readFileSync(project.path('episode.json'), 'utf8'),
+    scriptText: readFileSync(project.path('script.md'), 'utf8'),
+    voice,
+    shots: Object.fromEntries(compiled),
+  };
+}

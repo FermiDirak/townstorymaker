@@ -1,0 +1,25 @@
+import { homedir, userInfo } from 'node:os';
+import { join } from 'node:path';
+
+export type AppRequest =
+  | { command: 'open'; folder: string }
+  | { command: 'go'; folder: string; shotId: string }
+  | { command: 'where'; folder: string }
+  | { command: 'look'; folder: string; shotId: string | null; at: string | null; isStrip: boolean }
+  | { command: 'align'; folder: string; files: string[] }
+  | { command: 'check'; folder: string }
+  | { command: 'render'; folder: string; outputPath: string };
+
+export type AppMessage =
+  | { type: 'progress'; line: string }
+  | { type: 'result'; lines: string[]; isSuccess: boolean }
+  | { type: 'error'; message: string };
+
+export function studioHome(): string {
+  return process.env.TSMAKER_HOME ?? join(homedir(), '.tsmaker');
+}
+
+export function socketPath(): string {
+  if (process.platform === 'win32') return `\\\\.\\pipe\\tsmaker-${userInfo().username}`;
+  return join(studioHome(), 'app.sock');
+}

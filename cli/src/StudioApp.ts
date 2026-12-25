@@ -1,0 +1,81 @@
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { createConnection, type Socket } from 'node:net';
+import { join, resolve } from 'node:path';
+import { socketPath, type AppMessage, type AppRequest } from '../../shared/protocol';
+
+export interface AppResult {
+  lines: string[];
+  isSuccess: boolean;
+}
+
+const START_TIMEOUT_MS = 20_000;
+const RETRY_MS = 150;
+
+function connect(): Promise<Socket> {
+  return new Promise((resolvePromise, reject) => {
+    const socket = createConnection(socketPath());
+    socket.once('connect', () => resolvePromise(socket));
+    socket.once('error', reject);
+  });
+}
+
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolvePromise) => { setTimeout(resolvePromise, milliseconds); });
+}
+
+export default class StudioApp {
+  constructor(private readonly onProgress: (line: string) => void) {}
+
+  async send(request: AppRequest): Promise<AppResult> {
+    const socket = await StudioApp.reach();
+    return new Promise((resolvePromise, reject) => {
+      let received = '';
+      socket.setEncoding('utf8');
+      socket.on('data', (text: string) => {
+        received += text;
+        const lines = received.split('\n');
+        received = lines.pop()!;
+        lines.forEach((line) => {
+          const message = JSON.parse(line) as AppMessage;
+          if (message.type === 'progress') this.onProgress(message.line);
+          else if (message.type === 'error') reject(new Error(message.message));
+          else resolvePromise(message);
+        });
+      });
+      socket.on('error', reject);
+      socket.on('close', () => reject(new Error('TownStorymaker Studio closed before it finished. Try again.')));
+      socket.write(`${JSON.stringify(request)}\n`);
+    });
+  }
+
+  private static async reach(): Promise<Socket> {
+    const running = await connect().catch(() => null);
+    if (running) return running;
+    StudioApp.launch();
+    const deadline = Date.now() + START_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      await delay(RETRY_MS);
+      const socket = await connect().catch(() => null);
+      if (socket) return socket;
+    }
+    throw new Error("TownStorymaker Studio didn't start. Open the app yourself, then try again.");
+  }
+
+  private static launch(): void {
+    const [executable, ...args] = StudioApp.launchCommand();
+    const env = { ...process.env };
+    delete env.ELECTRON_RUN_AS_NODE;
+    spawn(executable, [...args, '--background'], { detached: true, stdio: 'ignore', env }).unref();
+  }
+
+  private static launchCommand(): string[] {
+    if (process.env.TSMAKER_APP) return [process.env.TSMAKER_APP];
+    const client = resolve(import.meta.dirname, '../../client');
+    const electron = join(client, 'node_modules/electron');
+    if (!existsSync(join(electron, 'path.txt')) || !existsSync(join(client, 'out/main/index.js'))) {
+      throw new Error('TownStorymaker Studio isn\'t built. Run "bun install && bun run build" in the client folder.');
+    }
+    return [join(electron, 'dist', readFileSync(join(electron, 'path.txt'), 'utf8')), client];
+  }
+}

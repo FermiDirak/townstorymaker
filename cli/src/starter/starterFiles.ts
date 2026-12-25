@@ -1,0 +1,10 @@
+import agentInstructions from './agentInstructions.md' with { type: 'text' };
+
+export default function starterFiles(title: string): Record<string, string> {
+  return {
+    'script.md': `# ${title}\n\nIn this town, it's illegal to sit down. Except for me.\n`,
+    'AGENTS.md': agentInstructions,
+    'CLAUDE.md': '@AGENTS.md\n',
+    '.gitignore': '.tsmaker/\nrenders/\n',
+  };
+}

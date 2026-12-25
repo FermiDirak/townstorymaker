@@ -1,0 +1,92 @@
+import type { Voice } from '../../../shared/Voice';
+
+export interface CompiledShot {
+  code: string | null;
+  sourceMap: string | null;
+  error: string | null;
+}
+
+export interface ProjectSnapshot {
+  folder: string;
+  assetURL: string;
+  episodeText: string;
+  scriptText: string;
+  voice: Voice;
+  shots: Record<string, CompiledShot>;
+}
+
+export interface ProjectUpdate {
+  folder: string;
+  snapshot: ProjectSnapshot | null;
+  error: string | null;
+}
+
+export interface ViewerPosition {
+  folder: string;
+  shotId: string | null;
+  shotNumber: number;
+  seconds: number;
+  word: string | null;
+}
+
+export type ExportStatus =
+  | { state: 'idle' }
+  | { state: 'exporting'; percent: number }
+  | { state: 'done'; fileName: string }
+  | { state: 'failed'; message: string };
+
+export type WorkerTask =
+  | { type: 'look'; shotId: string | null; at: string | null; isStrip: boolean }
+  | { type: 'align'; files: string[] }
+  | { type: 'check' }
+  | { type: 'render' };
+
+export type WorkerResult =
+  | { type: 'look'; png: Uint8Array; warnings: string[] }
+  | { type: 'align'; voice: Voice }
+  | { type: 'check'; lines: string[]; isSuccess: boolean }
+  | { type: 'render'; seconds: number; isVoiced: boolean };
+
+export interface WorkerJob {
+  jobId: number;
+  snapshot: ProjectSnapshot;
+  task: WorkerTask;
+}
+
+export type WorkerReply = { result: WorkerResult } | { error: string };
+
+export interface StudioBridge {
+  viewer: {
+    start(): void;
+    onProject(listener: (update: ProjectUpdate) => void): void;
+    onGo(listener: (shotId: string) => void): void;
+    onExportStatus(listener: (status: ExportStatus) => void): void;
+    reportPosition(position: ViewerPosition): void;
+    chooseProject(): void;
+    exportVideo(): void;
+    showExport(): void;
+  };
+  worker: {
+    start(): void;
+    onJob(listener: (job: WorkerJob) => void): void;
+    reportProgress(percent: number): void;
+    write(data: Uint8Array, position: number): Promise<void>;
+    reply(jobId: number, reply: WorkerReply): void;
+  };
+}
+
+export enum Channel {
+  ViewerStart = 'viewer:start',
+  Project = 'viewer:project',
+  Go = 'viewer:go',
+  ExportStatus = 'viewer:exportStatus',
+  Position = 'viewer:position',
+  ChooseProject = 'viewer:chooseProject',
+  ExportVideo = 'viewer:exportVideo',
+  ShowExport = 'viewer:showExport',
+  WorkerStart = 'worker:start',
+  Job = 'worker:job',
+  JobProgress = 'worker:progress',
+  JobWrite = 'worker:write',
+  JobReply = 'worker:reply',
+}

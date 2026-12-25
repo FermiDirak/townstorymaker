@@ -1,0 +1,47 @@
+import { colors, type ColorName } from '../theme';
+
+export enum IconName {
+  Play = 'play',
+  Pause = 'pause',
+  Previous = 'previous',
+  Next = 'next',
+  SafeArea = 'safeArea',
+  Export = 'export',
+  Warning = 'warning',
+}
+
+const PATHS: Record<IconName, string> = {
+  [IconName.Play]: 'M5 3.2v9.6L12.8 8z',
+  [IconName.Pause]: 'M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z',
+  [IconName.Previous]: 'M11.5 3.5v9L5.5 8zM4 3.5v9',
+  [IconName.Next]: 'M4.5 3.5v9l6-4.5zM12 3.5v9',
+  [IconName.SafeArea]: 'M4.5 1.5h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 11h9M10 5v3.5',
+  [IconName.Export]: 'M8 10V2.5M5 5.2l3-2.9 3 2.9M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3',
+  [IconName.Warning]: 'M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1',
+};
+
+const FILLED = new Set([IconName.Play, IconName.Pause, IconName.Previous, IconName.Next]);
+
+interface IconProps {
+  name: IconName;
+  color?: ColorName;
+  size?: number;
+}
+
+export function Icon({ name, color = 'foreground', size = 14 }: IconProps) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill={FILLED.has(name) ? colors[color] : 'none'}
+      stroke={colors[color]}
+      strokeWidth={1.3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
