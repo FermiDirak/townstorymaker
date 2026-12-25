@@ -1,4 +1,6 @@
-import { memo } from 'react';
+import {
+  memo, useEffect, useRef, type ComponentRef,
+} from 'react';
 import {
   ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View,
 } from 'react-native';
@@ -8,6 +10,7 @@ import {
 } from '../design-system';
 import type EpisodePlayer from '../episode/EpisodePlayer';
 import { ShotStatus, type PlayerState, type ShotPreview } from '../episode/EpisodePlayer';
+import DragScroller from './DragScroller';
 import useScrollIntoView from './useScrollIntoView';
 
 interface ShotCardProps {
@@ -83,9 +86,18 @@ interface ShotStripProps {
 }
 
 export function ShotStrip({ player, state, shots }: ShotStripProps) {
+  const scrollView = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    const element = scrollView.current?.getScrollableNode() as unknown as HTMLElement;
+    const scroller = new DragScroller(element);
+    return () => scroller.dispose();
+  }, []);
+
   return (
     <View style={styles.strip}>
       <ScrollView
+        ref={scrollView}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.cards}

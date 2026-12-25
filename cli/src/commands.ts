@@ -2,12 +2,12 @@ import { resolve } from 'node:path';
 import Project from '../../shared/Project';
 import catalog from '../../shared/catalog';
 import type { AppRequest } from '../../shared/protocol';
+import starterFiles from '../../shared/starter/starterFiles';
 import Command, { type CommandArgument, type CommandContext } from './Command';
 import UsageError from './UsageError';
 import formatRows from './formatRows';
 import projectCommand from './projectCommand';
 import recordVoice from './recordVoice';
-import starterFiles from './starter/starterFiles';
 
 const SHOT: CommandArgument = { name: 'shot' };
 

@@ -2,15 +2,19 @@ import {
   app, dialog, ipcMain, shell, type BrowserWindow, type IpcMainEvent,
 } from 'electron';
 import {
-  existsSync, readFileSync, watch, writeFileSync, type FSWatcher,
+  existsSync, watch, type FSWatcher,
 } from 'node:fs';
-import { basename, join, sep } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectSnapshot, type ProjectUpdate, type ViewerPosition,
+  basename, dirname, join, sep,
+} from 'node:path';
+import {
+  Channel, type ExportStatus, type ProjectUpdate, type ViewerPosition,
 } from '../bridge/bridge';
 import Project from '../../../shared/Project';
 import errorMessage from '../../../shared/errorMessage';
+import starterFiles from '../../../shared/starter/starterFiles';
 import type ProjectAssets from './ProjectAssets';
+import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
 import loadSnapshot from './loadSnapshot';
 import openWindow from './openWindow';
@@ -29,6 +33,8 @@ export default class Viewer {
 
   folder: string | null = null;
 
+  onChange: () => void = () => {};
+
   private window: BrowserWindow | null = null;
 
   private isStarted = false;
@@ -45,22 +51,37 @@ export default class Viewer {
 
   private exportPath: string | null = null;
 
-  constructor(private readonly assets: ProjectAssets, private readonly worker: RenderWorker) {
+  private isExporting = false;
+
+  constructor(
+    private readonly assets: ProjectAssets,
+    private readonly worker: RenderWorker,
+    private readonly recentProjects: RecentProjects,
+  ) {
     this.listen(Channel.ViewerStart, () => {
       this.isStarted = true;
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
       this.sendPendingShot();
     });
-    this.listen(Channel.Position, (position: ViewerPosition) => { this.position = position; });
+    this.listen(Channel.Position, (position: ViewerPosition) => {
+      if (position.folder === this.folder) this.position = position;
+    });
     this.listen(Channel.ChooseProject, () => void this.chooseProject());
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
-    this.listen(Channel.ShowExport, () => {
-      if (this.exportPath) shell.showItemInFolder(this.exportPath);
-    });
+    this.listen(Channel.ShowExport, () => this.showExport());
   }
 
   get isOpen(): boolean {
     return this.window !== null;
+  }
+
+  get isExportable(): boolean {
+    const snapshot = this.lastUpdate?.snapshot;
+    return !this.isExporting && Object.keys(snapshot?.shots ?? {}).length > 0;
+  }
+
+  get isExported(): boolean {
+    return this.exportPath !== null;
   }
 
   show(): void {
@@ -92,32 +113,64 @@ export default class Viewer {
 
   async open(folder: string): Promise<void> {
     if (folder !== this.folder) {
+      this.reset();
       this.folder = folder;
-      this.position = null;
-      this.pendingShotId = null;
-      this.watcher?.close();
       this.watcher = watch(folder, { recursive: true }, (_event, path) => {
         if (path && isIgnored(path)) return;
         clearTimeout(this.reloadTimer);
         this.reloadTimer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
       });
       this.watcher.on('error', () => this.watcher?.close());
-      writeFileSync(this.lastProjectPath, folder);
-      this.send(Channel.ExportStatus, { state: 'idle' });
+      this.recentProjects.add(folder);
       await this.reload();
     }
     this.show();
   }
 
+  closeProject(): void {
+    this.reset();
+    this.send(Channel.Project, null);
+    this.onChange();
+  }
+
   openLastProject(): void {
-    if (existsSync(this.lastProjectPath)) {
-      const folder = readFileSync(this.lastProjectPath, 'utf8');
-      if (existsSync(join(folder, 'episode.json'))) {
-        void this.open(folder);
-        return;
-      }
-    }
+    const [lastFolder] = this.recentProjects.folders;
+    if (this.isOpen || this.folder !== null || lastFolder === undefined) this.show();
+    else void this.open(lastFolder);
+  }
+
+  async chooseProject(): Promise<void> {
     this.show();
+    const { filePaths: [folder] } = await dialog.showOpenDialog(this.window!, {
+      title: 'Open a project', defaultPath: this.projectsFolder, properties: ['openDirectory'],
+    });
+    if (!folder) return;
+    if (existsSync(join(folder, 'episode.json'))) await this.open(folder);
+    else dialog.showErrorBox('That folder is not a project', 'Pick a folder with an episode.json in it.');
+  }
+
+  async createProject(): Promise<void> {
+    this.show();
+    const { filePath } = await dialog.showSaveDialog(this.window!, {
+      title: 'New project',
+      nameFieldLabel: 'Name:',
+      buttonLabel: 'Create',
+      defaultPath: join(this.projectsFolder, 'my-story'),
+    });
+    if (filePath) await this.open(Project.create(filePath, starterFiles).folder);
+  }
+
+  async openScript(): Promise<void> {
+    const problem = await shell.openPath(join(this.folder!, 'script.md'));
+    if (problem) throw new Error(problem);
+  }
+
+  showProjectFolder(): void {
+    shell.showItemInFolder(join(this.folder!, 'episode.json'));
+  }
+
+  showExport(): void {
+    if (this.exportPath) shell.showItemInFolder(this.exportPath);
   }
 
   async go(shotId: string): Promise<void> {
@@ -134,8 +187,21 @@ export default class Viewer {
     }
   }
 
-  private get lastProjectPath(): string {
-    return join(app.getPath('userData'), 'last-project.txt');
+  private get projectsFolder(): string {
+    const folder = this.folder ?? this.recentProjects.folders[0];
+    return folder === undefined ? app.getPath('documents') : dirname(folder);
+  }
+
+  private reset(): void {
+    this.watcher?.close();
+    clearTimeout(this.reloadTimer);
+    this.loadCount += 1;
+    this.folder = null;
+    this.position = null;
+    this.lastUpdate = null;
+    this.pendingShotId = null;
+    this.exportPath = null;
+    this.send(Channel.ExportStatus, { state: 'idle' });
   }
 
   private async reload(): Promise<void> {
@@ -152,6 +218,7 @@ export default class Viewer {
     this.lastUpdate = update;
     this.send(Channel.Project, update);
     this.sendPendingShot();
+    this.onChange();
   }
 
   private sendPendingShot(): void {
@@ -160,27 +227,25 @@ export default class Viewer {
     this.pendingShotId = null;
   }
 
-  private async chooseProject(): Promise<void> {
-    const { filePaths: [folder] } = await dialog.showOpenDialog(this.window!, {
-      title: 'Open a project', properties: ['openDirectory'],
-    });
-    if (!folder) return;
-    if (existsSync(join(folder, 'episode.json'))) await this.open(folder);
-    else dialog.showErrorBox('That folder is not a project', 'Pick a folder with an episode.json in it.');
-  }
-
-  private async exportVideo(): Promise<void> {
-    const snapshot: ProjectSnapshot | null | undefined = this.lastUpdate?.snapshot;
-    if (!snapshot) return;
-    const report = (status: ExportStatus) => this.send(Channel.ExportStatus, status);
+  async exportVideo(): Promise<void> {
+    const snapshot = this.lastUpdate?.snapshot;
+    if (!snapshot || !this.isExportable) return;
+    const report = (status: ExportStatus) => {
+      if (snapshot.folder === this.folder) this.send(Channel.ExportStatus, status);
+    };
+    this.isExporting = true;
+    this.onChange();
     report({ state: 'exporting', percent: 0 });
     try {
       const outputPath = Project.at(snapshot.folder).renderPath;
       await this.worker.render(snapshot, outputPath, (percent) => report({ state: 'exporting', percent }));
-      this.exportPath = outputPath;
+      if (snapshot.folder === this.folder) this.exportPath = outputPath;
       report({ state: 'done', fileName: basename(outputPath) });
     } catch (error) {
       report({ state: 'failed', message: errorMessage(error) });
+    } finally {
+      this.isExporting = false;
+      this.onChange();
     }
   }
 

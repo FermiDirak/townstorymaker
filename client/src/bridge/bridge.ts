@@ -58,7 +58,7 @@ export type WorkerReply = { result: WorkerResult } | { error: string };
 export interface StudioBridge {
   viewer: {
     start(): void;
-    onProject(listener: (update: ProjectUpdate) => void): void;
+    onProject(listener: (update: ProjectUpdate | null) => void): void;
     onGo(listener: (shotId: string) => void): void;
     onExportStatus(listener: (status: ExportStatus) => void): void;
     reportPosition(position: ViewerPosition): void;

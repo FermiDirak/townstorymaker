@@ -136,6 +136,8 @@ One screen, for watching rather than editing:
 
 Press space to play or pause, and the arrow keys to move between shots.
 
+The File menu creates, opens and closes projects, and remembers recent ones.
+
 ## The CLI
 
 | Command | What it does |

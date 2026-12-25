@@ -1,7 +1,9 @@
 import { app, session } from 'electron';
 import { join } from 'node:path';
+import AppMenu from './AppMenu';
 import CommandServer from './CommandServer';
 import ProjectAssets from './ProjectAssets';
+import RecentProjects from './RecentProjects';
 import RenderWorker from './RenderWorker';
 import StudioCommands from './StudioCommands';
 import Viewer from './Viewer';
@@ -19,7 +21,11 @@ async function start(): Promise<void> {
   await session.defaultSession.setProxy({ mode: 'fixed_servers', proxyRules: DEAD_PROXY });
   const assets = new ProjectAssets();
   const worker = new RenderWorker();
-  const viewer = new Viewer(assets, worker);
+  const recentProjects = new RecentProjects(join(app.getPath('userData'), 'recent-projects.json'));
+  const viewer = new Viewer(assets, worker, recentProjects);
+  const menu = new AppMenu(viewer, recentProjects);
+  viewer.onChange = () => menu.update();
+  menu.update();
   const commands = new StudioCommands(viewer, worker, assets);
   let idleChecks = 0;
   const server = new CommandServer((request, onProgress) => {

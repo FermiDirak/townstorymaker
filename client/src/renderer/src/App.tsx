@@ -21,7 +21,10 @@ export function App({ player }: { player: EpisodePlayer }) {
   usePlayerKeys(player);
 
   useEffect(() => {
-    viewer.onProject((update) => void player.load(update));
+    viewer.onProject((update) => {
+      if (update) void player.load(update);
+      else player.close();
+    });
     viewer.onGo((shotId) => player.go(shotId));
     viewer.onExportStatus(setExportStatus);
     viewer.start();
@@ -48,7 +51,9 @@ export function App({ player }: { player: EpisodePlayer }) {
         </Message>
       )}
       {folder !== null && !stage && (
-        <Message title="Can't show this project" detail={error ?? ''} isError />
+        <Message title="Can't show this project" detail={error ?? ''} isError>
+          <Button label="Open another project" onPress={viewer.chooseProject} />
+        </Message>
       )}
       {stage && (
         <>

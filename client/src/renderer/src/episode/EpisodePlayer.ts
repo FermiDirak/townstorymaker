@@ -37,6 +37,16 @@ const MAX_CACHED_PREVIEWS = 300;
 const LOADING: ShotPreview = {
   status: ShotStatus.Loading, thumbnailURL: null, error: null, sounds: [],
 };
+const NO_PROJECT: PlayerState = {
+  folder: null,
+  stage: null,
+  error: null,
+  previews: {},
+  shotIndex: 0,
+  wordIndex: -1,
+  seconds: 0,
+  isPlaying: false,
+};
 const WAITING: ShotPreview = { ...LOADING, status: ShotStatus.Waiting };
 
 export default class EpisodePlayer {
@@ -62,16 +72,7 @@ export default class EpisodePlayer {
 
   private previewsReady: Promise<void> = Promise.resolve();
 
-  private state: PlayerState = {
-    folder: null,
-    stage: null,
-    error: null,
-    previews: {},
-    shotIndex: 0,
-    wordIndex: -1,
-    seconds: 0,
-    isPlaying: false,
-  };
+  private state = NO_PROJECT;
 
   getState = (): PlayerState => this.state;
 
@@ -109,6 +110,14 @@ export default class EpisodePlayer {
     this.previewsReady = this.preparePreviews(stage);
     await this.previewsReady;
     if (this.state.stage === stage && wasPlaying) await this.play();
+  }
+
+  close(): void {
+    this.pause();
+    this.state.stage?.dispose();
+    this.audio = null;
+    this.time = 0;
+    this.update(NO_PROJECT);
   }
 
   go(shotId: string): void {
