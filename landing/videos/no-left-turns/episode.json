@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "No Left Turns",
+  "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
+  "shots": [
+    { "id": "illegal", "says": "In this town, it's illegal to turn left." },
+    { "id": "school", "says": "The school is on the left." },
+    { "id": "hospital", "says": "So is the hospital." },
+    { "id": "my-house", "says": "So is my house.", "hold": 0.3 },
+    { "id": "bread", "says": "I went out for bread in March." },
+    { "id": "home", "says": "Yesterday, I finally got home." },
+    { "id": "moved", "says": "My family had moved.", "hold": 0.4 },
+    { "id": "one-door", "says": "One door to the left.", "hold": 1.8 }
+  ]
+}

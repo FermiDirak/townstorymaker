@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Trailer",
+  "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
+  "music": [{ "file": "assets/rain.wav", "from": "rain", "to": "so-it-did", "volume": 0.12 }],
+  "shots": [
+    { "id": "nobody-edits", "says": "In this town, nobody edits videos." },
+    { "id": "write-down", "says": "We write them down." },
+    { "id": "about-mayor", "says": "I wrote one about the Mayor." },
+    { "id": "built-street", "says": "My agent built the street." },
+    { "id": "cast-mayor", "says": "It cast the Mayor." },
+    { "id": "rain", "says": "It even made it rain.", "hold": 0.3 },
+    { "id": "hold-that", "says": "\"Hold that look longer,\" I said." },
+    { "id": "so-it-did", "says": "So it did.", "hold": 1.6 },
+    { "id": "famous", "says": "Now the whole town is famous." },
+    { "id": "except-grandma", "says": "Except Grandma." },
+    { "id": "stunts", "says": "She does her own stunts.", "hold": 1.2 }
+  ]
+}
