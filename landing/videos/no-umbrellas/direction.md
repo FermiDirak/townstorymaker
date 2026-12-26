@@ -24,7 +24,7 @@
 6. Silent ending: the two of them under the red umbrella, in the rain.
 
 ## Music
-- **Opening, from "illegal":** "Town Rules", a silly march under the rule and the rain.
+- **Opening, from "illegal":** the "In this Town" background music, light and steady under the rule and the rain.
 - **From "knock":** "Somebody Kept It", slow and warm, for the Mayor's arrival and the ending under the umbrella.
 
 ## Voices

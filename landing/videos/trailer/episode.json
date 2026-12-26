@@ -2,9 +2,7 @@
   "version": 1,
   "title": "Trailer",
   "music": [
-    { "song": "Town Rules.m4a", "from": "nobody-edits" },
-    { "song": "Hold That Look.m4a", "from": "hold-that" },
-    { "song": "Town Rules.m4a", "from": "famous" },
+    { "song": "ytmp4-Roblox-In-this-Town-background-Music-MP3.mp3", "from": "nobody-edits", "volume": 0.38 },
     { "file": "assets/rain.wav", "from": "rain", "to": "so-it-did", "volume": 0.12 }
   ],
   "shots": [

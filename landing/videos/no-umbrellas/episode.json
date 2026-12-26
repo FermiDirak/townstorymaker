@@ -36,7 +36,7 @@
     { "id": "under-it", "hold": 2.8 }
   ],
   "music": [
-    { "song": "Town Rules.m4a", "from": "illegal" },
+    { "song": "ytmp4-Roblox-In-this-Town-background-Music-MP3.mp3", "from": "illegal", "volume": 0.38 },
     { "song": "Somebody Kept It.m4a", "from": "knock" },
     { "file": "assets/rain.wav", "from": "illegal", "to": "counts-us", "volume": 0.12 },
     { "file": "assets/rain.wav", "from": "night-he-left", "to": "come-back", "volume": 0.12 },

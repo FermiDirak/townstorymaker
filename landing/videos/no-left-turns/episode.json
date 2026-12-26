@@ -12,7 +12,7 @@
     { "id": "one-door", "says": "One door to the left.", "voice": "voice/one-door.mp3", "hold": 1.8 }
   ],
   "music": [
-    { "song": "Town Rules.m4a", "from": "illegal" },
+    { "song": "ytmp4-Roblox-In-this-Town-background-Music-MP3.mp3", "from": "illegal", "volume": 0.38 },
     { "song": "Somebody Kept It.m4a", "from": "moved" }
   ]
 }

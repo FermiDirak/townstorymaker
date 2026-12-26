@@ -5,7 +5,7 @@ import moustacheShape from 'sharedAssets/accessories/moustache.obj';
 import moustacheImage from 'sharedAssets/accessories/moustache.png';
 import shirtImage from 'sharedAssets/shirts/coat.png';
 import pantsImage from 'sharedAssets/pants/slacksCoat.png';
-import { topHat } from '../assets/topHat';
+import { wornTopHat } from '../assets/topHat';
 import neutral from 'sharedAssets/faces/unimpressed.png';
 import angry from 'sharedAssets/faces/grumpy.png';
 
@@ -22,11 +22,7 @@ const look = {
 
 export function mayor(placement: Placement = {}) {
   const person = character({ name: 'mayor', ...look, wears: [...look.wears], ...placement });
-  const hat = topHat();
-  hat.position.set(0, 0.79, -0.075);
-  hat.rotation.x = -0.16;
-  hat.scale.set(1.12, 1.1, 1.26);
-  person.head.add(hat);
+  person.head.add(wornTopHat());
   return person;
 }
 

@@ -14,6 +14,6 @@
     { "id": "knees", "says": "\"Start with the knees.\"", "voice": "voice/knees.mp3", "hold": 0.6 }
   ],
   "music": [
-    { "song": "Town Rules.m4a", "from": "town-standing" }
+    { "song": "ytmp4-Roblox-In-this-Town-background-Music-MP3.mp3", "from": "town-standing", "volume": 0.38 }
   ]
 }
