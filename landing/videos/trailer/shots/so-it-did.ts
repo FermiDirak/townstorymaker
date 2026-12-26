@@ -2,8 +2,8 @@ import { defineShot } from 'townstorymaker';
 import { mayor } from '../assets/mayor';
 import { addRainyStreet } from '../assets/rainyStreet';
 
-export default defineShot(({ scene, camera, onFrame, random }) => {
-  addRainyStreet({ scene, random, onFrame });
+export default defineShot(({ scene, camera, onFrame, random, mood }) => {
+  addRainyStreet({ scene, random, onFrame, mood });
   const boss = mayor();
   scene.add(boss);
   boss.face('worried');

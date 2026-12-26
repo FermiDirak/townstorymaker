@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import type { FaceName, PoseName } from '../../../shared/catalog';
+import classicFace, { isPicture, loadFaces, type FaceImages } from './classic/classicFace';
+import { faceSheet, headShape } from './classic/classicHead';
+import { clothedBox, lowerClothes, upperClothes } from './classic/clothes';
+import { wearable, type Wearable } from './classic/wearable';
 import {
   clamp, mix, progress, smooth, snap,
 } from './easing';
@@ -15,6 +19,7 @@ const MAX_HEAD_TURN = 0.65;
 
 export type HairStyle = 'short' | 'messy' | 'long' | 'bun' | 'curls' | 'bald';
 export type HatStyle = 'cap' | 'beanie' | 'topHat';
+export type CharacterStyle = 'block' | 'classic';
 export type Hand = 'left' | 'right' | 'both';
 
 export interface CharacterLook extends Placement {
@@ -32,6 +37,15 @@ export interface CharacterLook extends Placement {
   moustache?: string;
   beard?: string;
   height?: number;
+  /** `block` is plain cubes. `classic` has a round head, and clothes, hair and hats from files. */
+  style?: CharacterStyle;
+  /** Pictures on the usual 585 x 559 shirt and pants templates. */
+  shirtImage?: string;
+  pantsImage?: string;
+  /** Hair, hats, glasses and beards for `classic` people. */
+  wears?: Wearable[];
+  /** Pictures to use instead of some of the built-in `classic` faces. */
+  faceImages?: FaceImages;
 }
 
 interface Transition {
@@ -82,7 +96,24 @@ const LEG = 0.62;
 const TORSO = 0.66;
 const HEAD = 0.52;
 const ARM = 0.64;
-const SEAT_LIFT = 0.13;
+
+interface Proportions {
+  leg: number;
+  torso: number;
+  head: number;
+  seatLift: number;
+}
+
+const PROPORTIONS: Record<CharacterStyle, Proportions> = {
+  block: {
+    leg: LEG, torso: TORSO, head: HEAD, seatLift: 0.13,
+  },
+  classic: {
+    leg: 0.692, torso: 0.692, head: 0.415, seatLift: 0.173,
+  },
+};
+/** Half as wide as the torso, like every classic limb. */
+const LIMB = 0.346;
 const STEPS_PER_SECOND = 2.2;
 const RESTING_ARM_DEGREES = 30;
 const CARRY_SECONDS = 0.2;
@@ -160,9 +191,13 @@ export default class Character extends THREE.Group {
 
   private readonly faceMaterial: THREE.MeshStandardMaterial;
 
+  private readonly proportions: Proportions;
+
+  private readonly classicFaces: FaceImages | null = null;
+
   private readonly poseKeys: Key<Pose>[] = [];
 
-  private readonly faceKeys: Key<FaceName>[] = [];
+  private readonly faceKeys: Key<string>[] = [];
 
   private readonly turnKeys: Key<number | THREE.Object3D>[] = [];
 
@@ -185,32 +220,60 @@ export default class Character extends THREE.Group {
     const {
       name = 'character', skin = '#f2c49b', hair = '#4a2f23', hairStyle = 'short', shirt = '#e0564f',
       sleeves = shirt, pants = '#3d5a80', shoes = '#30333b', hat, hatStyle = 'cap',
-      glasses, moustache, beard, height = BODY_HEIGHT,
+      glasses, moustache, beard, height = BODY_HEIGHT, style = 'block', faceImages = {},
     } = look;
     this.name = name;
+    this.proportions = named('style', PROPORTIONS, style);
     this.blinkOffset = seededRandom(name + shirt + hair)() * 3;
     this.faceMaterial = new THREE.MeshStandardMaterial({
       map: faceTexture('neutral', false, 0), transparent: true, roughness: 0.8,
     });
     this.add(this.body);
-    this.body.position.y = LEG;
-    this.body.add(block([0.62, TORSO, 0.34], shirt, [0, TORSO / 2, 0]));
-    this.buildHead({
-      skin,
-      hair,
-      hairStyle: hat && hairStyle !== 'long' ? 'short' : hairStyle,
-      hat,
-      hatStyle,
-      glasses,
-      moustache,
-      beard,
-    });
-    this.buildArm(this.leftShoulder, this.leftHand, 0.42, sleeves, skin);
-    this.buildArm(this.rightShoulder, this.rightHand, -0.42, sleeves, skin);
-    this.buildLeg(this.leftHip, 0.155, pants, shoes);
-    this.buildLeg(this.rightHip, -0.155, pants, shoes);
+    this.body.position.y = this.proportions.leg;
+    if (style === 'classic') {
+      this.classicFaces = faceImages;
+      loadFaces(faceImages);
+      this.buildClassic(look, skin);
+    } else {
+      this.body.add(block([0.62, TORSO, 0.34], shirt, [0, TORSO / 2, 0]));
+      this.buildHead({
+        skin,
+        hair,
+        hairStyle: hat && hairStyle !== 'long' ? 'short' : hairStyle,
+        hat,
+        hatStyle,
+        glasses,
+        moustache,
+        beard,
+      });
+      this.buildArm(this.leftShoulder, this.leftHand, 0.42, sleeves, skin);
+      this.buildArm(this.rightShoulder, this.rightHand, -0.42, sleeves, skin);
+      this.buildLeg(this.leftHip, 0.155, pants, shoes);
+      this.buildLeg(this.rightHip, -0.155, pants, shoes);
+    }
     this.scale.setScalar(height / BODY_HEIGHT);
     place(this, look);
+  }
+
+  private buildClassic({ shirtImage, pantsImage, wears = [] }: CharacterLook, skin: string): void {
+    const { leg, torso } = this.proportions;
+    const upper = upperClothes(skin, shirtImage, pantsImage);
+    const lower = lowerClothes(skin, pantsImage);
+    this.body.add(clothedBox([LIMB * 2, torso, LIMB], 'torso', upper, [0, torso / 2, 0]), this.head);
+    this.head.position.y = torso;
+    this.head.add(headShape(material(skin)), faceSheet(this.faceMaterial), ...wears.flatMap(wearable));
+    ([
+      [1, 'leftLimb', this.leftShoulder, this.leftHand, this.leftHip],
+      [-1, 'rightLimb', this.rightShoulder, this.rightHand, this.rightHip],
+    ] as const).forEach(([side, part, shoulder, hand, hip]) => {
+      shoulder.position.set(side * LIMB * 1.5, torso - LIMB / 2, 0);
+      shoulder.add(clothedBox([LIMB, torso, LIMB], part, upper, [0, (LIMB - torso) / 2, 0]), hand);
+      hand.position.set(0, LIMB / 2 - torso + 0.02, 0.02);
+      this.body.add(shoulder);
+      hip.position.set((side * LIMB) / 2, leg, 0);
+      hip.add(clothedBox([LIMB, leg, LIMB], part, lower, [0, -leg / 2, 0]));
+      this.add(hip);
+    });
   }
 
   private buildHead({
@@ -259,8 +322,10 @@ export default class Character extends THREE.Group {
     return this;
   }
 
-  face(name: FaceName, { at = 0 }: Pick<Transition, 'at'> = {}): this {
-    named('face', FACES, name);
+  /** An expression, or for `classic` people an imported picture. */
+  face(name: FaceName | (string & {}), { at = 0 }: Pick<Transition, 'at'> = {}): this {
+    if (this.classicFaces && isPicture(name)) classicFace(name, false, this.classicFaces);
+    else named('face', FACES, name);
     insert(this.faceKeys, { value: name, at, over: 0 });
     return this;
   }
@@ -301,7 +366,7 @@ export default class Character extends THREE.Group {
     while (top.parent) top = top.parent;
     top.updateMatrixWorld(true);
     const to = seat.getWorldPosition(new THREE.Vector3());
-    to.y += (SEAT_LIFT - LEG) * this.scale.y;
+    to.y += (this.proportions.seatLift - this.proportions.leg) * this.scale.y;
     const facing = new THREE.Euler().setFromQuaternion(seat.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y;
     this.walks.push({
       to, start: at, end: at + over, isWalking: false,
@@ -415,7 +480,7 @@ export default class Character extends THREE.Group {
     this.leftHip.rotation.x = radians(-pose.leftLeg - stride * 34);
     this.rightHip.rotation.x = radians(-pose.rightLeg + stride * 34);
     this.body.rotation.x = radians(pose.lean);
-    this.body.position.y = LEG + Math.abs(stride) * 0.03 + breath * 0.004;
+    this.body.position.y = this.proportions.leg + Math.abs(stride) * 0.03 + breath * 0.004;
     this.head.rotation.set(radians(pose.nod + breath * 0.8), 0, radians(pose.tilt));
   }
 
@@ -440,7 +505,9 @@ export default class Character extends THREE.Group {
     const isTalking = this.talks.some(({ start, end }) => time >= start && time < end);
     const flap = Math.sin(time * 27) + Math.sin(time * 17 + 1);
     const opening = isTalking ? clamp(Math.round(flap + 0.8), 0, 2) / 2 : 0;
-    this.faceMaterial.map = faceTexture(face, isBlinking, opening);
+    this.faceMaterial.map = this.classicFaces
+      ? classicFace(face, isTalking, this.classicFaces)
+      : faceTexture(face as FaceName, isBlinking, opening);
   }
 
   private evaluateLook(time: number): void {
@@ -464,7 +531,7 @@ export default class Character extends THREE.Group {
       ? target.getWorldPosition(new THREE.Vector3())
       : bounds.getCenter(new THREE.Vector3());
     const direction = this.body.worldToLocal(point);
-    direction.y -= TORSO + (isHead ? 0 : HEAD / 2);
+    direction.y -= this.proportions.torso + (isHead ? 0 : this.proportions.head / 2);
     const yaw = Math.atan2(direction.x, direction.z);
     const pitch = -Math.atan2(direction.y, Math.hypot(direction.x, direction.z));
     return [clamp(yaw, -MAX_HEAD_TURN, MAX_HEAD_TURN), clamp(pitch, -0.5, 0.5)];

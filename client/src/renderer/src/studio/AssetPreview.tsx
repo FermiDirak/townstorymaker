@@ -59,6 +59,9 @@ export function AssetPreview({ gallery, asset }: AssetPreviewProps) {
   return (
     <View style={styles.preview}>
       <View ref={screen} style={styles.screen} />
+      <Text variant={TextVariant.Caption} color="subtle" style={styles.hint}>
+        Drag to turn · Scroll to zoom · WASD, Q, E to move · R to reset
+      </Text>
       {isCharacter && (
         <View style={styles.acting}>
           <Text variant={TextVariant.Caption} color="subtle">Pose</Text>
@@ -74,5 +77,6 @@ export function AssetPreview({ gallery, asset }: AssetPreviewProps) {
 const styles = StyleSheet.create({
   preview: { gap: space.md },
   screen: { width: '100%', aspectRatio: 1, backgroundColor: colors.well },
+  hint: { paddingHorizontal: space.md },
   acting: { gap: space.xs, paddingHorizontal: space.md },
 });

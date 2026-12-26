@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {
   assemble, block, place, sphere, tube, writing, type Placement, type Point,
 } from './shapes';
+import { stretchToSize, surface as surfaceMaterial } from './surfaces';
+import type { SurfaceName } from '../../../shared/catalog';
 
 interface Colored extends Placement {
   color?: string;
@@ -156,9 +158,14 @@ export function sign({ text = '', color = '#3c6e9f', ...placement }: Colored & {
 }
 
 export function box({
-  size = [0.5, 0.5, 0.5], color = '#c9a06c', ...placement
-}: Colored & { size?: Point } = {}): THREE.Group {
-  return assemble('box', placement, block(size, color, [0, size[1] / 2, 0]));
+  size = [0.5, 0.5, 0.5], color, surface, accent, round, ...placement
+}: Colored & { size?: Point; surface?: SurfaceName; accent?: string; round?: number } = {}): THREE.Group {
+  const part = block(size, color ?? '#c9a06c', [0, size[1] / 2, 0], round);
+  if (surface) {
+    part.material = surfaceMaterial(surface, { color, accent });
+    stretchToSize(part.geometry, surface);
+  }
+  return assemble('box', placement, part);
 }
 
 export function cylinder({

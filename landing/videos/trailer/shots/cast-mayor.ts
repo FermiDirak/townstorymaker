@@ -1,10 +1,12 @@
-import { defineShot, stage } from 'townstorymaker';
+import { defineShot } from 'townstorymaker';
 import { mayor } from '../assets/mayor';
+import { finishStage, theatre } from '../assets/theatre';
 
 export default defineShot(({ scene, camera, cue, mood, onFrame, sound }) => {
   mood('spotlight');
   const boss = mayor();
-  scene.add(stage(), boss);
+  finishStage(scene);
+  scene.add(theatre(), boss);
   const land = cue('mayor');
   const floor = boss.position.y;
   onFrame((time) => { boss.position.y = floor + Math.max(0, land - time) ** 2 * 26; });

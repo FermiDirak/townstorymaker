@@ -31,6 +31,7 @@ export const colors = {
   statusBar: themeDarker.statusBar,
   onStatusBar: themeDarker.mutedText,
   card: themeDarker.selection,
+  pill: `${themeDarker.black}cc`,
   hover: themeDarker.lineHighlight,
   highlight: themeDarker.selection,
   foreground: themeDarker.text,

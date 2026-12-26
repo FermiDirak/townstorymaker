@@ -4,8 +4,8 @@ import { mayor } from '../assets/mayor';
 import { mark } from '../assets/mark';
 import { addRainyStreet } from '../assets/rainyStreet';
 
-export default defineShot(({ scene, camera, cue, onFrame, random }) => {
-  addRainyStreet({ scene, random, onFrame });
+export default defineShot(({ scene, camera, cue, onFrame, random, mood }) => {
+  addRainyStreet({ scene, random, onFrame, mood });
   const boss = mayor({ at: [0.5, 0, 0] });
   const robot = agent({ at: [-1.2, 0, 0.5], turn: 25 });
   scene.add(boss, robot);

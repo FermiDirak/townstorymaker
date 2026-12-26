@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import type { MoodName } from '../../../shared/catalog';
+import type { Finish } from './SceneFinish';
 import named from './named';
+import skyDome, { type Sky } from './skyDome';
 
 interface Mood {
   sky: string;
   ambient: [sky: string, ground: string, strength: number];
   sun: [color: string, strength: number, from: [number, number, number]];
   fog: [near: number, far: number];
+  clouds?: Sky;
+  finish?: Finish;
 }
 
 const MOODS: Record<MoodName, Mood> = {
@@ -28,16 +32,66 @@ const MOODS: Record<MoodName, Mood> = {
   spotlight: {
     sky: '#1b171c', ambient: ['#a58fa8', '#2c2228', 0.75], sun: ['#fff0cf', 3.4, [0.5, 9, 6]], fog: [16, 40],
   },
+  rainy: {
+    sky: '#b7c4d2',
+    ambient: ['#e4ecfa', '#8d8791', 1.9],
+    sun: ['#fff0dc', 1.7, [-4, 8, 8]],
+    fog: [9, 42],
+    clouds: {
+      top: '#8294ad', horizon: '#c6d1dc', cloudLight: '#dfe6ee', cloudDark: '#7b8aa2', cover: 0.62,
+    },
+    finish: {
+      exposure: 1.02,
+      glow: { strength: 0.1, radius: 0.5, threshold: 1 },
+      shading: { radius: 0.32, strength: 1 },
+      saturation: 1.14,
+      contrast: 1.07,
+      tint: [1, 1, 1.02],
+    },
+  },
+  rainyNight: {
+    sky: '#2a3558',
+    ambient: ['#a3aed2', '#4a4660', 1.4],
+    sun: ['#cdd6f5', 1.5, [-5, 9, 7]],
+    fog: [9, 40],
+    clouds: {
+      top: '#141c38', horizon: '#3a4872', cloudLight: '#4b5a86', cloudDark: '#1b2444', cover: 0.55,
+    },
+    finish: {
+      exposure: 1.12,
+      glow: { strength: 0.14, radius: 0.55, threshold: 0.95 },
+      shading: { radius: 0.32, strength: 1 },
+      saturation: 1,
+      contrast: 1.06,
+      tint: [1, 1, 1.04],
+    },
+  },
+  cozy: {
+    sky: '#e9d9c2',
+    ambient: ['#fbfaff', '#a39da6', 1.75],
+    sun: ['#fff6ea', 1.9, [-3.5, 6.5, 8]],
+    fog: [40, 90],
+    finish: {
+      exposure: 1,
+      glow: { strength: 0.07, radius: 0.45, threshold: 1 },
+      shading: { radius: 0.32, strength: 1.05 },
+      saturation: 1.04,
+      contrast: 1.05,
+      tint: [1, 1, 1],
+    },
+  },
 };
 
 const SHADOW_REACH = 9;
 
 export default function applyMood(scene: THREE.Scene, name: MoodName): THREE.DirectionalLight {
   const {
-    sky, ambient, sun, fog,
+    sky, ambient, sun, fog, clouds, finish,
   } = named('mood', MOODS, name);
   scene.background ??= new THREE.Color(sky);
   scene.fog ??= new THREE.Fog(scene.background instanceof THREE.Color ? scene.background : sky, ...fog);
+  if (clouds) scene.add(skyDome(clouds));
+  if (finish) scene.userData.finish = finish;
   const light = new THREE.DirectionalLight(sun[0], sun[1]);
   light.position.set(...sun[2]);
   light.castShadow = true;

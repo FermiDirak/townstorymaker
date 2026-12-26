@@ -4,6 +4,7 @@ import { sounds } from '../../../shared/catalog';
 import { findCue, type TimelineShot } from '../../../shared/Timeline';
 import Character from './Character';
 import ShotCamera from './ShotCamera';
+import { picturesReady } from './classic/pictures';
 import { CAPTION_BAND } from './drawCaption';
 import applyMood from './moods';
 import named from './named';
@@ -63,6 +64,7 @@ export default class ShotScene {
   ): Promise<ShotScene> {
     const shotScene = new ShotScene(shot);
     await definition(shotScene.tools(loadModel));
+    await picturesReady();
     shotScene.finish();
     return shotScene;
   }

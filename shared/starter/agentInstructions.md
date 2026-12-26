@@ -98,6 +98,12 @@ Every shot is built from scratch, so put everything it needs in the scene. Times
 
 Colours are strings such as `'#e0564f'`. `hat`, `glasses`, `moustache` and `beard` are colours too. `hairStyle`: short, messy, long, bun, curls, bald. `hatStyle`: cap, beanie, topHat. `height` is 1.8 for an adult and about 1.3 for a child.
 
+For people with painted clothes and sculpted hair, use `style: 'classic'` and import the files, which can be `.png`, `.jpg` and `.obj`: `character({ style: 'classic', skin, shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }] })`. `shirtImage` and `pantsImage` are drawn on the usual 585 x 559 shirt and pants templates. `wears` is for hair, hats and beards: the origin is the neck, and the head is 0.415 tall. Their faces are fixed pictures that never blink; `talk` holds an open mouth. `face` also takes an imported picture, such as `.face(puzzled)`, and `faceImages: { angry: angryFace }` replaces a built-in one. Face pictures are square with a see-through background.
+
+Every project can use the files in the app's `sharedAssets` folder, which has `faces`, `hair`, `shirts`, `pants` and `accessories` inside. It's `~/Library/Application Support/TownStorymaker Studio/sharedAssets` on a Mac and `%APPDATA%\TownStorymaker Studio\sharedAssets` on Windows. The user can open it with File > Show Shared Assets. Look there first, and import with `import puzzled from 'sharedAssets/faces/puzzled.png'`. Only use files the user has the rights to.
+
+Its `examples` folder has ready-made characters and objects, such as `import { baker } from 'sharedAssets/examples/baker'`. Look there before building your own. Other projects use them too, so to change one, copy it into this project's `assets` folder and change the copy.
+
 | Method | What it does |
 |---|---|
 | `pose(name, { at, over })` | Moves into a pose |

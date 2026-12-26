@@ -38,6 +38,7 @@ export default class AppMenu {
       { type: 'separator' },
       AppMenu.item('Open Script', () => viewer.openScript(), { enabled: isProjectOpen }),
       AppMenu.item(IS_MAC ? 'Show Project in Finder' : 'Show Project Folder', () => viewer.showProjectFolder(), { enabled: isProjectOpen }),
+      AppMenu.item('Show Shared Assets', () => viewer.showSharedAssets()),
       { type: 'separator' },
       AppMenu.item('Export Video', () => viewer.exportVideo(), {
         accelerator: 'CmdOrCtrl+E', enabled: viewer.isExportable,

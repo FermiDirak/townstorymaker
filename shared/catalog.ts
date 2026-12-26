@@ -41,7 +41,7 @@ export const objects = {
   phone: 'phone({ color }): small enough to hold',
   paper: 'paper({ text }): 0.5 by 0.6, a sheet to hold, with writing. Keep the text to a few words',
   sign: 'sign({ text, color }): 1.6 wide, 2.4 tall, on a post',
-  box: 'box({ size: [x, y, z], color }): stands on the ground',
+  box: 'box({ size: [x, y, z], color, surface, accent, round }): stands on the ground. surface is optional, such as "brick". round softens the edges, such as 0.1',
   cylinder: 'cylinder({ radius, height, color }): stands on the ground',
   ball: 'ball({ radius, color }): stands on the ground',
 };
@@ -53,6 +53,20 @@ export const moods = {
   night: 'dark blue, moonlight',
   indoor: 'soft and warm, for rooms',
   spotlight: 'dark, with light on the middle',
+  rainy: 'grey clouds, soft light, glow and corner shading. Suits style: "toy"',
+  rainyNight: 'the same at night: deep blue, lit windows glow',
+  cozy: 'warm lamplight for rooms, with corner shading',
+};
+
+export const surfaces = {
+  cobbles: 'rounded paving stones',
+  brick: 'bricks. accent is the mortar',
+  plaster: 'a painted wall',
+  shingles: 'rounded roof tiles',
+  planks: 'wooden boards',
+  wallpaper: 'stripes and small flowers. accent is the pattern',
+  quilt: 'patchwork cloth',
+  grass: 'short grass',
 };
 
 const cameras = {
@@ -79,12 +93,13 @@ export const sounds = {
 };
 
 const catalog = {
-  poses, faces, objects, moods, cameras, sounds,
+  poses, faces, objects, moods, surfaces, cameras, sounds,
 };
 
 export type PoseName = keyof typeof poses;
 export type FaceName = keyof typeof faces;
 export type MoodName = keyof typeof moods;
+export type SurfaceName = keyof typeof surfaces;
 export type SoundName = keyof typeof sounds;
 
 export default catalog;

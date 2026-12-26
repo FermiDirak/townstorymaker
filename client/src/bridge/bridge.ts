@@ -17,6 +17,7 @@ export interface ProjectSnapshot {
 
 export interface AssetFile {
   path: string;
+  isExample: boolean;
   modifiedAt: number;
   compiled: CompiledCode | null;
 }

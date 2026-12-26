@@ -45,6 +45,14 @@ Look at "${name}" in ${path}. Your change will show up in every shot that uses i
 What to change: `;
 }
 
+export function exampleAssetPrompt(folder: string, name: string, path: string): string {
+  return `${introduction(folder)}
+
+Use the example "${name}" in this video. Import it from '${path.replace(/\.ts$/, '')}'. If it needs changes, copy it into this project's assets folder and change the copy, because other projects use the example too.
+
+Where to use it: `;
+}
+
 export function improvementPrompts(folder: string, shot: CurrentShot | null): Prompt[] {
   return [
     ...(shot ? [{

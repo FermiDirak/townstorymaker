@@ -1,23 +1,38 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { extname, join, sep } from 'node:path';
+import { dirname, extname, join, sep } from 'node:path';
 import type { AssetFile, AssetLibrary } from '../bridge/bridge';
 import type ProjectAssets from './ProjectAssets';
 import compileCode from './compileCode';
+import { EXAMPLES, SHARED_ASSETS, sharedAssetsFolder } from './sharedAssets';
 
-const FOLDER = 'assets';
-const TYPES = ['.ts', '.glb', '.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac'];
+const PROJECT_TYPES = ['.ts', '.glb', '.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac'];
+/** Models and sounds are loaded by their path in the project, so shots can't use them from anywhere else. */
+const EXAMPLE_TYPES = ['.ts'];
 
-export default async function loadLibrary(folder: string, assets: ProjectAssets): Promise<AssetLibrary> {
-  const root = join(folder, FOLDER);
+function pathsIn(folder: string, subfolder: string, types: string[]): string[] {
+  const root = join(folder, subfolder);
   const names = existsSync(root) ? readdirSync(root, { recursive: true, encoding: 'utf8' }) : [];
-  const paths = names
-    .filter((name) => TYPES.includes(extname(name).toLowerCase()) && !name.endsWith('.d.ts'))
-    .map((name) => [FOLDER, ...name.split(sep)].join('/'))
+  return names
+    .filter((name) => types.includes(extname(name).toLowerCase()) && !name.endsWith('.d.ts'))
+    .map((name) => [subfolder, ...name.split(sep)].join('/'))
     .sort((first, second) => first.localeCompare(second));
-  const files = await Promise.all(paths.map(async (path): Promise<AssetFile> => ({
+}
+
+async function openFile(folder: string, path: string, isExample: boolean): Promise<AssetFile> {
+  return {
     path,
+    isExample,
     modifiedAt: statSync(join(folder, path), { throwIfNoEntry: false })?.mtimeMs ?? 0,
     compiled: path.endsWith('.ts') ? await compileCode(folder, path) : null,
-  })));
+  };
+}
+
+/** The project's own assets, then the examples every project shares. */
+export default async function loadLibrary(folder: string, assets: ProjectAssets): Promise<AssetLibrary> {
+  const appFolder = dirname(sharedAssetsFolder());
+  const files = await Promise.all([
+    ...pathsIn(folder, 'assets', PROJECT_TYPES).map((path) => openFile(folder, path, false)),
+    ...pathsIn(appFolder, `${SHARED_ASSETS}/${EXAMPLES}`, EXAMPLE_TYPES).map((path) => openFile(appFolder, path, true)),
+  ]);
   return { assetURL: assets.urlFor(folder), files };
 }

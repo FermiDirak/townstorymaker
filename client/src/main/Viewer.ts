@@ -20,6 +20,7 @@ import type RenderWorker from './RenderWorker';
 import loadLibrary from './loadLibrary';
 import loadSnapshot from './loadSnapshot';
 import openWindow from './openWindow';
+import { createSharedAssets, sharedAssetsFolder } from './sharedAssets';
 
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
@@ -41,7 +42,7 @@ export default class Viewer {
 
   private isStarted = false;
 
-  private watcher: FSWatcher | null = null;
+  private watchers: FSWatcher[] = [];
 
   private reloadTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -123,12 +124,8 @@ export default class Viewer {
     if (folder !== this.folder) {
       this.reset();
       this.folder = folder;
-      this.watcher = watch(folder, { recursive: true }, (_event, path) => {
-        if (path && isIgnored(path)) return;
-        clearTimeout(this.reloadTimer);
-        this.reloadTimer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
-      });
-      this.watcher.on('error', () => this.watcher?.close());
+      createSharedAssets();
+      this.watchers = [folder, sharedAssetsFolder()].map((path) => this.watch(path));
       this.recentProjects.add(folder);
       await this.reload();
     }
@@ -178,6 +175,12 @@ export default class Viewer {
     shell.showItemInFolder(join(this.folder!, 'episode.json'));
   }
 
+  async showSharedAssets(): Promise<void> {
+    createSharedAssets();
+    const problem = await shell.openPath(sharedAssetsFolder());
+    if (problem) throw new Error(problem);
+  }
+
   showExport(): void {
     if (this.exportPath) shell.showItemInFolder(this.exportPath);
   }
@@ -201,8 +204,19 @@ export default class Viewer {
     return folder === undefined ? app.getPath('documents') : dirname(folder);
   }
 
+  private watch(folder: string): FSWatcher {
+    const watcher = watch(folder, { recursive: true }, (_event, path) => {
+      if (path && isIgnored(path)) return;
+      clearTimeout(this.reloadTimer);
+      this.reloadTimer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
+    });
+    watcher.on('error', () => watcher.close());
+    return watcher;
+  }
+
   private reset(): void {
-    this.watcher?.close();
+    this.watchers.forEach((watcher) => watcher.close());
+    this.watchers = [];
     clearTimeout(this.reloadTimer);
     this.loadCount += 1;
     this.folder = null;

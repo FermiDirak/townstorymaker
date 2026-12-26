@@ -18,6 +18,7 @@ export interface Asset {
   name: string;
   title: string;
   path: string;
+  isExample: boolean;
   kind: AssetKind;
   thumbnailURL: string | null;
   error: string | null;
@@ -90,13 +91,14 @@ export default class AssetGallery {
   }
 
   private async open(file: AssetFile): Promise<Asset[]> {
-    const { path, compiled } = file;
-    const fileName = path.slice(path.indexOf('/') + 1).replace(/\.\w+$/, '');
+    const { path, isExample, compiled } = file;
+    const fileName = path.replace(/^(sharedAssets\/examples|assets)\//, '').replace(/\.\w+$/, '');
     const asset: Asset = {
       assetId: path,
       name: fileName,
       title: readableName(fileName),
       path,
+      isExample,
       kind: AssetKind.Object,
       thumbnailURL: null,
       error: null,

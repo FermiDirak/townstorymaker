@@ -3,8 +3,8 @@ import { agent } from '../assets/agent';
 import { narrator } from '../assets/narrator';
 import { addRainyStreet } from '../assets/rainyStreet';
 
-export default defineShot(({ scene, camera, cue, onFrame, random }) => {
-  addRainyStreet({ scene, random, onFrame });
+export default defineShot(({ scene, camera, cue, onFrame, random, mood }) => {
+  addRainyStreet({ scene, random, onFrame, mood });
   const seat = chair({ at: [0.5, 0, 0], turn: -15, color: '#d8352c' });
   const me = narrator();
   const robot = agent({ at: [-1, 0, 0.1], turn: 30 });

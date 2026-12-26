@@ -1,6 +1,12 @@
 import { character } from 'townstorymaker';
+import hairShape from 'sharedAssets/hair/shortSleek.obj';
+import hairImage from 'sharedAssets/hair/shortSleek.png';
+import shirtImage from 'sharedAssets/shirts/hoodie.png';
+import pantsImage from 'sharedAssets/pants/jeans.png';
 
 type Placement = { at?: [number, number, number]; turn?: number };
 
-export const narrator = (placement: Placement = {}) =>
-  character({ name: 'narrator', shirt: '#f2b632', pants: '#3f5f8a', hair: '#4a2f23', hairStyle: 'messy', height: 1.6, ...placement });
+export const narrator = (placement: Placement = {}) => character({
+  name: 'narrator', style: 'classic', skin: '#eab892', height: 1.6,
+  shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }], ...placement,
+});

@@ -1,12 +1,14 @@
-import { defineShot, street } from 'townstorymaker';
+import { defineShot } from 'townstorymaker';
+import { addSunnyStreet } from '../assets/sunnyStreet';
 import { baker } from '../assets/baker';
 import { grandma } from '../assets/grandma';
 import { teacher } from '../assets/teacher';
 
-export default defineShot(({ scene, camera, cue, duration, onFrame, sound }) => {
+export default defineShot(({ scene, camera, cue, duration, onFrame, sound, mood }) => {
   const gran = grandma();
   const fans = [baker({ at: [-1.6, 0, 0], turn: 10 }), teacher({ at: [1.6, 0, 0], turn: -10 })];
-  scene.add(street(), gran, ...fans);
+  addSunnyStreet({ scene, mood });
+  scene.add(gran, ...fans);
   const start = cue('own');
   const seconds = duration - start - 0.35;
   gran.pose('handsUp').face('happy');

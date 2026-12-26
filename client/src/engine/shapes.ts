@@ -20,10 +20,12 @@ function solid(geometry: THREE.BufferGeometry, color: THREE.ColorRepresentation)
 }
 
 export function block(
-  [width, height, depth]: Point, color: THREE.ColorRepresentation, position: Point = [0, 0, 0],
+  [width, height, depth]: Point, color: THREE.ColorRepresentation, position: Point = [0, 0, 0], round?: number,
 ): THREE.Mesh {
-  const bevel = Math.min(0.04, width / 4, height / 4, depth / 4);
-  const mesh = solid(new RoundedBoxGeometry(width, height, depth, 2, bevel), color);
+  const bevel = round === undefined
+    ? Math.min(0.04, width / 4, height / 4, depth / 4)
+    : Math.min(round, width / 2, height / 2, depth / 2);
+  const mesh = solid(new RoundedBoxGeometry(width, height, depth, round === undefined ? 2 : 5, bevel), color);
   mesh.position.set(...position);
   return mesh;
 }

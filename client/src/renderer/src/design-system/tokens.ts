@@ -7,7 +7,7 @@ export const fontSize = {
   meta: 10, caption: 11, body: 12, heading: 15, display: 20,
 };
 
-export const radius = { small: 3, medium: 4 };
+export const radius = { small: 3, medium: 4, pill: 999 };
 
 export const space = {
   xs: 4, sm: 8, md: 12, lg: 16, xl: 24,

@@ -12,7 +12,7 @@ import type EpisodeStage from '../episode/EpisodeStage';
 import { AssetPreview } from './AssetPreview';
 import { CopyBox } from './CopyBox';
 import { SoundPlayer } from './SoundPlayer';
-import { changeAssetPrompt } from './prompts';
+import { changeAssetPrompt, exampleAssetPrompt } from './prompts';
 
 interface AssetDetailsProps {
   folder: string;
@@ -75,8 +75,8 @@ export function AssetDetails({
             {!isMusic && shotIds.length === 0 && <Text color="muted">Nothing yet</Text>}
           </View>
         </Section>
-        <Section title="To change it, paste this into your agent">
-          <CopyBox text={changeAssetPrompt(folder, asset.name, asset.path)} />
+        <Section title={`To ${asset.isExample ? 'use' : 'change'} it, paste this into your agent`}>
+          <CopyBox text={(asset.isExample ? exampleAssetPrompt : changeAssetPrompt)(folder, asset.name, asset.path)} />
         </Section>
       </ScrollView>
     </View>

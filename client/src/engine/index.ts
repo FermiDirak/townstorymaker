@@ -3,6 +3,7 @@ import type { ShotDefinition } from './ShotScene';
 
 export * from './props';
 export * from './sets';
+export { stretchToSize, surface } from './surfaces';
 export { Character };
 export type { ShotDefinition, ShotTools } from './ShotScene';
 
