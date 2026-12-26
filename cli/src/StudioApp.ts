@@ -70,7 +70,8 @@ export default class StudioApp {
   }
 
   private static launchCommand(): string[] {
-    if (process.env.TSMAKER_APP) return [process.env.TSMAKER_APP];
+    const { TSMAKER_APP: app, TSMAKER_APP_FOLDER: folder } = process.env;
+    if (app) return folder ? [app, folder] : [app];
     const client = resolve(import.meta.dirname, '../../client');
     const electron = join(client, 'node_modules/electron');
     if (!existsSync(join(electron, 'path.txt')) || !existsSync(join(client, 'out/main/index.js'))) {

@@ -10,6 +10,7 @@ import RenderWorker from './RenderWorker';
 import StudioCommands from './StudioCommands';
 import Viewer from './Viewer';
 import attempt from './attempt';
+import addCommandLineTool from './commandLineTool';
 import devServerURL from './devServerURL';
 
 const BACKGROUND_FLAG = '--background';
@@ -62,6 +63,11 @@ async function start(): Promise<void> {
 
   assets.serve();
   server.listen();
+  try {
+    addCommandLineTool();
+  } catch (error) {
+    console.error("Can't add the tsmaker command.", error);
+  }
   app.on('activate', () => viewer.show());
   app.on('second-instance', (_event, args) => {
     if (!devServerURL && !args.includes(BACKGROUND_FLAG)) viewer.show();

@@ -29,7 +29,14 @@ const contentSecurityPolicy: Plugin = {
 };
 
 export default defineConfig(({ mode }) => ({
-  main: { build: { rollupOptions: { moduleTypes: { '.md': 'text' } } } },
+  main: {
+    build: {
+      rollupOptions: {
+        input: { index: resolve(__dirname, 'src/main/index.ts'), tsmaker: resolve(__dirname, '../cli/src/index.ts') },
+        moduleTypes: { '.md': 'text' },
+      },
+    },
+  },
   preload: {
     build: { rollupOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } } },
   },
