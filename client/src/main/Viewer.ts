@@ -98,6 +98,7 @@ export default class Viewer {
     });
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
     this.listen(Channel.ShowExport, () => this.showExport());
+    this.listen(Channel.ShowAssets, () => void attempt(() => this.showAssets()));
     this.listen(Channel.AddSongs, (paths: string[]) => void attempt(() => this.addSongs(paths)));
     this.listen(Channel.ChooseSongs, () => void attempt(() => this.chooseSongs()));
     this.listen(Channel.DeleteSong, (fileName: string) => void attempt(() => this.deleteSong(fileName)));
@@ -211,6 +212,14 @@ export default class Viewer {
 
   showProjectFolder(): void {
     shell.showItemInFolder(join(this.folder!, 'episode.json'));
+  }
+
+  async showAssets(): Promise<void> {
+    if (!this.folder) return;
+    // A new project has no assets folder until its agent makes something.
+    const assets = join(this.folder, 'assets');
+    const problem = await shell.openPath(existsSync(assets) ? assets : this.folder);
+    if (problem) throw new Error(problem);
   }
 
   async showSharedAssets(folder = sharedAssetsFolder()): Promise<void> {

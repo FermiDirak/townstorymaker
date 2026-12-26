@@ -4,6 +4,7 @@ export enum StudioPage {
   Editor = 'editor',
   Instructions = 'instructions',
   Assets = 'assets',
+  Music = 'music',
   Voice = 'voice',
 }
 

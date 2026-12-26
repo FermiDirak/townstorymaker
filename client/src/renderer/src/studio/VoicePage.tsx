@@ -1,5 +1,5 @@
 import {
-  useCallback, useEffect, useRef, useState, type ReactNode,
+  useEffect, useRef, useState, type ReactNode,
 } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { FishStatus, NARRATOR_VOICE, fishLinks } from '../../../bridge/fishVoice';
@@ -7,8 +7,7 @@ import {
   Button, Text, TextVariant, colors, radius, space,
 } from '../design-system';
 import studioBridge from '../studioBridge';
-import { CopyBox } from './CopyBox';
-import { recordVoicePrompt } from './prompts';
+import type { FishConnection } from './useFishStatus';
 
 const { voice } = studioBridge;
 
@@ -48,24 +47,21 @@ function Section({ title, detail, children }: SectionText & { children: ReactNod
   );
 }
 
-export function VoicePage({ folder }: { folder: string }) {
-  const [status, setStatus] = useState<FishStatus | null>(null);
+interface VoicePageProps {
+  fish: FishConnection;
+  isStarted: boolean;
+  onShowInstructions: () => void;
+}
+
+export function VoicePage({ fish, isStarted, onShowInstructions }: VoicePageProps) {
+  const { status, setStatus, check } = fish;
   const [setup, setSetup] = useState<Setup | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const attempt = useRef(0);
 
-  const check = useCallback(async () => {
-    const latest = await voice.checkFish();
-    setStatus(latest);
-    if (latest === FishStatus.Ready) setProblem(null);
-  }, []);
-
   useEffect(() => {
-    const checkNow = () => void check();
-    checkNow();
-    window.addEventListener('focus', checkNow);
-    return () => window.removeEventListener('focus', checkNow);
-  }, [check]);
+    if (status === FishStatus.Ready) setProblem(null);
+  }, [status]);
 
   const setUp = async () => {
     attempt.current += 1;
@@ -106,7 +102,7 @@ export function VoicePage({ folder }: { folder: string }) {
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <View>
         <Text variant={TextVariant.Display} color="strong">Voice</Text>
-        <Text color="muted">Your agent voices the script with one of these.</Text>
+        <Text color="muted">Your agent voices the story with one of these.</Text>
       </View>
       <View style={styles.options}>
         <View style={[styles.option, isReady && styles.ready]}>
@@ -118,10 +114,7 @@ export function VoicePage({ folder }: { folder: string }) {
           </View>
           <Text role="status" color={isReady ? 'onSuccess' : 'muted'}>{statusText}</Text>
           {problem && !setup && <Text color="danger">{problem}</Text>}
-          <View style={styles.buttons}>
-            {action}
-            {isReady && <Button label="Add credit" onPress={() => voice.openLink(fishLinks.credit)} />}
-          </View>
+          {action && <View style={styles.buttons}>{action}</View>}
         </View>
         <View style={styles.option}>
           <View>
@@ -137,10 +130,10 @@ export function VoicePage({ folder }: { folder: string }) {
           <Button label="Browse other voices" onPress={() => voice.openLink(fishLinks.voices)} />
         </View>
       </Section>
-      {isReady && (
-        <Section title="Record with Fish Audio" detail="Paste this into the agent that’s making your video. It has to be an app on this computer: a chat website can’t reach your project.">
-          <CopyBox text={recordVoicePrompt(folder)} />
-        </Section>
+      {!isStarted && (
+        <View style={styles.buttons}>
+          <Button label="Back to Instructions" isPrimary={isReady} onPress={onShowInstructions} />
+        </View>
       )}
     </ScrollView>
   );

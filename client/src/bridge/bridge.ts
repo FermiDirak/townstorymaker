@@ -95,6 +95,8 @@ export interface StudioBridge {
     openRecentProject(folder: string): void;
     exportVideo(): void;
     showExport(): void;
+    showAssets(): void;
+    openLink(url: string): void;
   };
   music: {
     onSongs(listener: (songs: Song[]) => void): void;
@@ -132,6 +134,7 @@ export enum Channel {
   OpenRecentProject = 'viewer:openRecentProject',
   ExportVideo = 'viewer:exportVideo',
   ShowExport = 'viewer:showExport',
+  ShowAssets = 'viewer:showAssets',
   Songs = 'music:songs',
   AddSongs = 'music:add',
   ChooseSongs = 'music:choose',

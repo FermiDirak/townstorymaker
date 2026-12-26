@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spokenForm } from '../../../../shared/Script';
 import type { AssetLibrary, ExportStatus, RecentProject, Song } from '../../bridge/bridge';
+import { FishStatus } from '../../bridge/fishVoice';
 import type AssetGallery from './assets/AssetGallery';
 import { Button, colors } from './design-system';
 import type EpisodePlayer from './episode/EpisodePlayer';
@@ -12,10 +13,12 @@ import { EditorPage } from './studio/EditorPage';
 import { HomePage } from './studio/HomePage';
 import { InstructionsPage } from './studio/InstructionsPage';
 import { Message } from './studio/Message';
+import { MusicPage } from './studio/MusicPage';
 import { StatusBar } from './studio/StatusBar';
-import { TabBar } from './studio/TabBar';
 import { VoicePage } from './studio/VoicePage';
 import { WindowHeader } from './studio/WindowHeader';
+import { WindowTabs, type TabBadges } from './studio/WindowTabs';
+import useFishStatus from './studio/useFishStatus';
 import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
 const { viewer, music } = studioBridge;
@@ -30,8 +33,8 @@ export function App({ player, gallery }: AppProps) {
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const [library, setLibrary] = useState<AssetLibrary | null>(null);
-  const [songs, setSongs] = useState<Song[]>([]);
-  const [isMusicFirst, setIsMusicFirst] = useState(false);
+  const [songs, setSongs] = useState<Song[] | null>(null);
+  const fish = useFishStatus();
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
   const previews = Object.values(state.previews);
@@ -62,6 +65,16 @@ export function App({ player, gallery }: AppProps) {
     showPage(StudioPage.Editor);
   };
 
+  const showInstructions = () => showPage(StudioPage.Instructions);
+
+  // Being offline doesn't mean Fish Audio isn't set up.
+  const isFishMissing = fish.status === FishStatus.NotInstalled || fish.status === FishStatus.SignedOut;
+  const badges: TabBadges = {
+    [StudioPage.Editor]: isVideoNew && 'new',
+    [StudioPage.Music]: songs?.length === 0 && 'not set up',
+    [StudioPage.Voice]: isFishMissing && 'not set up',
+  };
+
   const problems = [
     exportStatus.state === 'failed' && exportStatus.message.replace(/\n/g, ' '),
     stage && error,
@@ -79,18 +92,10 @@ export function App({ player, gallery }: AppProps) {
         onShowExport={viewer.showExport}
       >
         {folder !== null && (
-          <TabBar
-            tabs={[
-              { id: StudioPage.Editor, label: 'Editor', isNew: isVideoNew },
-              { id: StudioPage.Instructions, label: 'Instructions' },
-              { id: StudioPage.Assets, label: 'Assets' },
-              { id: StudioPage.Voice, label: 'Voice' },
-            ]}
-            selectedId={page}
-            onSelect={(id) => {
-              setIsMusicFirst(false);
-              showPage(id);
-            }}
+          <WindowTabs
+            page={page}
+            badges={badges}
+            onSelect={showPage}
           />
         )}
       </WindowHeader>
@@ -103,7 +108,7 @@ export function App({ player, gallery }: AppProps) {
         />
       )}
       {folder !== null && page === StudioPage.Editor && (stage
-        ? <EditorPage player={player} state={state} stage={stage} onShowInstructions={() => showPage(StudioPage.Instructions)} />
+        ? <EditorPage player={player} state={state} stage={stage} onShowInstructions={showInstructions} />
         : (
           <Message title="Can't show this project" detail={error ?? ''} isError>
             <Button label="Open another project" onPress={viewer.chooseProject} />
@@ -117,10 +122,7 @@ export function App({ player, gallery }: AppProps) {
           isStarted={shots.length > 0}
           isExporting={exportStatus.state === 'exporting'}
           onShowVoice={() => showPage(StudioPage.Voice)}
-          onShowMusic={() => {
-            setIsMusicFirst(true);
-            showPage(StudioPage.Assets);
-          }}
+          onShowMusic={() => showPage(StudioPage.Music)}
           onExport={viewer.exportVideo}
           currentShot={shot
             ? { shotId: shot.shotId, word: spokenForm(shot.words[state.wordIndex]?.text ?? '') || null }
@@ -134,12 +136,15 @@ export function App({ player, gallery }: AppProps) {
           library={library}
           gallery={gallery}
           stage={stage}
-          songs={songs}
-          isMusicFirst={isMusicFirst}
           onShowShot={showShot}
         />
       )}
-      {folder !== null && page === StudioPage.Voice && <VoicePage key={folder} folder={folder} />}
+      {folder !== null && page === StudioPage.Music && (
+        <MusicPage songs={songs ?? []} isStarted={shots.length > 0} onShowInstructions={showInstructions} />
+      )}
+      {folder !== null && page === StudioPage.Voice && (
+        <VoicePage fish={fish} isStarted={shots.length > 0} onShowInstructions={showInstructions} />
+      )}
       {shots.length > 0 && <StatusBar previews={previews} problems={problems} />}
     </View>
   );

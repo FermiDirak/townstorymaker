@@ -42,7 +42,7 @@ export default class StudioCommands {
         const { fileNames } = new MusicLibrary();
         return success(...(fileNames.length > 0
           ? fileNames
-          : ['Your music is empty. The user can add songs in the app, under Assets > Music.']));
+          : ['Your music is empty. The user can add songs in the app, in the Music tab.']));
       }
       case 'check': {
         const snapshot = await loadSnapshot(request.folder, this.assets);

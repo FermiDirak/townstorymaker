@@ -18,6 +18,8 @@ const studio: StudioBridge = {
     openRecentProject: (folder) => ipcRenderer.send(Channel.OpenRecentProject, folder),
     exportVideo: () => ipcRenderer.send(Channel.ExportVideo),
     showExport: () => ipcRenderer.send(Channel.ShowExport),
+    showAssets: () => ipcRenderer.send(Channel.ShowAssets),
+    openLink: (url) => ipcRenderer.send(Channel.OpenLink, url),
   },
   music: {
     onSongs: subscribe(Channel.Songs),

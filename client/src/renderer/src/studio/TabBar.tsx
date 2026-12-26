@@ -6,7 +6,6 @@ import {
 interface Tab<T extends string> {
   id: T;
   label: string;
-  isNew?: boolean;
 }
 
 interface TabBarProps<T extends string> {
@@ -16,20 +15,18 @@ interface TabBarProps<T extends string> {
 }
 
 function TabButton({
-  label, isSelected, isNew, onPress,
-}: { label: string; isSelected: boolean; isNew: boolean; onPress: () => void }) {
+  label, isSelected, onPress,
+}: { label: string; isSelected: boolean; onPress: () => void }) {
   const { isHovered, hoverHandlers } = useHover();
   return (
     <Pressable
       role="tab"
       aria-selected={isSelected}
-      aria-label={isNew ? `${label}, new` : label}
       onPress={onPress}
       {...hoverHandlers}
       style={[styles.tab, isHovered && styles.hovered, isSelected && styles.selected]}
     >
-      <Text color={isSelected || isNew ? 'strong' : 'muted'}>{label}</Text>
-      {isNew && <View style={styles.dot} />}
+      <Text color={isSelected ? 'strong' : 'muted'}>{label}</Text>
     </Pressable>
   );
 }
@@ -37,12 +34,11 @@ function TabButton({
 export function TabBar<T extends string>({ tabs, selectedId, onSelect }: TabBarProps<T>) {
   return (
     <View role="tablist" style={styles.bar}>
-      {tabs.map(({ id, label, isNew = false }) => (
+      {tabs.map(({ id, label }) => (
         <TabButton
           key={id}
           label={label}
           isSelected={id === selectedId}
-          isNew={isNew}
           onPress={() => onSelect(id)}
         />
       ))}
@@ -56,13 +52,9 @@ const styles = StyleSheet.create({
     height: size.control,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
     paddingHorizontal: space.md,
     borderRadius: radius.small,
   },
   hovered: { backgroundColor: colors.hover },
   selected: { backgroundColor: colors.card },
-  dot: {
-    width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent,
-  },
 });

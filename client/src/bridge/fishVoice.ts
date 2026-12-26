@@ -11,6 +11,5 @@ export const NARRATOR_VOICE = {
 };
 
 export const fishLinks = {
-  credit: 'https://fish.audio/app/developers/billing/',
   voices: 'https://fish.audio/app/voice-library/',
 };

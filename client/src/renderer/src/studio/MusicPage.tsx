@@ -3,16 +3,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import type { Song } from '../../../bridge/bridge';
 import { converterSites } from '../../../bridge/popularSongs';
 import {
-  Button, PanelHeader, Text, TextVariant, colors, space,
+  Button, Text, TextVariant, colors, space,
 } from '../design-system';
 import studioBridge from '../studioBridge';
 import { MusicDropArea } from './MusicDropArea';
 import { PopularSongs } from './PopularSongs';
 import { SongList } from './SongList';
+import FILE_BROWSER from './fileBrowser';
 
 const { music } = studioBridge;
-
-const FILE_BROWSER = navigator.userAgent.includes('Mac') ? 'Finder' : 'Explorer';
 
 interface StepProps {
   number: number;
@@ -38,9 +37,15 @@ function Step({
   );
 }
 
-export function MusicPanel({ songs }: { songs: Song[] }) {
+interface MusicPageProps {
+  songs: Song[];
+  isStarted: boolean;
+  onShowInstructions: () => void;
+}
+
+export function MusicPage({ songs, isStarted, onShowInstructions }: MusicPageProps) {
   return (
-    <View style={styles.panel}>
+    <View style={styles.page}>
       <ScrollView style={styles.guide} contentContainerStyle={styles.steps}>
         <View>
           <Text variant={TextVariant.Display} color="strong">Add music in three steps</Text>
@@ -62,11 +67,20 @@ export function MusicPanel({ songs }: { songs: Song[] }) {
         <Step number={3} title="Add them here" detail="Already have music files? Start with this step.">
           <MusicDropArea onDrop={music.add} onChoose={music.choose} />
         </Step>
+        {!isStarted && (
+          <View style={styles.sites}>
+            <Button label="Back to Instructions" isPrimary={songs.length > 0} onPress={onShowInstructions} />
+          </View>
+        )}
       </ScrollView>
       <View style={styles.library}>
-        <PanelHeader title="Your music" detail="all projects">
+        <View style={styles.libraryHeader}>
+          <View style={styles.libraryTitle}>
+            <Text variant={TextVariant.Display} color="strong">Your music</Text>
+            <Text color="muted">Shared by all your projects.</Text>
+          </View>
           <Button label={`Show in ${FILE_BROWSER}`} onPress={music.showFolder} />
-        </PanelHeader>
+        </View>
         {songs.length === 0
           ? (
             <View style={styles.empty}>
@@ -85,7 +99,7 @@ export function MusicPanel({ songs }: { songs: Song[] }) {
 }
 
 const styles = StyleSheet.create({
-  panel: { flex: 1, minHeight: 0, flexDirection: 'row' },
+  page: { flex: 1, minHeight: 0, flexDirection: 'row' },
   guide: { flex: 1, minWidth: 0 },
   steps: {
     width: '100%', maxWidth: 760, gap: space.xl, padding: space.lg, paddingBottom: space.xl,
@@ -99,6 +113,11 @@ const styles = StyleSheet.create({
   library: {
     width: '38%', minWidth: 340, maxWidth: 600, borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.sidebar,
   },
+  // Lines up with the guide's heading.
+  libraryHeader: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: space.md, padding: space.lg, paddingBottom: space.sm,
+  },
+  libraryTitle: { flex: 1, minWidth: 0 },
   songs: { padding: space.sm },
   empty: {
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.lg,
