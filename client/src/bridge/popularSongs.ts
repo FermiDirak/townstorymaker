@@ -31,4 +31,10 @@ export const popularSongs: PopularSong[] = [
   {
     title: 'hey kids (instrumental) slowed+reverb', artist: 'mehekthefirst', length: '2:18', url: 'https://www.youtube.com/watch?v=mT_-CrVgUPA',
   },
+  {
+    title: "It's just a burning memory", artist: 'The Caretaker', length: '3:32', url: 'https://www.youtube.com/watch?v=xADSDapqn9o',
+  },
+  {
+    title: 'Cry', artist: 'Cigarettes After Sex', length: '4:17', url: 'https://www.youtube.com/watch?v=ozQd4AxOtLI',
+  },
 ];

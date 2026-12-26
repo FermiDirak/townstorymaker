@@ -47,7 +47,11 @@ export default async function checkEpisode(stage: EpisodeStage): Promise<Episode
     ...sounds.map(({ sound }) => sound).filter((sound) => /\.\w+$/.test(sound)),
     ...timeline.voiceSegments.map(({ file }) => file),
   ]);
-  const failures = await Promise.allSettled([...audioFiles].map((file) => audio.load(file)));
+  const songs = new Set(episode.songs.map(({ song }) => song));
+  const failures = await Promise.allSettled([
+    ...[...audioFiles].map((file) => audio.load(file)),
+    ...[...songs].map((song) => audio.loadSong(song)),
+  ]);
   failures.forEach((failure) => {
     if (failure.status === 'rejected') errors.push(errorMessage(failure.reason));
   });

@@ -1,4 +1,5 @@
 import type { SoundName } from '../../../../../shared/catalog';
+import songSpans from '../../../../../shared/songSpans';
 import type { SoundCue } from '../../../engine/ShotScene';
 import soundSamples from '../../../engine/soundSamples';
 import type EpisodeStage from './EpisodeStage';
@@ -11,6 +12,9 @@ const LIMITER_KNEE = 0.7;
 const LIMITER_SLOPE = 0.4;
 const MUSIC_VOLUME = 0.22;
 const MUSIC_FADE_SECONDS = 0.25;
+/** One song fades out just before a shot, and the next fades in as the shot starts. */
+const SONG_FADE_OUT_SECONDS = 1;
+const SONG_FADE_IN_SECONDS = 0.5;
 const EDGE_FADE_SECONDS = 0.008;
 
 export interface TimedSound extends SoundCue {
@@ -23,9 +27,11 @@ export default class EpisodeAudio {
   constructor(private readonly stage: EpisodeStage) {}
 
   load(path: string): Promise<AudioBuffer> {
-    const loading = this.buffers.get(path) ?? this.decode(path);
-    this.buffers.set(path, loading);
-    return loading;
+    return this.loadURL(this.stage.assetURL(path), path);
+  }
+
+  async loadSong(name: string): Promise<AudioBuffer> {
+    return this.loadURL(this.stage.songURL(name), name);
   }
 
   async mix(sounds: TimedSound[]): Promise<AudioBuffer> {
@@ -59,16 +65,20 @@ export default class EpisodeAudio {
       ...episode.music.map(async ({
         file, from, to, volume = MUSIC_VOLUME,
       }) => {
-        const buffer = await this.load(file);
         const { start } = shotTimes.get(from)!;
         const { end } = shotTimes.get(to)!;
         if (end <= start) throw new Error(`Music "${file}" ends before it starts.`);
         const gain = EpisodeAudio.fadedGain(context, volume, start, end, MUSIC_FADE_SECONDS);
         gain.connect(master);
-        const source = EpisodeAudio.source(context, buffer, gain);
-        source.loop = true;
-        source.start(start);
-        source.stop(end);
+        EpisodeAudio.loop(context, await this.load(file), gain, start, end);
+      }),
+      ...songSpans(episode.songs, timeline.shots).map(async ({
+        song, volume = MUSIC_VOLUME, start, end,
+      }) => {
+        if (end <= start) return;
+        const gain = EpisodeAudio.fadedGain(context, volume, start, end, SONG_FADE_IN_SECONDS, SONG_FADE_OUT_SECONDS);
+        gain.connect(master);
+        EpisodeAudio.loop(context, await this.loadSong(song), gain, start, end);
       }),
       ...sounds.map(async ({
         shotId, sound, at, volume,
@@ -85,14 +95,20 @@ export default class EpisodeAudio {
     return context.startRendering();
   }
 
-  private async decode(path: string): Promise<AudioBuffer> {
-    const response = await fetch(this.stage.assetURL(path)).catch(() => null);
-    if (!response?.ok) throw new Error(`Can't find the audio file "${path}".`);
+  private loadURL(url: string, name: string): Promise<AudioBuffer> {
+    const loading = this.buffers.get(url) ?? EpisodeAudio.decode(url, name);
+    this.buffers.set(url, loading);
+    return loading;
+  }
+
+  private static async decode(url: string, name: string): Promise<AudioBuffer> {
+    const response = await fetch(url).catch(() => null);
+    if (!response?.ok) throw new Error(`Can't find the audio file "${name}".`);
     const context = new OfflineAudioContext(CHANNELS, 1, SAMPLE_RATE);
     try {
       return await context.decodeAudioData(await response.arrayBuffer());
     } catch {
-      throw new Error(`Can't play "${path}". Use a WAV, MP3, M4A or OGG file.`);
+      throw new Error(`Can't play "${name}". Use a WAV, MP3, M4A or OGG file.`);
     }
   }
 
@@ -112,12 +128,23 @@ export default class EpisodeAudio {
     return source;
   }
 
-  private static fadedGain(context: BaseAudioContext, volume: number, start: number, end: number, fade: number): GainNode {
+  private static loop(
+    context: BaseAudioContext, buffer: AudioBuffer, output: AudioNode, start: number, end: number,
+  ): void {
+    const source = EpisodeAudio.source(context, buffer, output);
+    source.loop = true;
+    source.start(start);
+    source.stop(end);
+  }
+
+  private static fadedGain(
+    context: BaseAudioContext, volume: number, start: number, end: number, fadeIn: number, fadeOut = fadeIn,
+  ): GainNode {
     const gain = context.createGain();
-    const fadeSeconds = Math.min(fade, (end - start) / 2);
+    const longestFade = (end - start) / 2;
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume, start + fadeSeconds);
-    gain.gain.setValueAtTime(volume, end - fadeSeconds);
+    gain.gain.linearRampToValueAtTime(volume, start + Math.min(fadeIn, longestFade));
+    gain.gain.setValueAtTime(volume, end - Math.min(fadeOut, longestFade));
     gain.gain.linearRampToValueAtTime(0, end);
     return gain;
   }

@@ -91,6 +91,11 @@ export const commands: Command[] = [
       formatRows(Object.entries(kinds[kind])).forEach((row) => terminal.print(row));
     },
   }),
+  new Command({
+    name: 'music',
+    summary: 'List the songs in Your music, which every project can use',
+    run: (_input, context) => askApp({ command: 'music' }, context),
+  }),
   projectCommand({
     name: 'voice',
     summary: 'Make the voice and find when each word is spoken',

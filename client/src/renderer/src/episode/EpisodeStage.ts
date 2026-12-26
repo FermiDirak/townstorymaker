@@ -62,6 +62,12 @@ export default class EpisodeStage {
     return assetURL(this.snapshot.assetURL, path);
   }
 
+  songURL(name: string): string {
+    const song = this.snapshot.songs.find(({ fileName }) => fileName.normalize() === name.normalize());
+    if (!song) throw new Error(`There's no song "${name}" in Your music. Run "tsmaker music" to see what's there.`);
+    return song.url;
+  }
+
   dispose(): void {
     this.scenes.forEach(EpisodeStage.disposeScene);
     this.scenes.clear();

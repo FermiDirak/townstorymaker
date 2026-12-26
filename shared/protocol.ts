@@ -7,6 +7,7 @@ export type AppRequest =
   | { command: 'where'; folder: string }
   | { command: 'look'; folder: string; shotId: string | null; at: string | null; isStrip: boolean }
   | { command: 'align'; folder: string; files: string[] }
+  | { command: 'music' }
   | { command: 'check'; folder: string }
   | { command: 'render'; folder: string; outputPath: string };
 

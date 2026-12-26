@@ -84,7 +84,8 @@ my-episode/
   "version": 1,
   "title": "No Sitting",
   "music": [
-    { "file": "assets/loop.mp3", "from": "town-standing", "to": "doctors-note" }
+    { "song": "Calm Morning.mp3", "from": "town-standing" },
+    { "song": "Big Reveal.mp3", "from": "doctors-note" }
   ],
   "shots": [
     { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
@@ -92,6 +93,8 @@ my-episode/
   ]
 }
 ```
+
+A song plays from the start of its shot until the next one starts, and the app fades between them. Songs come from the app's Assets > Music tab, which every project shares.
 
 `shots/doctors-note.ts` says **exactly what it looks like**:
 

@@ -6,12 +6,19 @@ export interface CompiledCode {
   error: string | null;
 }
 
+/** A song in Your music. */
+export interface Song {
+  fileName: string;
+  url: string;
+}
+
 export interface ProjectSnapshot {
   folder: string;
   assetURL: string;
   episodeText: string;
   scriptText: string;
   voice: Voice;
+  songs: Song[];
   shots: Record<string, CompiledCode>;
 }
 
@@ -38,11 +45,6 @@ export interface RecentProject {
   folder: string;
   name: string;
   location: string;
-}
-
-export interface Song {
-  fileName: string;
-  url: string;
 }
 
 export interface ViewerPosition {

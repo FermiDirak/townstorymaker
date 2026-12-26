@@ -8,7 +8,7 @@ import {
   basename, dirname, join, sep,
 } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type Song, type ViewerPosition,
+  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition,
 } from '../bridge/bridge';
 import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
@@ -149,7 +149,7 @@ export default class Viewer {
         this.watch(folder, () => this.reloadSoon()),
         this.watch(sharedAssetsFolder(), (path) => {
           if (path && isInside(path, MUSIC)) this.sendSongs();
-          else this.reloadSoon();
+          this.reloadSoon();
         }),
       ];
       this.recentProjects.add(folder);
@@ -284,10 +284,7 @@ export default class Viewer {
   }
 
   private sendSongs(): void {
-    const folderURL = this.assets.urlFor(this.music.folder);
-    this.send(Channel.Songs, this.music.fileNames.map((fileName): Song => ({
-      fileName, url: folderURL + encodeURIComponent(fileName),
-    })));
+    this.send(Channel.Songs, this.music.songs(this.assets));
   }
 
   private addSongs(paths: string[]): void {

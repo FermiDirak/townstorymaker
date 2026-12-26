@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import Project from '../../../shared/Project';
 import type { AppRequest } from '../../../shared/protocol';
 import type { RequestHandler } from './CommandServer';
+import MusicLibrary from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
 import type RenderWorker from './RenderWorker';
 import type Viewer from './Viewer';
@@ -37,6 +38,12 @@ export default class StudioCommands {
         return this.look(request);
       case 'align':
         return this.align(request);
+      case 'music': {
+        const { fileNames } = new MusicLibrary();
+        return success(...(fileNames.length > 0
+          ? fileNames
+          : ['Your music is empty. The user can add songs in the app, under Assets > Music.']));
+      }
       case 'check': {
         const snapshot = await loadSnapshot(request.folder, this.assets);
         const { lines, isSuccess } = await this.worker.run<'check'>(snapshot, { type: 'check' });

@@ -5,6 +5,8 @@ import {
 import {
   basename, dirname, extname, join,
 } from 'node:path';
+import type { Song } from '../bridge/bridge';
+import type ProjectAssets from './ProjectAssets';
 import { MUSIC, sharedAssetsFolder } from './sharedAssets';
 
 export const AUDIO_TYPES = ['.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac'];
@@ -25,6 +27,11 @@ export default class MusicLibrary {
       .filter((entry) => entry.isFile() && isAudio(entry.name) && !entry.name.startsWith('.'))
       .map(({ name }) => name)
       .sort((first, second) => first.localeCompare(second, undefined, { numeric: true }));
+  }
+
+  songs(assets: ProjectAssets): Song[] {
+    const folderURL = assets.urlFor(this.folder);
+    return this.fileNames.map((fileName) => ({ fileName, url: folderURL + encodeURIComponent(fileName) }));
   }
 
   add(paths: string[]): void {

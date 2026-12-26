@@ -6,10 +6,19 @@ export interface Shot {
   hold?: number;
 }
 
+/** One of the project's own files, looped from one shot to another. */
 export interface MusicCue {
   file: string;
   from: string;
   to: string;
+  volume?: number;
+}
+
+/** A song from Your music. It plays until the next song starts. */
+export interface SongCue {
+  song: string;
+  from: string;
+  to?: string;
   volume?: number;
 }
 
@@ -22,6 +31,7 @@ interface EpisodeFields {
   title: string;
   shots: Shot[];
   music: MusicCue[];
+  songs: SongCue[];
   voice: VoiceSettings;
 }
 
@@ -58,7 +68,7 @@ function parseMusicCue(value: unknown, index: number, shotIds: string[]): MusicC
   const {
     file, from, to, volume,
   } = value;
-  if (typeof file !== 'string') throw new Error(`${position} needs a "file".`);
+  if (typeof file !== 'string') throw new Error(`${position} needs a "song" or a "file".`);
   [from, to].forEach((id) => {
     if (typeof id !== 'string' || !shotIds.includes(id)) {
       throw new Error(`${position} needs "from" and "to" to be shot IDs.`);
@@ -68,6 +78,39 @@ function parseMusicCue(value: unknown, index: number, shotIds: string[]): MusicC
   return {
     file, from, to, volume,
   } as MusicCue;
+}
+
+function parseSongCue(value: unknown, index: number, shotIds: string[]): SongCue {
+  const position = `Music ${index + 1}`;
+  const {
+    song, file, from, to, volume,
+  } = value as JSONObject;
+  if (typeof song !== 'string') throw new Error(`${position} has a "song" that isn't a file name.`);
+  if (file !== undefined) throw new Error(`${position} has both a "song" and a "file". Use one.`);
+  if (typeof from !== 'string' || !shotIds.includes(from)) throw new Error(`${position} needs "from" to be a shot ID.`);
+  if (to !== undefined && (typeof to !== 'string' || !shotIds.includes(to))) {
+    throw new Error(`${position} has a "to" that isn't a shot ID.`);
+  }
+  if (to !== undefined && shotIds.indexOf(to) < shotIds.indexOf(from)) {
+    throw new Error(`${position} ends before it starts.`);
+  }
+  if (!isMissingOr('number', volume)) throw new Error(`${position} has a "volume" that isn't a number.`);
+  return {
+    song, from, to, volume,
+  } as SongCue;
+}
+
+function parseMusic(music: unknown[], shotIds: string[]): Pick<EpisodeFields, 'music' | 'songs'> {
+  const loops: MusicCue[] = [];
+  const songs: SongCue[] = [];
+  music.forEach((cue, index) => {
+    if (isObject(cue) && cue.song !== undefined) songs.push(parseSongCue(cue, index, shotIds));
+    else loops.push(parseMusicCue(cue, index, shotIds));
+  });
+  const starts = songs.map(({ from }) => from);
+  const sharedStart = starts.find((from, index) => starts.indexOf(from) !== index);
+  if (sharedStart !== undefined) throw new Error(`Two songs start at the shot "${sharedStart}".`);
+  return { music: loops, songs };
 }
 
 function parseVoice(value: unknown): VoiceSettings {
@@ -87,14 +130,17 @@ export default class Episode implements EpisodeFields {
 
   readonly music: MusicCue[];
 
+  readonly songs: SongCue[];
+
   readonly voice: VoiceSettings;
 
   private constructor({
-    title, shots, music, voice,
+    title, shots, music, songs, voice,
   }: EpisodeFields) {
     this.title = title;
     this.shots = shots;
     this.music = music;
+    this.songs = songs;
     this.voice = voice;
   }
 
@@ -124,7 +170,7 @@ export default class Episode implements EpisodeFields {
     return new Episode({
       title,
       shots: parsedShots,
-      music: music.map((cue, index) => parseMusicCue(cue, index, ids)),
+      ...parseMusic(music, ids),
       voice: parseVoice(voice),
     });
   }
