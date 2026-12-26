@@ -103,7 +103,7 @@ export function App({ player, gallery }: AppProps) {
         />
       )}
       {folder !== null && page === StudioPage.Editor && (stage
-        ? <EditorPage player={player} state={state} stage={stage} />
+        ? <EditorPage player={player} state={state} stage={stage} onShowInstructions={() => showPage(StudioPage.Instructions)} />
         : (
           <Message title="Can't show this project" detail={error ?? ''} isError>
             <Button label="Open another project" onPress={viewer.chooseProject} />

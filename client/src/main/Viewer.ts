@@ -139,7 +139,7 @@ export default class Viewer {
       title: 'TownStorymaker Studio',
       backgroundColor: '#23272e',
       titleBarStyle: 'hiddenInset',
-      trafficLightPosition: { x: 14, y: 14 },
+      trafficLightPosition: { x: 16, y: 18 },
     });
     this.window = window;
     window.once('ready-to-show', () => window.show());

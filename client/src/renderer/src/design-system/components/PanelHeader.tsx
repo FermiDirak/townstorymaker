@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme';
 import { size, space } from '../tokens';
 import { Text, TextVariant } from './Text';
 
@@ -13,8 +12,8 @@ interface PanelHeaderProps {
 export function PanelHeader({ title, detail, children }: PanelHeaderProps) {
   return (
     <View style={styles.header}>
-      <Text variant={TextVariant.Mono} color="strong">{title}</Text>
-      {detail && <Text variant={TextVariant.Mono} color="subtle">{detail}</Text>}
+      <Text color="strong" style={styles.title}>{title}</Text>
+      {detail && <Text variant={TextVariant.Caption} color="subtle">{detail}</Text>}
       <View style={styles.actions}>{children}</View>
     </View>
   );
@@ -26,11 +25,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.panelHeader,
+    paddingLeft: space.lg,
+    paddingRight: space.sm,
   },
+  title: { fontWeight: '600', fontVariant: ['tabular-nums'] },
   actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
 });

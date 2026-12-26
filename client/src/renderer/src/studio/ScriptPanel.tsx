@@ -3,7 +3,7 @@ import {
   Pressable, ScrollView, StyleSheet, View,
 } from 'react-native';
 import {
-  PanelHeader, Text, TextVariant, colors, space, useHover,
+  PanelHeader, Text, TextVariant, colors, radius, space, useHover,
 } from '../design-system';
 import type EpisodePlayer from '../episode/EpisodePlayer';
 import { ShotStatus, type PlayerState } from '../episode/EpisodePlayer';
@@ -44,7 +44,7 @@ const ScriptLine = memo(({
       ]}
     >
       <Text
-        variant={TextVariant.Mono}
+        variant={TextVariant.Number}
         color={isCurrent ? 'strong' : restingNumberColor}
         style={styles.lineNumber}
       >
@@ -54,7 +54,7 @@ const ScriptLine = memo(({
         {line.words.length === 0 && <Text variant={TextVariant.Script} color="subtle">(silent)</Text>}
         {line.words.map(({ text, isDialogue }, index) => {
           const isSpoken = index === spokenWordIndex;
-          const restingColor = isDialogue ? 'scriptDialogue' : 'foreground';
+          const restingColor = isDialogue ? 'strong' : 'foreground';
           return (
             <Text key={`${index}-${text}`} variant={TextVariant.Script}>
               {index > 0 && ' '}
@@ -88,15 +88,18 @@ export function ScriptPanel({ player, state, stage }: ScriptPanelProps) {
   const { shotIndex, wordIndex, previews } = state;
   return (
     <View style={styles.panel}>
-      <PanelHeader title="script.md">
-        {!stage.timeline.isFullyVoiced && (
+      <PanelHeader title="Script">
+        {stage.episode.shots.length > 0 && !stage.timeline.isFullyVoiced && (
           <Text variant={TextVariant.Caption} color="subtle" style={styles.timing}>
             {stage.timeline.voiceSegments.length > 0 ? 'The voice needs an update' : 'Estimated timing, no voice yet'}
           </Text>
         )}
       </PanelHeader>
       <ScrollView contentContainerStyle={styles.script}>
-        <Text variant={TextVariant.Display} color="scriptHeading" style={styles.title}>{stage.episode.title}</Text>
+        <Text variant={TextVariant.Display} color="strong" style={styles.title}>{stage.episode.title}</Text>
+        {lines.length === 0 && (
+          <Text color="muted" style={styles.empty}>Your story shows up here once it’s written.</Text>
+        )}
         {lines.map((line, index) => {
           const isShot = line.shotId !== null;
           return (
@@ -115,7 +118,7 @@ export function ScriptPanel({ player, state, stage }: ScriptPanelProps) {
   );
 }
 
-const GUTTER_WIDTH = 44;
+const GUTTER_WIDTH = 32;
 
 const styles = StyleSheet.create({
   panel: {
@@ -126,14 +129,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   timing: { paddingRight: space.sm },
-  script: { paddingVertical: space.xl },
-  title: { paddingLeft: GUTTER_WIDTH + space.md, paddingBottom: space.xs },
-  line: { flexDirection: 'row', paddingVertical: 2, paddingRight: space.xl },
+  script: { paddingHorizontal: space.sm, paddingBottom: space.xl },
+  title: { paddingLeft: GUTTER_WIDTH + space.md, paddingTop: space.sm },
+  empty: { paddingLeft: GUTTER_WIDTH + space.md, paddingTop: space.sm },
+  line: {
+    flexDirection: 'row', paddingVertical: space.xs, paddingRight: space.lg, borderRadius: radius.small,
+  },
   paragraphStart: { marginTop: space.lg },
   hoveredLine: { backgroundColor: colors.hover },
   currentLine: { backgroundColor: colors.highlight },
   lineNumber: { width: GUTTER_WIDTH, lineHeight: 24, textAlign: 'right' },
   says: { flex: 1, maxWidth: 560, marginLeft: space.md },
   unbuilt: { opacity: 0.65 },
-  spokenWord: { backgroundColor: colors.accent, borderRadius: 3 },
+  spokenWord: { backgroundColor: colors.accent, borderRadius: 4 },
 });

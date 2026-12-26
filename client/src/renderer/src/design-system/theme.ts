@@ -18,8 +18,8 @@ const themeDarker = {
   badge: '#4d78cc',
   badgeHover: '#6087cf',
   blue: '#61afef',
-  green: '#89ca78',
   red: '#e05561',
+  green: '#98c379',
   lightGreen: '#c9ecbf',
   darkGreen: '#1d3a17',
 };
@@ -29,7 +29,6 @@ export const colors = {
   well: themeDarker.well,
   sidebar: themeDarker.sideBar,
   titleBar: themeDarker.editor,
-  panelHeader: themeDarker.sideBar,
   statusBar: themeDarker.statusBar,
   onStatusBar: themeDarker.mutedText,
   card: themeDarker.selection,
@@ -50,11 +49,14 @@ export const colors = {
   buttonHover: themeDarker.brightBlack,
   secondary: themeDarker.panelBorder,
   secondaryHover: themeDarker.brightBlack,
+  prominent: themeDarker.brightText,
+  prominentHover: themeDarker.badgeText,
+  onProminent: themeDarker.black,
   danger: themeDarker.red,
+  done: themeDarker.green,
   success: themeDarker.lightGreen,
   onSuccess: themeDarker.darkGreen,
-  scriptHeading: themeDarker.blue,
-  scriptDialogue: themeDarker.green,
+  link: themeDarker.blue,
 };
 
 export type ColorName = keyof typeof colors;

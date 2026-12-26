@@ -58,7 +58,7 @@ export function SongList({ songs, onDelete }: SongListProps) {
                   onChange={({ target }) => player.seek(target.valueAsNumber)}
                   style={{ flex: 1, minWidth: 0, accentColor: colors.muted }}
                 />
-                <Text variant={TextVariant.Mono} color="muted">
+                <Text variant={TextVariant.Number} color="muted">
                   {`${formatTime(time)} / ${formatTime(duration)}`}
                 </Text>
               </View>

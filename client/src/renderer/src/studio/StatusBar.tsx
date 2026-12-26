@@ -16,6 +16,7 @@ export function StatusBar({ previews, problems }: StatusBarProps) {
   if (brokenCount > 0) {
     messages.push(`${brokenCount} ${brokenCount === 1 ? 'shot has an error' : 'shots have errors'}`);
   }
+  if (messages.length === 0 && readyCount === previews.length) return null;
   return (
     <View style={styles.bar}>
       {messages.length > 0 && (
@@ -27,8 +28,9 @@ export function StatusBar({ previews, problems }: StatusBarProps) {
         </View>
       )}
       <View style={styles.spacer} />
-      <Text variant={TextVariant.Caption} color="onStatusBar">{`${readyCount} of ${previews.length} shots ready`}</Text>
-      <Text variant={TextVariant.Caption} color="onStatusBar">1080 × 1920, 30 fps</Text>
+      {readyCount < previews.length && (
+        <Text variant={TextVariant.Caption} color="onStatusBar">{`${readyCount} of ${previews.length} shots ready`}</Text>
+      )}
     </View>
   );
 }

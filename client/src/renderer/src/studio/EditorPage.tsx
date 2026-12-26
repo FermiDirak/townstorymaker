@@ -12,16 +12,19 @@ interface EditorPageProps {
   player: EpisodePlayer;
   state: PlayerState;
   stage: EpisodeStage;
+  onShowInstructions: () => void;
 }
 
-export function EditorPage({ player, state, stage }: EditorPageProps) {
+export function EditorPage({
+  player, state, stage, onShowInstructions,
+}: EditorPageProps) {
   usePlayerKeys(player);
   useEffect(() => () => player.pause(), [player]);
 
   return (
     <>
       <View style={styles.panels}>
-        <PreviewPanel player={player} state={state} stage={stage} />
+        <PreviewPanel player={player} state={state} stage={stage} onShowInstructions={onShowInstructions} />
         <ScriptPanel player={player} state={state} stage={stage} />
       </View>
       {stage.episode.shots.length > 0 && (

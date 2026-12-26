@@ -51,7 +51,7 @@ function PopularSongRow({
             <Text
               role="link"
               variant={TextVariant.Mono}
-              color="scriptHeading"
+              color="link"
               numberOfLines={1}
               selectable
               onPress={() => onOpen(song.url)}

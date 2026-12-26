@@ -72,8 +72,8 @@ const ShotCard = memo(({
         <ShotCardContent shot={shot} preview={preview} />
       </View>
       <View style={styles.label}>
-        <Text variant={TextVariant.Mono} color={isCurrent ? 'strong' : 'muted'}>{shotNumber}</Text>
-        <Text variant={TextVariant.Mono} color="subtle">{`${(shot.end - shot.start).toFixed(1)}s`}</Text>
+        <Text variant={TextVariant.Number} color={isCurrent ? 'strong' : 'muted'}>{shotNumber}</Text>
+        <Text variant={TextVariant.Number} color="subtle">{`${(shot.end - shot.start).toFixed(1)}s`}</Text>
       </View>
     </Pressable>
   );
@@ -117,13 +117,11 @@ export function ShotStrip({ player, state, shots }: ShotStripProps) {
   );
 }
 
-const THUMBNAIL_WIDTH = 78;
+const THUMBNAIL_WIDTH = 72;
 
 const styles = StyleSheet.create({
-  strip: {
-    borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.sidebar,
-  },
-  cards: { gap: space.sm, padding: space.md },
+  strip: { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.well },
+  cards: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
   card: { width: THUMBNAIL_WIDTH, gap: space.xs },
   thumbnail: {
     width: THUMBNAIL_WIDTH,
@@ -137,7 +135,7 @@ const styles = StyleSheet.create({
   picture: { width: '100%', height: '100%' },
   readyThumbnail: { backgroundColor: 'transparent' },
   hoveredThumbnail: { borderColor: colors.secondaryHover },
-  currentThumbnail: { borderColor: colors.accent },
+  currentThumbnail: { borderColor: colors.prominent },
   message: {
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs,
   },

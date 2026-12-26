@@ -14,6 +14,11 @@ export enum IconName {
   Trash = 'trash',
   Expand = 'expand',
   Collapse = 'collapse',
+  List = 'list',
+  Film = 'film',
+  Box = 'box',
+  Music = 'music',
+  Microphone = 'microphone',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -29,6 +34,11 @@ const PATHS: Record<IconName, string> = {
   [IconName.Trash]: 'M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4',
   [IconName.Expand]: 'M3.5 6 8 10.5 12.5 6',
   [IconName.Collapse]: 'M3.5 10 8 5.5 12.5 10',
+  [IconName.List]: 'M6 4h7.5M6 8h7.5M6 12h7.5M2.8 4h.1M2.8 8h.1M2.8 12h.1',
+  [IconName.Film]: 'M3 2.5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5 2.5v11M11 2.5v11M2 6.2h3M2 9.8h3M11 6.2h3M11 9.8h3',
+  [IconName.Box]: 'M8 1.8 13.5 4.9v6.2L8 14.2 2.5 11.1V4.9zM2.5 4.9 8 8l5.5-3.1M8 8v6.2',
+  [IconName.Music]: 'M6 12V3.5l7-1.5v8.5M6 12a1.8 1.8 0 1 1-3.6 0A1.8 1.8 0 0 1 6 12zM13 10.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0z',
+  [IconName.Microphone]: 'M8 1.8a2 2 0 0 1 2 2V8a2 2 0 0 1-4 0V3.8a2 2 0 0 1 2-2zM3.5 7.8a4.5 4.5 0 0 0 9 0M8 12.3v2',
   [IconName.Warning]: 'M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1',
 };
 

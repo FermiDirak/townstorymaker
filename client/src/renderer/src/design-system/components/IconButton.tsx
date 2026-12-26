@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { colors } from '../theme';
+import { colors, type ColorName } from '../theme';
 import { radius, size } from '../tokens';
 import { useHover } from '../useHover';
 import { Icon, type IconName } from './Icon';
@@ -16,6 +16,8 @@ export function IconButton({
   icon, label, onPress, isProminent = false, isActive = false,
 }: IconButtonProps) {
   const { isHovered, hoverHandlers } = useHover();
+  let color: ColorName = isActive || isHovered ? 'strong' : 'muted';
+  if (isProminent) color = 'onProminent';
   return (
     <Pressable
       role="button"
@@ -29,7 +31,7 @@ export function IconButton({
         isHovered && (isProminent ? styles.prominentHovered : styles.hovered),
       ]}
     >
-      <Icon name={icon} color={isProminent || isActive || isHovered ? 'strong' : 'muted'} size={isProminent ? 16 : 14} />
+      <Icon name={icon} color={color} size={isProminent ? 18 : 16} />
     </Pressable>
   );
 }
@@ -44,7 +46,7 @@ const styles = StyleSheet.create({
   },
   hovered: { backgroundColor: colors.card },
   prominent: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: colors.secondary,
+    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.prominent,
   },
-  prominentHovered: { backgroundColor: colors.secondaryHover },
+  prominentHovered: { backgroundColor: colors.prominentHover },
 });
