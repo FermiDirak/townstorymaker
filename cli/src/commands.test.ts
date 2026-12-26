@@ -39,7 +39,7 @@ function writeEpisode(manifest: unknown): void {
 test('new creates a project that other commands can use', async () => {
   expect(await run(root, 'new', 'no-sitting')).toBe('');
   const folder = join(root, 'no-sitting');
-  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'script.md', 'story-guide.md', 'voice-guide.md']);
+  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'references', 'script.md']);
   expect(JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))).toEqual({ version: 1, title: 'No Sitting', shots: [] });
   expect(await run(folder, 'check')).toBe('');
   expect(requests).toEqual([{ command: 'check', folder }]);
@@ -84,6 +84,11 @@ test('play and show ask the app, and show lists its pages', async () => {
   expect(await run(root, 'show', 'music')).toBe('');
   expect(requests).toEqual([{ command: 'show', folder: root, page: 'music' }]);
   expect(await run(root, 'show', 'settings')).toBe('Unknown page "settings". Available: instructions, editor, assets, music, voice');
+});
+
+test('voice says when there is no story yet', async () => {
+  await run(root, 'new', 'no-sitting');
+  expect(await run(join(root, 'no-sitting'), 'voice')).toBe('script.md has no story yet.');
 });
 
 test('explains what is wrong with episode.json', async () => {

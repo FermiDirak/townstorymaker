@@ -73,7 +73,9 @@ export default async function takePicture(
   const renderer = new FrameRenderer(width, height);
   for (const [index, picture] of pictures.entries()) {
     const problem = await drawPicture(stage, renderer, picture);
-    if (problem !== null && !isSheet) throw new Error(problem);
+    if (problem !== null && !isSheet) {
+      throw new Error(problem === 'missing' ? `No code yet for ${picture.shotId}. Add shots/${picture.shotId}.ts.` : problem);
+    }
     const x = (index % columns) * (width + GAP);
     const y = Math.floor(index / columns) * rowHeight;
     context.drawImage(renderer.canvas, x, y);

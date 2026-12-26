@@ -49,6 +49,7 @@ export default class Project {
     mkdirSync(folder, { recursive: true });
     const files = { ...starterFiles(title), [MANIFEST]: Episode.starter(title) };
     Object.entries(files).forEach(([name, text]) => {
+      mkdirSync(dirname(join(folder, name)), { recursive: true });
       writeFileSync(join(folder, name), text, { flag: 'wx' });
     });
     return Project.load(folder);

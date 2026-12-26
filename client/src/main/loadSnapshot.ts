@@ -8,7 +8,8 @@ import compileCode from './compileCode';
 export default async function loadSnapshot(folder: string, assets: ProjectAssets): Promise<ProjectSnapshot> {
   const project = Project.at(folder);
   const { script, voice, episode } = project;
-  if (script.words.length === 0) throw new Error('script.md has no story yet.');
+  // A new project has no story and no shots, which is fine.
+  if (script.words.length === 0 && episode.shots.length > 0) throw new Error('script.md has no story yet.');
   const compiled = await Promise.all(episode.shots.map(async ({ id }) => (
     [id, await compileCode(folder, `shots/${id}.ts`)] as const
   )));

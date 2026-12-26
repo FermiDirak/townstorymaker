@@ -115,6 +115,7 @@ export const commands: Command[] = [
     name: 'voice',
     summary: 'Voice any lines without a recording, and find when each word is spoken',
     run: async (project, _input, context) => {
+      if (project.script.words.length === 0) throw new Error('script.md has no story yet.');
       const { files: recordings } = project.episode.voice;
       let files: (string | null)[] | undefined = recordings;
       if (!files) {
