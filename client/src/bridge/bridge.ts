@@ -40,6 +40,11 @@ export interface RecentProject {
   location: string;
 }
 
+export interface Song {
+  fileName: string;
+  url: string;
+}
+
 export interface ViewerPosition {
   folder: string;
   shotId: string | null;
@@ -88,6 +93,15 @@ export interface StudioBridge {
     exportVideo(): void;
     showExport(): void;
   };
+  music: {
+    onSongs(listener: (songs: Song[]) => void): void;
+    add(files: File[]): void;
+    choose(): void;
+    delete(fileName: string): void;
+    showFolder(): void;
+    openLink(url: string): void;
+    loadThumbnail(songURL: string): Promise<string | null>;
+  };
   worker: {
     start(): void;
     onJob(listener: (job: WorkerJob) => void): void;
@@ -109,6 +123,13 @@ export enum Channel {
   OpenRecentProject = 'viewer:openRecentProject',
   ExportVideo = 'viewer:exportVideo',
   ShowExport = 'viewer:showExport',
+  Songs = 'music:songs',
+  AddSongs = 'music:add',
+  ChooseSongs = 'music:choose',
+  DeleteSong = 'music:delete',
+  ShowMusicFolder = 'music:showFolder',
+  OpenMusicLink = 'music:openLink',
+  LoadThumbnail = 'music:loadThumbnail',
   WorkerStart = 'worker:start',
   Job = 'worker:job',
   JobProgress = 'worker:progress',

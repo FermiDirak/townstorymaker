@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, sep } from 'node:path';
 import type { AssetFile, AssetLibrary } from '../bridge/bridge';
+import { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
 import compileCode from './compileCode';
 import { EXAMPLES, SHARED_ASSETS, sharedAssetsFolder } from './sharedAssets';
 
-const PROJECT_TYPES = ['.ts', '.glb', '.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac'];
+const PROJECT_TYPES = ['.ts', '.glb', ...AUDIO_TYPES];
 /** Models and sounds are loaded by their path in the project, so shots can't use them from anywhere else. */
 const EXAMPLE_TYPES = ['.ts'];
 

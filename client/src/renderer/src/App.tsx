@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spokenForm } from '../../../../shared/Script';
-import type { AssetLibrary, ExportStatus, RecentProject } from '../../bridge/bridge';
+import type { AssetLibrary, ExportStatus, RecentProject, Song } from '../../bridge/bridge';
 import type AssetGallery from './assets/AssetGallery';
 import { Button, colors } from './design-system';
 import type EpisodePlayer from './episode/EpisodePlayer';
@@ -17,7 +17,7 @@ import { TabBar } from './studio/TabBar';
 import { WindowHeader } from './studio/WindowHeader';
 import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
-const { viewer } = studioBridge;
+const { viewer, music } = studioBridge;
 
 interface AppProps {
   player: EpisodePlayer;
@@ -29,6 +29,7 @@ export function App({ player, gallery }: AppProps) {
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const [library, setLibrary] = useState<AssetLibrary | null>(null);
+  const [songs, setSongs] = useState<Song[]>([]);
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
   const previews = Object.values(state.previews);
@@ -50,6 +51,7 @@ export function App({ player, gallery }: AppProps) {
     });
     viewer.onExportStatus(setExportStatus);
     viewer.onRecentProjects(setRecentProjects);
+    music.onSongs(setSongs);
     viewer.start();
   }, [player]);
 
@@ -119,6 +121,7 @@ export function App({ player, gallery }: AppProps) {
           library={library}
           gallery={gallery}
           stage={stage}
+          songs={songs}
           onShowShot={showShot}
         />
       )}

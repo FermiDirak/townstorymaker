@@ -7,6 +7,7 @@ import { Text } from './Text';
 
 interface ButtonProps {
   label: string;
+  description?: string;
   icon?: IconName;
   onPress?: () => void;
   isDisabled?: boolean;
@@ -14,12 +15,13 @@ interface ButtonProps {
 }
 
 export function Button({
-  label, icon, onPress, isDisabled = false, isPrimary = false,
+  label, description, icon, onPress, isDisabled = false, isPrimary = false,
 }: ButtonProps) {
   const { isHovered, hoverHandlers } = useHover();
   return (
     <Pressable
       role="button"
+      aria-label={description}
       onPress={onPress}
       disabled={isDisabled}
       {...hoverHandlers}

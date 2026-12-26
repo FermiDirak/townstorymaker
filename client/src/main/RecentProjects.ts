@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import replaceFile from './replaceFile';
 
 const MAX_RECENT_PROJECTS = 10;
 
@@ -24,7 +25,7 @@ export default class RecentProjects {
 
   private save(folders: string[]): void {
     this.saved = folders;
-    writeFileSync(this.path, JSON.stringify(folders, null, 2));
+    replaceFile(this.path, JSON.stringify(folders, null, 2));
   }
 
   private static read(path: string): string[] {

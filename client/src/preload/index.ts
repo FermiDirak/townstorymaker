@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { Channel, type StudioBridge } from '../bridge/bridge';
 
 function subscribe<T>(channel: Channel): (listener: (value: T) => void) => void {
@@ -18,6 +18,15 @@ const studio: StudioBridge = {
     openRecentProject: (folder) => ipcRenderer.send(Channel.OpenRecentProject, folder),
     exportVideo: () => ipcRenderer.send(Channel.ExportVideo),
     showExport: () => ipcRenderer.send(Channel.ShowExport),
+  },
+  music: {
+    onSongs: subscribe(Channel.Songs),
+    add: (files) => ipcRenderer.send(Channel.AddSongs, files.map((file) => webUtils.getPathForFile(file))),
+    choose: () => ipcRenderer.send(Channel.ChooseSongs),
+    delete: (fileName) => ipcRenderer.send(Channel.DeleteSong, fileName),
+    showFolder: () => ipcRenderer.send(Channel.ShowMusicFolder),
+    openLink: (url) => ipcRenderer.send(Channel.OpenMusicLink, url),
+    loadThumbnail: (songURL) => ipcRenderer.invoke(Channel.LoadThumbnail, songURL),
   },
   worker: {
     start: () => ipcRenderer.send(Channel.WorkerStart),

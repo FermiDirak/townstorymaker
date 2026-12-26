@@ -8,27 +8,34 @@ import {
   basename, dirname, join, sep,
 } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition,
+  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type Song, type ViewerPosition,
 } from '../bridge/bridge';
+import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
+import MusicLibrary, { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
 import loadLibrary from './loadLibrary';
 import loadSnapshot from './loadSnapshot';
+import loadThumbnail from './loadThumbnail';
 import openWindow from './openWindow';
-import { createSharedAssets, sharedAssetsFolder } from './sharedAssets';
+import { MUSIC, createSharedAssets, sharedAssetsFolder } from './sharedAssets';
 
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 30;
 const IGNORED_PATHS = ['renders', '.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
 
+function isInside(path: string, folder: string): boolean {
+  return path === folder || path.startsWith(folder + sep);
+}
+
 function isIgnored(path: string): boolean {
-  return IGNORED_PATHS.some((ignored) => path === ignored || path.startsWith(ignored + sep));
+  return IGNORED_PATHS.some((ignored) => isInside(path, ignored));
 }
 
 export default class Viewer {
@@ -41,6 +48,8 @@ export default class Viewer {
   private window: BrowserWindow | null = null;
 
   private isStarted = false;
+
+  private readonly music = new MusicLibrary();
 
   private watchers: FSWatcher[] = [];
 
@@ -65,6 +74,7 @@ export default class Viewer {
       this.isStarted = true;
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
       this.sendRecentProjects();
+      this.sendSongs();
       this.pendingShotId ??= this.position?.shotId ?? null;
       this.sendPendingShot();
     });
@@ -78,6 +88,16 @@ export default class Viewer {
     });
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
     this.listen(Channel.ShowExport, () => this.showExport());
+    this.listen(Channel.AddSongs, (paths: string[]) => void attempt(() => this.addSongs(paths)));
+    this.listen(Channel.ChooseSongs, () => void attempt(() => this.chooseSongs()));
+    this.listen(Channel.DeleteSong, (fileName: string) => void attempt(() => this.deleteSong(fileName)));
+    ipcMain.handle(Channel.LoadThumbnail, ({ sender }, songURL: string) => (
+      sender === this.window?.webContents ? loadThumbnail(songURL) : null
+    ));
+    this.listen(Channel.ShowMusicFolder, () => void attempt(() => this.showSharedAssets(this.music.folder)));
+    this.listen(Channel.OpenMusicLink, (url: string) => {
+      if ([...popularSongs, ...converterSites].some((link) => link.url === url)) void attempt(() => shell.openExternal(url));
+    });
   }
 
   get isOpen(): boolean {
@@ -125,7 +145,13 @@ export default class Viewer {
       this.reset();
       this.folder = folder;
       createSharedAssets();
-      this.watchers = [folder, sharedAssetsFolder()].map((path) => this.watch(path));
+      this.watchers = [
+        this.watch(folder, () => this.reloadSoon()),
+        this.watch(sharedAssetsFolder(), (path) => {
+          if (path && isInside(path, MUSIC)) this.sendSongs();
+          else this.reloadSoon();
+        }),
+      ];
       this.recentProjects.add(folder);
       await this.reload();
     }
@@ -175,9 +201,9 @@ export default class Viewer {
     shell.showItemInFolder(join(this.folder!, 'episode.json'));
   }
 
-  async showSharedAssets(): Promise<void> {
+  async showSharedAssets(folder = sharedAssetsFolder()): Promise<void> {
     createSharedAssets();
-    const problem = await shell.openPath(sharedAssetsFolder());
+    const problem = await shell.openPath(folder);
     if (problem) throw new Error(problem);
   }
 
@@ -204,14 +230,17 @@ export default class Viewer {
     return folder === undefined ? app.getPath('documents') : dirname(folder);
   }
 
-  private watch(folder: string): FSWatcher {
+  private watch(folder: string, onChange: (path: string | null) => void): FSWatcher {
     const watcher = watch(folder, { recursive: true }, (_event, path) => {
-      if (path && isIgnored(path)) return;
-      clearTimeout(this.reloadTimer);
-      this.reloadTimer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
+      if (!path || !isIgnored(path)) onChange(path);
     });
     watcher.on('error', () => watcher.close());
     return watcher;
+  }
+
+  private reloadSoon(): void {
+    clearTimeout(this.reloadTimer);
+    this.reloadTimer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
   }
 
   private reset(): void {
@@ -252,6 +281,45 @@ export default class Viewer {
       name: basename(folder),
       location: dirname(folder).replace(home, `~${sep}`),
     })));
+  }
+
+  private sendSongs(): void {
+    const folderURL = this.assets.urlFor(this.music.folder);
+    this.send(Channel.Songs, this.music.fileNames.map((fileName): Song => ({
+      fileName, url: folderURL + encodeURIComponent(fileName),
+    })));
+  }
+
+  private addSongs(paths: string[]): void {
+    try {
+      this.music.add(paths);
+    } finally {
+      this.sendSongs();
+    }
+  }
+
+  private async chooseSongs(): Promise<void> {
+    const { filePaths } = await dialog.showOpenDialog(this.window!, {
+      title: 'Add music',
+      buttonLabel: 'Add',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Music', extensions: AUDIO_TYPES.map((type) => type.slice(1)) }],
+    });
+    if (filePaths.length > 0) this.addSongs(filePaths);
+  }
+
+  private async deleteSong(fileName: string): Promise<void> {
+    const { response } = await dialog.showMessageBox(this.window!, {
+      type: 'warning',
+      message: `Delete “${fileName}”?`,
+      detail: `No project will be able to use it. You can get it back from the ${process.platform === 'win32' ? 'Recycle Bin' : 'Trash'}.`,
+      buttons: ['Delete', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+    });
+    if (response !== 0) return;
+    await this.music.delete(fileName);
+    this.sendSongs();
   }
 
   private sendPendingShot(): void {

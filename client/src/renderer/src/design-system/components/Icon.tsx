@@ -11,6 +11,7 @@ export enum IconName {
   Copy = 'copy',
   Check = 'check',
   Sound = 'sound',
+  Trash = 'trash',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -23,6 +24,7 @@ const PATHS: Record<IconName, string> = {
   [IconName.Copy]: 'M6 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1zM10.5 3V2.5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1V9a1 1 0 0 0 1 1',
   [IconName.Check]: 'M3 8.5 6.5 12 13 4.5',
   [IconName.Sound]: 'M2.5 6v4H5l3.5 3V3L5 6zM11 6a3 3 0 0 1 0 4M12.8 4.2a5.5 5.5 0 0 1 0 7.6',
+  [IconName.Trash]: 'M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4',
   [IconName.Warning]: 'M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1',
 };
 
