@@ -77,6 +77,15 @@ test('finds shots by number or ID and lists them when one is missing', async () 
   expect(await run(root, 'go', '3')).toBe('No shot "3". Available: 1 town-standing, 2 except-me');
 });
 
+test('play and show ask the app, and show lists its pages', async () => {
+  writeEpisode({ version: 1, title: 'No Sitting', shots: [] });
+  expect(await run(root, 'play')).toBe('');
+  expect(requests).toEqual([{ command: 'play', folder: root }]);
+  expect(await run(root, 'show', 'music')).toBe('');
+  expect(requests).toEqual([{ command: 'show', folder: root, page: 'music' }]);
+  expect(await run(root, 'show', 'settings')).toBe('Unknown page "settings". Available: instructions, editor, assets, music, voice');
+});
+
 test('explains what is wrong with episode.json', async () => {
   const path = join(root, 'episode.json');
   writeEpisode({ version: 2, title: 'No Sitting', shots: [] });

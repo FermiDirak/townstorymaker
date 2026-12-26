@@ -125,6 +125,12 @@ export default class EpisodePlayer {
     if (shot) this.seek(shot.start);
   }
 
+  playFromStart(): void {
+    this.pause();
+    this.seek(0);
+    void this.play();
+  }
+
   goToWord(shotIndex: number, wordIndex: number): void {
     const shot = this.state.stage?.timeline.shots[shotIndex];
     if (shot) this.seek(shot.words[wordIndex]?.start ?? shot.start);

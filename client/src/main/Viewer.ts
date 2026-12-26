@@ -8,11 +8,12 @@ import {
   basename, dirname, join, sep,
 } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition,
+  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition, type ViewerRequest,
 } from '../bridge/bridge';
 import { NARRATOR_VOICE, fishLinks } from '../bridge/fishVoice';
 import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
+import type { AppPage } from '../../../shared/protocol';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
@@ -69,7 +70,7 @@ export default class Viewer {
 
   private loadCount = 0;
 
-  private pendingShotId: string | null = null;
+  private pendingRequest: ViewerRequest | null = null;
 
   private exportPath: string | null = null;
 
@@ -85,8 +86,9 @@ export default class Viewer {
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
       this.sendRecentProjects();
       this.sendSongs();
-      this.pendingShotId ??= this.position?.shotId ?? null;
-      this.sendPendingShot();
+      const shotId = this.position?.shotId;
+      if (shotId) this.pendingRequest ??= { type: 'go', shotId };
+      this.sendPendingRequest();
     });
     this.listen(Channel.Position, (position: ViewerPosition) => {
       if (position.folder === this.folder) this.position = position;
@@ -168,7 +170,9 @@ export default class Viewer {
       this.recentProjects.add(folder);
       await this.reload();
     }
-    this.show();
+    // An agent may have asked for this while the user is typing somewhere else, so leave their keyboard alone.
+    if (this.window && !this.window.isMinimized()) this.window.showInactive();
+    else this.show();
   }
 
   closeProject(): void {
@@ -233,9 +237,18 @@ export default class Viewer {
   }
 
   async go(shotId: string): Promise<void> {
-    this.pendingShotId = shotId;
-    this.sendPendingShot();
+    this.request({ type: 'go', shotId });
     await this.settle(() => this.position?.shotId === shotId);
+  }
+
+  async play(): Promise<void> {
+    this.request({ type: 'play' });
+    await this.settle(() => this.pendingRequest === null);
+  }
+
+  async showPage(page: AppPage): Promise<void> {
+    this.request({ type: 'show', page });
+    await this.settle(() => this.pendingRequest === null);
   }
 
   async settle(isSettled = () => this.position !== null): Promise<void> {
@@ -272,7 +285,7 @@ export default class Viewer {
     this.folder = null;
     this.position = null;
     this.lastUpdate = null;
-    this.pendingShotId = null;
+    this.pendingRequest = null;
     this.exportPath = null;
     this.send(Channel.ExportStatus, { state: 'idle' });
   }
@@ -291,7 +304,7 @@ export default class Viewer {
     if (load !== this.loadCount) return;
     this.lastUpdate = { folder, library, ...project };
     this.send(Channel.Project, this.lastUpdate);
-    this.sendPendingShot();
+    this.sendPendingRequest();
     this.onChange();
   }
 
@@ -340,10 +353,17 @@ export default class Viewer {
     this.sendSongs();
   }
 
-  private sendPendingShot(): void {
-    if (!this.isStarted || this.pendingShotId === null || !this.lastUpdate?.snapshot) return;
-    this.send(Channel.Go, this.pendingShotId);
-    this.pendingShotId = null;
+  private request(request: ViewerRequest): void {
+    this.pendingRequest = request;
+    this.sendPendingRequest();
+  }
+
+  private sendPendingRequest(): void {
+    const { pendingRequest: request, lastUpdate } = this;
+    if (!this.isStarted || !request || !lastUpdate) return;
+    if (request.type !== 'show' && !lastUpdate.snapshot) return;
+    this.send(Channel.Request, request);
+    this.pendingRequest = null;
   }
 
   async exportVideo(): Promise<void> {

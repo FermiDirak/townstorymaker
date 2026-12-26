@@ -32,6 +32,15 @@ export default class StudioCommands {
         await this.viewer.open(request.folder);
         await this.viewer.go(request.shotId);
         return success(`The app is showing ${request.shotId}.`);
+      case 'play':
+        if (Project.at(request.folder).episode.shots.length === 0) throw new Error('There are no shots to play yet.');
+        await this.viewer.open(request.folder);
+        await this.viewer.play();
+        return success('The app is playing the video from the start.');
+      case 'show':
+        await this.viewer.open(request.folder);
+        await this.viewer.showPage(request.page);
+        return success(`The app is showing ${request.page}.`);
       case 'where':
         return this.where(request);
       case 'look':

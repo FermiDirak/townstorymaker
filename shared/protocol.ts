@@ -1,9 +1,16 @@
 import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';
 
+/** The places in the app that an agent can take the user to. */
+export const APP_PAGES = ['instructions', 'editor', 'assets', 'music', 'voice'] as const;
+
+export type AppPage = (typeof APP_PAGES)[number];
+
 export type AppRequest =
   | { command: 'open'; folder: string }
   | { command: 'go'; folder: string; shotId: string }
+  | { command: 'play'; folder: string }
+  | { command: 'show'; folder: string; page: AppPage }
   | { command: 'where'; folder: string }
   | { command: 'look'; folder: string; shotId: string | null; at: string | null; isStrip: boolean }
   | { command: 'align'; folder: string; files: (string | null)[] }

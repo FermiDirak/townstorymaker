@@ -50,8 +50,13 @@ export function App({ player, gallery }: AppProps) {
       if (update) void player.load(update);
       else player.close();
     });
-    viewer.onGo((shotId) => {
-      player.go(shotId);
+    viewer.onRequest((request) => {
+      if (request.type === 'show') {
+        showPage(request.page as StudioPage);
+        return;
+      }
+      if (request.type === 'go') player.go(request.shotId);
+      else player.playFromStart();
       showPage(StudioPage.Editor);
     });
     viewer.onExportStatus(setExportStatus);

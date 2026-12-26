@@ -1,3 +1,4 @@
+import type { AppPage } from '../../../shared/protocol';
 import type { Voice } from '../../../shared/Voice';
 import type { FishStatus } from './fishVoice';
 
@@ -56,6 +57,12 @@ export interface ViewerPosition {
   word: string | null;
 }
 
+/** Something an agent asked the window to do. */
+export type ViewerRequest =
+  | { type: 'go'; shotId: string }
+  | { type: 'play' }
+  | { type: 'show'; page: AppPage };
+
 export type ExportStatus =
   | { state: 'idle' }
   | { state: 'exporting'; percent: number }
@@ -86,7 +93,7 @@ export interface StudioBridge {
   viewer: {
     start(): void;
     onProject(listener: (update: ProjectUpdate | null) => void): void;
-    onGo(listener: (shotId: string) => void): void;
+    onRequest(listener: (request: ViewerRequest) => void): void;
     onExportStatus(listener: (status: ExportStatus) => void): void;
     reportPosition(position: ViewerPosition): void;
     onRecentProjects(listener: (projects: RecentProject[]) => void): void;
@@ -125,7 +132,7 @@ export interface StudioBridge {
 export enum Channel {
   ViewerStart = 'viewer:start',
   Project = 'viewer:project',
-  Go = 'viewer:go',
+  Request = 'viewer:request',
   ExportStatus = 'viewer:exportStatus',
   Position = 'viewer:position',
   RecentProjects = 'viewer:recentProjects',

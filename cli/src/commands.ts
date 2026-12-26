@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import Project from '../../shared/Project';
 import catalog from '../../shared/catalog';
-import type { AppRequest } from '../../shared/protocol';
+import { APP_PAGES, type AppRequest } from '../../shared/protocol';
 import starterFiles from '../../shared/starter/starterFiles';
 import Command, { type CommandArgument, type CommandContext } from './Command';
 import UsageError from './UsageError';
@@ -45,6 +45,21 @@ export const commands: Command[] = [
     args: [SHOT],
     run: async ({ folder, episode }, { args: [shot] }, context) => {
       await askApp({ command: 'go', folder, shotId: episode.findShot(shot).id }, context);
+    },
+  }),
+  projectCommand({
+    name: 'play',
+    summary: 'Play the video from the start in the app, for the user to watch',
+    run: ({ folder }, _input, context) => askApp({ command: 'play', folder }, context),
+  }),
+  projectCommand({
+    name: 'show',
+    summary: `Take the user to a page in the app: ${APP_PAGES.join(', ')}`,
+    args: [{ name: 'page' }],
+    run: async ({ folder }, { args: [name] }, context) => {
+      const page = APP_PAGES.find((candidate) => candidate === name);
+      if (!page) throw new UsageError(`Unknown page "${name}". Available: ${APP_PAGES.join(', ')}`);
+      await askApp({ command: 'show', folder, page }, context);
     },
   }),
   projectCommand({

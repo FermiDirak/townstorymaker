@@ -9,7 +9,7 @@ const studio: StudioBridge = {
   viewer: {
     start: () => ipcRenderer.send(Channel.ViewerStart),
     onProject: subscribe(Channel.Project),
-    onGo: subscribe(Channel.Go),
+    onRequest: subscribe(Channel.Request),
     onExportStatus: subscribe(Channel.ExportStatus),
     reportPosition: (position) => ipcRenderer.send(Channel.Position, position),
     onRecentProjects: subscribe(Channel.RecentProjects),
