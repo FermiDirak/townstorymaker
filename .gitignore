@@ -1,0 +1,13 @@
+# Secrets and machine-specific settings. This repo is public.
+.env*
+!.env.example
+.vercel/
+*.pem
+*.key
+.npmrc
+
+# Written by `next dev`
+landing/AGENTS.md
+
+node_modules/
+.DS_Store

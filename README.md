@@ -142,7 +142,7 @@ Word timings come from the pauses in the audio and the length of each word, not 
 It opens on a start screen, where you create a project or open one. A project has three tabs:
 
 - **Editor:** watch the video.
-- **Prompts:** text to copy into your agent, to start a video, change a shot or review the whole thing.
+- **Instructions:** three steps from setup to export, with prompts to copy into your agent.
 - **Assets:** see everything in the project's `assets/` folder. Turn things around, try a character's poses and faces, play sounds, and find out which shots use them.
 
 The Editor is for watching rather than editing:

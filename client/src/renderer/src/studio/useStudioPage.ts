@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 export enum StudioPage {
   Editor = 'editor',
-  Prompts = 'prompts',
+  Instructions = 'instructions',
   Assets = 'assets',
   Voice = 'voice',
 }
@@ -25,7 +25,7 @@ export default function useStudioPage({ folder, isEmpty, isWatchable }: OpenProj
   });
   let current = state;
   if (folder !== state.folder) {
-    current = { folder, page: isEmpty ? StudioPage.Prompts : StudioPage.Editor, isVideoSeen: false };
+    current = { folder, page: isEmpty ? StudioPage.Instructions : StudioPage.Editor, isVideoSeen: false };
   }
   if (current.page === StudioPage.Editor && isWatchable && !current.isVideoSeen) {
     current = { ...current, isVideoSeen: true };

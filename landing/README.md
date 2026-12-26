@@ -26,4 +26,10 @@ The town behind the first and last sections, and the "Pass a law" film, run the 
 
 `videos/music/` holds the background music, which was written for this page. `compose.py` makes it again, as `.wav` files. To open the projects on another computer, add the songs in the app under Assets > Music.
 
+Each project's `voice/` folder has one Fish Audio recording per line, made with the free model, `s3-pro-free`. Fish's terms limit free use to personal, non-commercial projects, so record them again with a paid model before the page goes live. The voices are:
+
+- **Narrator:** `eb4bcc6dbb634e9eaee239c94266935e`
+- **Grandma and Mrs. Alvarez:** `343741ff232043e59418cd26aa16606f`
+- **Mayor:** `3d40669a01e045329ab4d6d7e25ce10e`
+
 The trailer was rendered at 1920 × 1080 with a temporary change to the export size, camera shape and captions. The app itself only exports 1080 × 1920.

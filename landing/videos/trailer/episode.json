@@ -1,9 +1,6 @@
 {
   "version": 1,
   "title": "Trailer",
-  "voice": {
-    "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000"
-  },
   "music": [
     { "song": "Town Rules.m4a", "from": "nobody-edits" },
     { "song": "Hold That Look.m4a", "from": "hold-that" },
@@ -11,16 +8,16 @@
     { "file": "assets/rain.wav", "from": "rain", "to": "so-it-did", "volume": 0.12 }
   ],
   "shots": [
-    { "id": "nobody-edits", "says": "In this town, nobody edits videos." },
-    { "id": "write-down", "says": "We write them down." },
-    { "id": "about-mayor", "says": "I wrote one about the Mayor." },
-    { "id": "built-street", "says": "My agent built the street." },
-    { "id": "cast-mayor", "says": "It cast the Mayor." },
-    { "id": "rain", "says": "It even made it rain.", "hold": 0.3 },
-    { "id": "hold-that", "says": "\"Hold that look longer,\" I said." },
-    { "id": "so-it-did", "says": "So it did.", "hold": 1.6 },
-    { "id": "famous", "says": "Now the whole town is famous." },
-    { "id": "except-grandma", "says": "Except Grandma." },
-    { "id": "stunts", "says": "She does her own stunts.", "hold": 1.2 }
+    { "id": "nobody-edits", "says": "In this town, nobody edits videos.", "voice": "voice/nobody-edits.mp3" },
+    { "id": "write-down", "says": "We write them down.", "voice": "voice/write-down.mp3" },
+    { "id": "about-mayor", "says": "I wrote one about the Mayor.", "voice": "voice/about-mayor.mp3" },
+    { "id": "built-street", "says": "My agent built the street.", "voice": "voice/built-street.mp3" },
+    { "id": "cast-mayor", "says": "It cast the Mayor.", "voice": "voice/cast-mayor.mp3" },
+    { "id": "rain", "says": "It even made it rain.", "voice": "voice/rain.mp3", "hold": 0.3 },
+    { "id": "hold-that", "says": "\"Hold that look longer,\" I said.", "voice": "voice/hold-that.mp3" },
+    { "id": "so-it-did", "says": "So it did.", "voice": "voice/so-it-did.mp3", "hold": 1.6 },
+    { "id": "famous", "says": "Now the whole town is famous.", "voice": "voice/famous.mp3" },
+    { "id": "except-grandma", "says": "Except Grandma.", "voice": "voice/except-grandma.mp3" },
+    { "id": "stunts", "says": "She does her own stunts.", "voice": "voice/stunts.mp3", "hold": 1.2 }
   ]
 }

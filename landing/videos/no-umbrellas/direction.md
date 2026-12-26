@@ -26,3 +26,9 @@
 ## Music
 - **Opening, from "illegal":** "Town Rules", a silly march under the rule and the rain.
 - **From "knock":** "Somebody Kept It", slow and warm, for the Mayor's arrival and the ending under the umbrella.
+
+## Voices
+Recorded with Fish's free model, `s3-pro-free`. Use `drama-3` for the final version.
+- **Narrator:** `eb4bcc6dbb634e9eaee239c94266935e`. Matter-of-fact at first, then uneasy, then quiet from the knock on.
+- **Grandma:** `343741ff232043e59418cd26aa16606f`, "Old Woman". "Put that back" is whispered and frightened. The flashback is sad and remembering.
+- **Mayor:** `3d40669a01e045329ab4d6d7e25ce10e`, "Old man". Tender and ashamed, with his voice breaking on the last line.

@@ -10,8 +10,8 @@ import studioBridge from './studioBridge';
 import { AssetsPage } from './studio/AssetsPage';
 import { EditorPage } from './studio/EditorPage';
 import { HomePage } from './studio/HomePage';
+import { InstructionsPage } from './studio/InstructionsPage';
 import { Message } from './studio/Message';
-import { PromptsPage } from './studio/PromptsPage';
 import { StatusBar } from './studio/StatusBar';
 import { TabBar } from './studio/TabBar';
 import { VoicePage } from './studio/VoicePage';
@@ -31,6 +31,7 @@ export function App({ player, gallery }: AppProps) {
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const [library, setLibrary] = useState<AssetLibrary | null>(null);
   const [songs, setSongs] = useState<Song[]>([]);
+  const [isMusicFirst, setIsMusicFirst] = useState(false);
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
   const previews = Object.values(state.previews);
@@ -81,12 +82,15 @@ export function App({ player, gallery }: AppProps) {
           <TabBar
             tabs={[
               { id: StudioPage.Editor, label: 'Editor', isNew: isVideoNew },
-              { id: StudioPage.Prompts, label: 'Prompts' },
+              { id: StudioPage.Instructions, label: 'Instructions' },
               { id: StudioPage.Assets, label: 'Assets' },
               { id: StudioPage.Voice, label: 'Voice' },
             ]}
             selectedId={page}
-            onSelect={showPage}
+            onSelect={(id) => {
+              setIsMusicFirst(false);
+              showPage(id);
+            }}
           />
         )}
       </WindowHeader>
@@ -106,11 +110,18 @@ export function App({ player, gallery }: AppProps) {
           </Message>
         )
       )}
-      {folder !== null && page === StudioPage.Prompts && (
-        <PromptsPage
+      {folder !== null && page === StudioPage.Instructions && (
+        <InstructionsPage
           key={folder}
           folder={folder}
           isStarted={shots.length > 0}
+          isExporting={exportStatus.state === 'exporting'}
+          onShowVoice={() => showPage(StudioPage.Voice)}
+          onShowMusic={() => {
+            setIsMusicFirst(true);
+            showPage(StudioPage.Assets);
+          }}
+          onExport={viewer.exportVideo}
           currentShot={shot
             ? { shotId: shot.shotId, word: spokenForm(shot.words[state.wordIndex]?.text ?? '') || null }
             : null}
@@ -124,6 +135,7 @@ export function App({ player, gallery }: AppProps) {
           gallery={gallery}
           stage={stage}
           songs={songs}
+          isMusicFirst={isMusicFirst}
           onShowShot={showShot}
         />
       )}

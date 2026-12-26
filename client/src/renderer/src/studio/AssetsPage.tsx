@@ -29,14 +29,15 @@ interface AssetsPageProps {
   gallery: AssetGallery;
   stage: EpisodeStage | null;
   songs: Song[];
+  isMusicFirst: boolean;
   onShowShot: (shotId: string) => void;
 }
 
 export function AssetsPage({
-  folder, library, gallery, stage, songs, onShowShot,
+  folder, library, gallery, stage, songs, isMusicFirst, onShowShot,
 }: AssetsPageProps) {
   const { assets, isLoading } = useSyncExternalStore(gallery.subscribe, gallery.getState);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>(isMusicFirst ? 'music' : 'all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const shown = assets.filter(({ kind }) => filter === 'all' || kind === filter);
   const selected = shown.find(({ assetId }) => assetId === selectedId) ?? shown[0];
