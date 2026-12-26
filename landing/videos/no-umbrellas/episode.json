@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "No Umbrellas",
+  "voice": {
+    "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000"
+  },
+  "shots": [
+    { "id": "illegal", "says": "In this town, umbrellas are illegal." },
+    { "id": "get-wet", "says": "If it rains, you get wet," },
+    { "id": "thank-you", "says": "and you say thank you." },
+    { "id": "mayor-rule", "says": "The Mayor made the rule." },
+    { "id": "mayor-window", "says": "He stands at his window every time it rains," },
+    { "id": "counts-us", "says": "and he counts us." },
+    { "id": "closet", "says": "So when I found an umbrella in my grandma's closet," },
+    { "id": "shaking", "says": "my hands started shaking." },
+    { "id": "put-back", "says": "\"Put that back,\" she whispered." },
+    { "id": "whose", "says": "\"Grandma, whose is this?\"" },
+    { "id": "sat-down", "says": "She sat down on the bed." },
+    { "id": "night-he-left", "says": "\"The night your grandpa left, it was raining." },
+    { "id": "took-nothing", "says": "He took nothing." },
+    { "id": "come-back", "says": "He said he'd come back for his umbrella.\"", "hold": 0.4 },
+    { "id": "knock", "says": "There was a knock at the door." },
+    { "id": "soaking", "says": "It was the Mayor, soaking wet.", "hold": 0.4 },
+    { "id": "looked", "says": "He looked at the umbrella. Then he looked at Grandma.", "hold": 0.3 },
+    { "id": "made-illegal", "says": "\"I made it illegal,\" he said," },
+    { "id": "give-you-one", "says": "\"so nobody else could give you one.\"", "hold": 0.8 },
+    { "id": "under-it", "hold": 2.8 }
+  ],
+  "music": [
+    { "song": "Town Rules.m4a", "from": "illegal" },
+    { "song": "Somebody Kept It.m4a", "from": "knock" },
+    { "file": "assets/rain.wav", "from": "illegal", "to": "counts-us", "volume": 0.12 },
+    { "file": "assets/rain.wav", "from": "night-he-left", "to": "come-back", "volume": 0.12 },
+    { "file": "assets/rain.wav", "from": "soaking", "to": "under-it", "volume": 0.1 }
+  ]
+}

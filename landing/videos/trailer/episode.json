@@ -1,8 +1,15 @@
 {
   "version": 1,
   "title": "Trailer",
-  "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
-  "music": [{ "file": "assets/rain.wav", "from": "rain", "to": "so-it-did", "volume": 0.12 }],
+  "voice": {
+    "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000"
+  },
+  "music": [
+    { "song": "Town Rules.m4a", "from": "nobody-edits" },
+    { "song": "Hold That Look.m4a", "from": "hold-that" },
+    { "song": "Town Rules.m4a", "from": "famous" },
+    { "file": "assets/rain.wav", "from": "rain", "to": "so-it-did", "volume": 0.12 }
+  ],
   "shots": [
     { "id": "nobody-edits", "says": "In this town, nobody edits videos." },
     { "id": "write-down", "says": "We write them down." },

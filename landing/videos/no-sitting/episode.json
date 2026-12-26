@@ -1,5 +1,13 @@
-{ "version": 1, "title": "No Sitting", "shots": [
-  { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
-  { "id": "except-me", "says": "Except for me.", "hold": 0.4 },
-  { "id": "slower", "says": "\"Slower,\" said Mrs. Alvarez." },
-  { "id": "knees", "says": "\"Start with the knees.\"", "hold": 0.6 } ] }
+{
+  "version": 1,
+  "title": "No Sitting",
+  "shots": [
+    { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
+    { "id": "except-me", "says": "Except for me.", "hold": 0.4 },
+    { "id": "slower", "says": "\"Slower,\" said Mrs. Alvarez." },
+    { "id": "knees", "says": "\"Start with the knees.\"", "hold": 0.6 }
+  ],
+  "music": [
+    { "song": "Town Rules.m4a", "from": "town-standing" }
+  ]
+}

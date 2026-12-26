@@ -1,5 +1,6 @@
 import type { SoundName } from '../../../../../shared/catalog';
 import songSpans from '../../../../../shared/songSpans';
+import voiceGain from '../../../../../shared/voiceGain';
 import type { SoundCue } from '../../../engine/ShotScene';
 import soundSamples from '../../../engine/soundSamples';
 import type EpisodeStage from './EpisodeStage';
@@ -23,6 +24,8 @@ export interface TimedSound extends SoundCue {
 
 export default class EpisodeAudio {
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
+
+  private readonly voiceGains = new WeakMap<AudioBuffer, number>();
 
   constructor(private readonly stage: EpisodeStage) {}
 
@@ -58,7 +61,7 @@ export default class EpisodeAudio {
         file, start, offset, seconds,
       }) => {
         const buffer = await this.load(file);
-        const gain = EpisodeAudio.fadedGain(context, 1, start, start + seconds, EDGE_FADE_SECONDS);
+        const gain = EpisodeAudio.fadedGain(context, this.voiceGain(buffer), start, start + seconds, EDGE_FADE_SECONDS);
         gain.connect(master);
         EpisodeAudio.source(context, buffer, gain).start(start, offset, seconds);
       }),
@@ -93,6 +96,12 @@ export default class EpisodeAudio {
       }),
     ]);
     return context.startRendering();
+  }
+
+  private voiceGain(buffer: AudioBuffer): number {
+    const gain = this.voiceGains.get(buffer) ?? voiceGain(buffer.getChannelData(0), buffer.sampleRate);
+    this.voiceGains.set(buffer, gain);
+    return gain;
   }
 
   private loadURL(url: string, name: string): Promise<AudioBuffer> {

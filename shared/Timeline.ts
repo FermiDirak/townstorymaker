@@ -1,6 +1,6 @@
-import type { Shot } from './Episode';
+import type { Shot, SpokenLine } from './Episode';
 import type Script from './Script';
-import { spokenForm } from './Script';
+import { splitWords, spokenForm } from './Script';
 import type { Voice } from './Voice';
 import type { WordTime } from './alignWords';
 import estimateWords from './estimateWords';
@@ -26,24 +26,25 @@ export interface VoiceSegment {
 }
 
 const PARAGRAPH_PAUSE = 0.3;
+const UNFINISHED_LINE_PAUSE = 0.1;
 const VOICE_TAIL = 0.12;
 const JOIN_TOLERANCE = 0.001;
 
 interface SourceWord extends WordTime {
   file: string | null;
-  isLastInClip: boolean;
+  pauseAfter: number;
   cutBefore: number;
   cutAfter: number;
 }
 
-function toSources(times: WordTime[], file: string | null): SourceWord[] {
+function toSources(times: WordTime[], file: string | null, pause = PARAGRAPH_PAUSE): SourceWord[] {
   return times.map(({ start, end }, index) => {
     const next = times[index + 1];
     return {
       start,
       end,
       file,
-      isLastInClip: next === undefined,
+      pauseAfter: next ? 0 : pause,
       cutBefore: start,
       cutAfter: next ? next.start : end + (file ? VOICE_TAIL : 0),
     };
@@ -60,6 +61,13 @@ function scriptSources(script: Script, voice: Voice): SourceWord[] {
   });
 }
 
+function recordingOf({ says, voice: file }: SpokenLine, voice: Voice): SourceWord[] | null {
+  const recording = voice.lines.find((line) => line.file === file && line.text === says);
+  if (recording?.words.length !== splitWords(says).length) return null;
+  const isFinished = /[.!?…][^\p{L}\p{N}]*$/u.test(says);
+  return toSources(recording.words, recording.file, isFinished ? PARAGRAPH_PAUSE : UNFINISHED_LINE_PAUSE);
+}
+
 export default class Timeline {
   private constructor(
     readonly shots: TimelineShot[],
@@ -73,14 +81,17 @@ export default class Timeline {
     const scriptWords = scriptSources(script, voice);
     const segments: VoiceSegment[] = [];
     let time = 0;
+    const isVoiced = scriptWords.map(({ file }) => file !== null);
 
     const timelineShots = match.shots.map((shotWords, index): TimelineShot => {
       const start = time;
-      const words = Timeline.sourcesFor(shotWords, scriptWords).map((source, wordIndex) => {
+      const sources = Timeline.sourcesFor(shotWords, scriptWords, voice, shots[index].lines);
+      const words = sources.map((source, wordIndex) => {
+        if (source.file && shotWords.firstWord !== null) isVoiced[shotWords.firstWord + wordIndex] = true;
         const wordStart = time + (source.start - source.cutBefore);
         const seconds = source.cutAfter - source.cutBefore;
         if (source.file) Timeline.addSegment(segments, source, time);
-        time += seconds + (source.isLastInClip ? PARAGRAPH_PAUSE : 0);
+        time += seconds + source.pauseAfter;
         return {
           text: shotWords.words[wordIndex],
           start: wordStart,
@@ -97,13 +108,24 @@ export default class Timeline {
       timelineShots,
       segments,
       match.problems,
-      scriptWords.length > 0 && scriptWords.every(({ file }) => file !== null),
+      isVoiced.length > 0 && isVoiced.every(Boolean),
     );
   }
 
-  private static sourcesFor({ firstWord, words }: ShotWords, scriptWords: SourceWord[]): SourceWord[] {
-    if (firstWord === null) return toSources(estimateWords(words), null);
-    return scriptWords.slice(firstWord, firstWord + words.length);
+  private static sourcesFor(
+    { firstWord, words }: ShotWords, scriptWords: SourceWord[], voice: Voice, lines: SpokenLine[] = [],
+  ): SourceWord[] {
+    const sources = firstWord === null
+      ? toSources(estimateWords(words), null)
+      : scriptWords.slice(firstWord, firstWord + words.length);
+    let lineStart = 0;
+    lines.forEach((line) => {
+      const { length } = splitWords(line.says);
+      const recording = recordingOf(line, voice);
+      if (recording) sources.splice(lineStart, length, ...recording);
+      lineStart += length;
+    });
+    return sources;
   }
 
   private static addSegment(segments: VoiceSegment[], source: SourceWord, start: number): void {

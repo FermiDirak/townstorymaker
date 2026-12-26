@@ -49,7 +49,7 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 **You provide:**
 
 - `script.md`: the story in plain prose. The agent never changes your words, but it can help you write them if you ask.
-- A voice: your own recording, or a command that runs the text-to-speech service of your choice. On a Mac, the built-in voice works without any setup.
+- A voice (optional): your [Fish Audio](https://fish.audio) account, your own recordings, or any other text-to-speech service. Until you set one up, videos use the voice built into your Mac or Windows PC.
 - Music you have the rights to use (optional).
 
 **You get:** a 1080 × 1920 MP4 at 30 fps, ready for TikTok, Reels and Shorts.
@@ -68,11 +68,13 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 my-episode/
   AGENTS.md        instructions for your agent
   story-guide.md   how it helps you write, if you ask
+  voice-guide.md   how it records the voices
   script.md        the words (yours)
   direction.md     the plan (agent writes, you approve)
   episode.json     the edit: which shots play, in what order
   shots/           one TypeScript file per shot
   assets/          characters, places, objects, models and sounds, one file each
+  voice/           recordings, one file for each line
   renders/         finished videos
   .tsmaker/        generated: word timings and cache
 ```
@@ -116,7 +118,15 @@ export default defineShot(({ scene, camera, cue }) => {
 
 ### The voice
 
-By default, `tsmaker voice` uses your Mac's built-in voice. To use something else, add one of these to `episode.json`:
+Your agent records one file for each line, so you can redo a line without touching the rest. Each shot names its recording:
+
+```json
+{ "id": "doctors-note", "says": "Except for me.", "voice": "voice/doctors-note.mp3" }
+```
+
+The app's Voice tab sets up Fish Audio with one button: it installs Fish's own tool, `fa`, then opens your browser to sign in. Your agent records with that tool. If you'd rather use an API key, set `FISH_API_KEY` in your shell instead. TownStorymaker never asks for your key or saves it.
+
+Lines without a recording use your computer's built-in voice. To use something else for them, add one of these to `episode.json`:
 
 ```json
 "voice": { "command": "my-tts --text-file {input} --out {output}" }
@@ -156,7 +166,7 @@ The File menu creates, opens and closes projects, and remembers recent ones.
 | `tsmaker look` | Does the same for every shot, on one sheet |
 | `tsmaker where` | Says which shot you're looking at |
 | `tsmaker list poses` | Lists what's available to use |
-| `tsmaker voice` | Makes the voice and finds when each word is spoken |
+| `tsmaker voice` | Voices any lines without a recording, and finds when each word is spoken |
 | `tsmaker check` | Finds script mismatches, missing assets and covered faces |
 | `tsmaker render` | Exports the video |
 

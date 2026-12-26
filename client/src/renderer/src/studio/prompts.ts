@@ -37,6 +37,12 @@ Then make the video. Show me your plan before you build any shots.`,
   };
 }
 
+export function recordVoicePrompt(folder: string): string {
+  return `${introduction(folder)}
+
+Record the voices with Fish. Read voice-guide.md first. Record one line and let me hear it before you do the rest.`;
+}
+
 export function changeAssetPrompt(folder: string, name: string, path: string): string {
   return `${introduction(folder)}
 

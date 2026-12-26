@@ -1,4 +1,5 @@
 import type { Voice } from '../../../shared/Voice';
+import type { FishStatus } from './fishVoice';
 
 export interface CompiledCode {
   code: string | null;
@@ -63,7 +64,7 @@ export type ExportStatus =
 
 export type WorkerTask =
   | { type: 'look'; shotId: string | null; at: string | null; isStrip: boolean }
-  | { type: 'align'; files: string[] }
+  | { type: 'align'; files: (string | null)[] }
   | { type: 'check' }
   | { type: 'render' };
 
@@ -104,6 +105,12 @@ export interface StudioBridge {
     openLink(url: string): void;
     loadThumbnail(songURL: string): Promise<string | null>;
   };
+  voice: {
+    checkFish(): Promise<FishStatus>;
+    installFish(): Promise<FishStatus>;
+    signInToFish(): Promise<FishStatus>;
+    openLink(url: string): void;
+  };
   worker: {
     start(): void;
     onJob(listener: (job: WorkerJob) => void): void;
@@ -130,8 +137,11 @@ export enum Channel {
   ChooseSongs = 'music:choose',
   DeleteSong = 'music:delete',
   ShowMusicFolder = 'music:showFolder',
-  OpenMusicLink = 'music:openLink',
+  OpenLink = 'viewer:openLink',
   LoadThumbnail = 'music:loadThumbnail',
+  CheckFish = 'voice:checkFish',
+  InstallFish = 'voice:installFish',
+  SignInToFish = 'voice:signInToFish',
   WorkerStart = 'worker:start',
   Job = 'worker:job',
   JobProgress = 'worker:progress',

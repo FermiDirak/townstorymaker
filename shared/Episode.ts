@@ -1,8 +1,17 @@
+import { splitWords } from './Script';
+
 const FORMAT_VERSION = 1;
+
+/** One person's words. "voice" is its recording, a file in the project. */
+export interface SpokenLine {
+  says: string;
+  voice?: string;
+}
 
 export interface Shot {
   id: string;
   says?: string;
+  lines?: SpokenLine[];
   hold?: number;
 }
 
@@ -45,16 +54,44 @@ function isMissingOr(type: 'string' | 'number', value: unknown): boolean {
   return value === undefined || typeof value === type;
 }
 
+function parseLine(value: unknown, shotId: string): SpokenLine {
+  if (!isObject(value) || typeof value.says !== 'string') {
+    throw new Error(`Shot "${shotId}" has "lines" that aren't all like { "says": "...", "voice": "voice/file.mp3" }.`);
+  }
+  const { says, voice } = value;
+  if (!isMissingOr('string', voice)) throw new Error(`Shot "${shotId}" has a "voice" that isn't a file name.`);
+  if (splitWords(says).length === 0) throw new Error(`Shot "${shotId}" has a line without any words.`);
+  return { says, voice } as SpokenLine;
+}
+
 function parseShot(value: unknown, index: number): Shot {
   const position = `Shot ${index + 1}`;
   if (!isObject(value)) throw new Error(`${position} must be an object.`);
-  const { id, says, hold } = value;
+  const {
+    id, says, lines, voice, hold,
+  } = value;
   if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) {
     throw new Error(`${position} needs an "id" made of letters, numbers and dashes.`);
   }
   if (!isMissingOr('string', says)) throw new Error(`Shot "${id}" has a "says" that isn't text.`);
   if (!isMissingOr('number', hold) || (hold as number) < 0) {
     throw new Error(`Shot "${id}" has a "hold" that isn't a number of seconds.`);
+  }
+  if (lines !== undefined) {
+    if (!Array.isArray(lines) || lines.length === 0) throw new Error(`Shot "${id}" needs at least one line in its "lines".`);
+    if (says !== undefined || voice !== undefined) {
+      throw new Error(`Shot "${id}" has "lines", so put its "says" and "voice" inside them.`);
+    }
+    const spokenLines = lines.map((line) => parseLine(line, id));
+    return {
+      id, says: spokenLines.map((line) => line.says).join(' '), lines: spokenLines, hold: hold as number | undefined,
+    };
+  }
+  if (voice !== undefined) {
+    if (says === undefined) throw new Error(`Shot "${id}" has a "voice", so it needs "says" with the words.`);
+    return {
+      id, says: says as string, lines: [parseLine({ says, voice }, id)], hold: hold as number | undefined,
+    };
   }
   if (says === undefined && !hold) {
     throw new Error(`Shot "${id}" has no "says", so it needs a "hold" in seconds.`);

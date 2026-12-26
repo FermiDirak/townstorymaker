@@ -1,7 +1,9 @@
 {
   "version": 1,
   "title": "No Left Turns",
-  "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
+  "voice": {
+    "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000"
+  },
   "shots": [
     { "id": "illegal", "says": "In this town, it's illegal to turn left." },
     { "id": "school", "says": "The school is on the left." },
@@ -11,5 +13,9 @@
     { "id": "home", "says": "Yesterday, I finally got home." },
     { "id": "moved", "says": "My family had moved.", "hold": 0.4 },
     { "id": "one-door", "says": "One door to the left.", "hold": 1.8 }
+  ],
+  "music": [
+    { "song": "Town Rules.m4a", "from": "illegal" },
+    { "song": "Somebody Kept It.m4a", "from": "moved" }
   ]
 }

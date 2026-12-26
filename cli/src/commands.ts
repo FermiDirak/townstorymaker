@@ -98,15 +98,18 @@ export const commands: Command[] = [
   }),
   projectCommand({
     name: 'voice',
-    summary: 'Make the voice and find when each word is spoken',
+    summary: 'Voice any lines without a recording, and find when each word is spoken',
     run: async (project, _input, context) => {
       const { files: recordings } = project.episode.voice;
-      let files = recordings;
+      let files: (string | null)[] | undefined = recordings;
       if (!files) {
         const recorded = await recordVoice(project, (line) => context.terminal.printProgress(line));
         files = recorded.files;
-        const kept = recorded.newCount < files.length ? " The rest hadn't changed." : '';
-        context.terminal.print(`Recorded ${recorded.newCount} of ${files.length} paragraphs.${kept}`);
+        const count = files.filter((file) => file !== null).length;
+        const kept = recorded.newCount < count ? " The rest hadn't changed." : '';
+        context.terminal.print(count === 0
+          ? 'Every line has its own recording.'
+          : `Recorded ${recorded.newCount} of ${count} paragraphs with the ${project.episode.voice.command ? 'voice command' : "computer's voice"}.${kept}`);
       }
       await askApp({ command: 'align', folder: project.folder, files }, context);
     },

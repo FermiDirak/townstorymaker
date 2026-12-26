@@ -3,6 +3,9 @@ import { addSunnyStreet } from '../assets/sunnyStreet';
 import { baker } from '../assets/baker';
 import { grandma } from '../assets/grandma';
 import { teacher } from '../assets/teacher';
+import overjoyed from 'sharedAssets/faces/overjoyed.png';
+import puzzled from 'sharedAssets/faces/puzzled.webp';
+import traumatized from 'sharedAssets/faces/traumatized.webp';
 
 export default defineShot(({ scene, camera, cue, duration, onFrame, sound, mood }) => {
   const gran = grandma();
@@ -11,8 +14,8 @@ export default defineShot(({ scene, camera, cue, duration, onFrame, sound, mood 
   scene.add(gran, ...fans);
   const start = cue('own');
   const seconds = duration - start - 0.35;
-  gran.pose('handsUp').face('happy');
-  fans.forEach((fan) => fan.lookTo(gran.head).face('neutral').face('shocked', { at: start + 0.2 }));
+  gran.pose('handsUp').face(overjoyed);
+  fans.forEach((fan, index) => fan.lookTo(gran.head).face('neutral').face(index === 0 ? traumatized : puzzled, { at: start + 0.2 }));
   onFrame((time) => {
     const t = Math.min(1, Math.max(0, (time - start) / seconds));
     gran.position.set(-6 + 12 * t, 0.3 + Math.sin(t * Math.PI) * 2, 0.8);

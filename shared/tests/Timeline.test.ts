@@ -18,6 +18,7 @@ const voice = {
       words: [{ start: 0.2, end: 0.5 }, { start: 0.5, end: 0.6 }, { start: 0.6, end: 1 }, { start: 1.4, end: 2 }],
     },
   ],
+  lines: [],
 };
 
 function rounded(value: number): number {

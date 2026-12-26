@@ -10,11 +10,13 @@ import {
 import {
   Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition,
 } from '../bridge/bridge';
+import { NARRATOR_VOICE, fishLinks } from '../bridge/fishVoice';
 import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
+import FishTool from './FishTool';
 import MusicLibrary, { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
@@ -28,6 +30,12 @@ import { MUSIC, createSharedAssets, sharedAssetsFolder } from './sharedAssets';
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 30;
+const LINKS = [
+  ...popularSongs.map(({ url }) => url),
+  ...converterSites.map(({ url }) => url),
+  ...Object.values(fishLinks),
+  NARRATOR_VOICE.url,
+];
 const IGNORED_PATHS = ['renders', '.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
 
 function isInside(path: string, folder: string): boolean {
@@ -50,6 +58,8 @@ export default class Viewer {
   private isStarted = false;
 
   private readonly music = new MusicLibrary();
+
+  private readonly fish = new FishTool();
 
   private watchers: FSWatcher[] = [];
 
@@ -91,12 +101,13 @@ export default class Viewer {
     this.listen(Channel.AddSongs, (paths: string[]) => void attempt(() => this.addSongs(paths)));
     this.listen(Channel.ChooseSongs, () => void attempt(() => this.chooseSongs()));
     this.listen(Channel.DeleteSong, (fileName: string) => void attempt(() => this.deleteSong(fileName)));
-    ipcMain.handle(Channel.LoadThumbnail, ({ sender }, songURL: string) => (
-      sender === this.window?.webContents ? loadThumbnail(songURL) : null
-    ));
+    this.answer(Channel.LoadThumbnail, (songURL: string) => loadThumbnail(songURL));
     this.listen(Channel.ShowMusicFolder, () => void attempt(() => this.showSharedAssets(this.music.folder)));
-    this.listen(Channel.OpenMusicLink, (url: string) => {
-      if ([...popularSongs, ...converterSites].some((link) => link.url === url)) void attempt(() => shell.openExternal(url));
+    this.answer(Channel.CheckFish, () => this.fish.check());
+    this.answer(Channel.InstallFish, () => this.fish.install());
+    this.answer(Channel.SignInToFish, () => this.fish.signIn());
+    this.listen(Channel.OpenLink, (url: string) => {
+      if (LINKS.includes(url)) void attempt(() => shell.openExternal(url));
     });
   }
 
@@ -133,6 +144,7 @@ export default class Viewer {
     this.window = window;
     window.once('ready-to-show', () => window.show());
     window.on('closed', () => {
+      this.fish.stop();
       this.window = null;
       this.isStarted = false;
       this.position = null;
@@ -349,6 +361,12 @@ export default class Viewer {
 
   private send(channel: Channel, value: unknown): void {
     if (this.isStarted) this.window?.webContents.send(channel, value);
+  }
+
+  private answer<T>(channel: Channel, answer: (value: T) => unknown): void {
+    ipcMain.handle(channel, ({ sender }, value: T) => (
+      sender === this.window?.webContents ? answer(value) : null
+    ));
   }
 
   private listen<T>(channel: Channel, listener: (value: T) => void): void {

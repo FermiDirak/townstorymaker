@@ -39,7 +39,7 @@ function writeEpisode(manifest: unknown): void {
 test('new creates a project that other commands can use', async () => {
   expect(await run(root, 'new', 'no-sitting')).toBe('');
   const folder = join(root, 'no-sitting');
-  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'script.md', 'story-guide.md']);
+  expect(readdirSync(folder).sort()).toEqual(['.gitignore', 'AGENTS.md', 'CLAUDE.md', 'episode.json', 'script.md', 'story-guide.md', 'voice-guide.md']);
   expect(JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))).toEqual({ version: 1, title: 'No Sitting', shots: [] });
   expect(await run(folder, 'check')).toBe('');
   expect(requests).toEqual([{ command: 'check', folder }]);
@@ -112,14 +112,14 @@ test('voice runs the configured command only for paragraphs that changed', async
   expect(await run(root, 'voice')).toBe('');
   const [first] = requests;
   if (first.command !== 'align') throw new Error('Expected an align request.');
-  expect(first.files.map((file) => readFileSync(join(root, file), 'utf8'))).toEqual(['One.', 'Two.']);
+  expect(first.files.map((file) => readFileSync(join(root, file!), 'utf8'))).toEqual(['One.', 'Two.']);
 
-  writeFileSync(join(root, first.files[0]), 'kept');
+  writeFileSync(join(root, first.files[0]!), 'kept');
   writeFileSync(join(root, 'script.md'), '# No Sitting\n\nOne.\n\nThree.\n');
   await run(root, 'voice');
   const [second] = requests;
   if (second.command !== 'align') throw new Error('Expected an align request.');
-  expect(second.files.map((file) => readFileSync(join(root, file), 'utf8'))).toEqual(['kept', 'Three.']);
+  expect(second.files.map((file) => readFileSync(join(root, file!), 'utf8'))).toEqual(['kept', 'Three.']);
 });
 
 test('voice reports what the command said when it fails', async () => {
@@ -129,4 +129,22 @@ test('voice reports what the command said when it fails', async () => {
   writeFileSync(join(root, 'script.md'), 'One.');
   expect(await run(root, 'voice')).toBe('The voice command failed (exit 3).\nno key');
   expect(requests).toEqual([]);
+});
+
+test('voice skips paragraphs whose lines all have recordings', async () => {
+  writeEpisode({
+    version: 1,
+    title: 'No Sitting',
+    voice: { command: 'cat {input} > {output}' },
+    shots: [
+      { id: 'a', says: 'One.', voice: 'voice/a.mp3' },
+      { id: 'b', lines: [{ says: 'Two.', voice: 'voice/b-1.mp3' }, { says: 'Three.' }] },
+    ],
+  });
+  writeFileSync(join(root, 'script.md'), 'One.\n\nTwo. Three.');
+  expect(await run(root, 'voice')).toBe('');
+  const [request] = requests;
+  if (request.command !== 'align') throw new Error('Expected an align request.');
+  expect(request.files[0]).toBeNull();
+  expect(readFileSync(join(root, request.files[1]!), 'utf8')).toBe('Two. Three.');
 });

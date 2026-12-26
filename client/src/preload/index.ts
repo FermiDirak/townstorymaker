@@ -25,8 +25,14 @@ const studio: StudioBridge = {
     choose: () => ipcRenderer.send(Channel.ChooseSongs),
     delete: (fileName) => ipcRenderer.send(Channel.DeleteSong, fileName),
     showFolder: () => ipcRenderer.send(Channel.ShowMusicFolder),
-    openLink: (url) => ipcRenderer.send(Channel.OpenMusicLink, url),
+    openLink: (url) => ipcRenderer.send(Channel.OpenLink, url),
     loadThumbnail: (songURL) => ipcRenderer.invoke(Channel.LoadThumbnail, songURL),
+  },
+  voice: {
+    checkFish: () => ipcRenderer.invoke(Channel.CheckFish),
+    installFish: () => ipcRenderer.invoke(Channel.InstallFish),
+    signInToFish: () => ipcRenderer.invoke(Channel.SignInToFish),
+    openLink: (url) => ipcRenderer.send(Channel.OpenLink, url),
   },
   worker: {
     start: () => ipcRenderer.send(Channel.WorkerStart),

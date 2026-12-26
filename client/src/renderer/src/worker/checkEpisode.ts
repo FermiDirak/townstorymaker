@@ -1,3 +1,4 @@
+import type { Shot } from '../../../../../shared/Episode';
 import errorMessage from '../../../../../shared/errorMessage';
 import type EpisodeStage from '../episode/EpisodeStage';
 import EpisodeAudio, { type TimedSound } from '../episode/EpisodeAudio';
@@ -46,6 +47,7 @@ export default async function checkEpisode(stage: EpisodeStage): Promise<Episode
     ...episode.music.map(({ file }) => file),
     ...sounds.map(({ sound }) => sound).filter((sound) => /\.\w+$/.test(sound)),
     ...timeline.voiceSegments.map(({ file }) => file),
+    ...episode.shots.flatMap(({ lines = [] }) => lines.flatMap(({ voice }) => voice ?? [])),
   ]);
   const songs = new Set(episode.songs.map(({ song }) => song));
   const failures = await Promise.allSettled([
@@ -56,10 +58,16 @@ export default async function checkEpisode(stage: EpisodeStage): Promise<Episode
     if (failure.status === 'rejected') errors.push(errorMessage(failure.reason));
   });
   if (!timeline.isFullyVoiced) {
-    const hasVoice = snapshot.voice.clips.some((clip) => clip !== null);
+    const hasVoice = snapshot.voice.lines.length > 0 || snapshot.voice.clips.some((clip) => clip !== null);
     warnings.push(hasVoice
-      ? 'The script changed after the voice was made. Run "tsmaker voice" again.'
+      ? 'The script or a recording changed after the voice was made. Run "tsmaker voice" again.'
       : 'There is no voice yet, so timing is estimated. Run "tsmaker voice".');
+  }
+  const isUnrecorded = ({ says, lines }: Shot) => says !== undefined && !lines?.every(({ voice }) => voice);
+  const unrecorded = episode.shots.filter(isUnrecorded).map(({ id }) => id);
+  const spokenCount = episode.shots.filter(({ says }) => says !== undefined).length;
+  if (unrecorded.length > 0 && unrecorded.length < spokenCount) {
+    warnings.push(`Some lines have no recording of their own yet: ${unrecorded.join(', ')}.`);
   }
   return { errors, warnings, sounds };
 }

@@ -14,6 +14,7 @@ import { Message } from './studio/Message';
 import { PromptsPage } from './studio/PromptsPage';
 import { StatusBar } from './studio/StatusBar';
 import { TabBar } from './studio/TabBar';
+import { VoicePage } from './studio/VoicePage';
 import { WindowHeader } from './studio/WindowHeader';
 import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
@@ -82,6 +83,7 @@ export function App({ player, gallery }: AppProps) {
               { id: StudioPage.Editor, label: 'Editor', isNew: isVideoNew },
               { id: StudioPage.Prompts, label: 'Prompts' },
               { id: StudioPage.Assets, label: 'Assets' },
+              { id: StudioPage.Voice, label: 'Voice' },
             ]}
             selectedId={page}
             onSelect={showPage}
@@ -125,6 +127,7 @@ export function App({ player, gallery }: AppProps) {
           onShowShot={showShot}
         />
       )}
+      {folder !== null && page === StudioPage.Voice && <VoicePage key={folder} folder={folder} />}
       {shots.length > 0 && <StatusBar previews={previews} problems={problems} />}
     </View>
   );

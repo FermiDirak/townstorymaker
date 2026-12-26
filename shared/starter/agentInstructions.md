@@ -6,10 +6,12 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 
 - `script.md`: the story. It belongs to the user, so never change its words. If a line doesn't work on screen, tell them.
 - `story-guide.md`: how to help with the story. Read it only if the user asks for that. Then you may write `script.md`, once they approve the words.
-- `direction.md`: your one-page plan for the cast, places, key moments and which song starts where.
+- `voice-guide.md`: how to record the voices. Read it before you record or change any.
+- `direction.md`: your one-page plan for the cast, voices, places, key moments and which song starts where.
 - `episode.json`: which shots play, in what order, and over which words.
 - `shots/<id>.ts`: exactly what each shot looks like.
-- `assets/`: everything shots share: characters, places, objects, models, sounds and recordings. One file per thing, named after it. Look here before making something new. Export a function for each thing that works without any options, so the user can see it in the app's Assets tab.
+- `assets/`: everything shots share: characters, places, objects, models and sounds. One file per thing, named after it. Look here before making something new. Export a function for each thing that works without any options, so the user can see it in the app's Assets tab.
+- `voice/`: the recordings, one file for each line.
 - `.tsmaker/`: generated. Don't edit it.
 
 ## Steps
@@ -17,7 +19,7 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 1. Read `script.md` and write `direction.md`. Stop and ask the user to approve it, unless they told you to just make it.
 2. Run `tsmaker open` so the user can watch the video come together.
 3. Add the shots to `episode.json`. Run `tsmaker check` to confirm they cover the script.
-4. Run `tsmaker voice`, so shots are built to their real timing.
+4. Run `tsmaker voice`, so shots are built to real timing. Lines without a recording use the computer's built-in voice, which is free and fine for a draft. Record the real voices once the user is happy with the words.
 5. Make the characters and places first, then one shot at a time. Look at each with `tsmaker look <id>`, open the picture, and fix what's wrong.
 6. Look at the whole video on one sheet with `tsmaker look`. Fix what's unclear or repetitive.
 7. Run `tsmaker check` and fix every error. Warnings can be deliberate, such as a face hidden until a reveal.
@@ -38,25 +40,25 @@ This folder is a TownStorymaker project: one "In this town" video, a vertical st
 {
   "version": 1,
   "title": "No Sitting",
-  "voice": { "command": "say -v Samantha -f {input} -o {output} --data-format=LEI16@24000" },
   "music": [
     { "song": "Calm Morning.mp3", "from": "town-standing" },
     { "song": "Big Reveal.mp3", "from": "except-me" }
   ],
   "shots": [
-    { "id": "town-standing", "says": "In this town, it's illegal to sit down." },
-    { "id": "except-me", "says": "Except for me.", "hold": 0.5 }
+    { "id": "town-standing", "says": "In this town, it's illegal to sit down.", "voice": "voice/town-standing.mp3" },
+    { "id": "except-me", "says": "Except for me.", "voice": "voice/except-me.mp3", "hold": 0.5 }
   ]
 }
 ```
 
-- `says` quotes the words the shot covers. All together they must match the script, in order, with nothing missing. Leave out the title. A shot can start or end in the middle of a sentence.
+- `says` quotes the words the shot covers. All together they must match the script, in order, with nothing missing. Leave out the title. A shot can start or end in the middle of a sentence, but each recorded line belongs to one shot, so split sentences only where a speaker would pause.
 - `hold` adds seconds of silence after the words. A shot without `says` is silent and needs a `hold`.
 - `music` is optional. Say which `song` starts at which shot, with `from`. It plays until the next song starts or the video ends, and the app does the fades: the old song fades out just before the shot, and the new one fades in as it starts. Most of these videos use one or two songs: one from the first shot, and another from the climax.
   - Songs come from the user's own collection, which every project shares. Run `tsmaker music` for the exact file names. If nothing there fits, ask the user to add songs in the app, under Assets > Music. Only use music they have the rights to.
   - Add `"to": "<shot>"` to stop a song early, such as for a silent moment. `volume` is 0.22 unless you set it, which leaves room for the voice.
   - For a background sound such as rain, use a file from this project instead: `{ "file": "assets/rain.wav", "from": "<shot>", "to": "<shot>", "volume": 0.12 }`. It loops from the start of one shot to the end of the other, and can play under a song.
-- `voice` is optional on a Mac, which has a built-in voice. `command` can run any text-to-speech tool: it reads the text file `{input}` and writes the audio file `{output}`. Or use the user's own recording with `"voice": { "files": ["assets/voice.mp3"] }`: one file for the whole script, or one per paragraph.
+- A shot's `voice` is the recording of its words. Use `lines` when more than one person speaks in a shot. `voice-guide.md` explains both. Leave them out until there are recordings.
+- `voice` at the top level is optional, and covers lines without their own recording. `command` can run any text-to-speech tool: it reads the text file `{input}` and writes the audio file `{output}`. Or use the user's own recording with `"voice": { "files": ["assets/voice.mp3"] }`: one file for the whole script, or one per paragraph.
 
 ## A shot
 
@@ -166,7 +168,7 @@ They work from any folder inside the project.
 | `tsmaker go <id>` | Show the user a shot |
 | `tsmaker list` | See the names of poses, faces, objects, moods and sounds |
 | `tsmaker music` | See the songs you can use |
-| `tsmaker voice` | Record the script. Only changed paragraphs are recorded again |
+| `tsmaker voice` | Voice any lines without a recording, and time every word. Run it after you add or change recordings |
 | `tsmaker render` | Export the finished video |
 
 Use shot IDs rather than numbers, because numbers change when shots are added.

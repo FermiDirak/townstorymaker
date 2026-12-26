@@ -20,6 +20,8 @@ const themeDarker = {
   blue: '#61afef',
   green: '#89ca78',
   red: '#e05561',
+  lightGreen: '#c9ecbf',
+  darkGreen: '#1d3a17',
 };
 
 export const colors = {
@@ -49,6 +51,8 @@ export const colors = {
   secondary: themeDarker.panelBorder,
   secondaryHover: themeDarker.brightBlack,
   danger: themeDarker.red,
+  success: themeDarker.lightGreen,
+  onSuccess: themeDarker.darkGreen,
   scriptHeading: themeDarker.blue,
   scriptDialogue: themeDarker.green,
 };

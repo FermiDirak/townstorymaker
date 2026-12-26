@@ -22,4 +22,8 @@ The town behind the first and last sections, and the "Pass a law" film, run the 
 
 `public/videos/` holds each video with a poster image of the same name. Replace a file to change what plays. Titles are in `app/page.tsx`. `public/stills/studio.jpg` is a screenshot of the app.
 
-`videos/` holds the TownStoryMaker projects for `trailer`, `no-left-turns` and `no-sitting`. Their hair, clothes and faces come from `videos/sharedAssets/`, which stays out of git because some of it is Roblox catalog art. Without that folder, the projects won't open. The trailer was rendered at 1920 × 1080 with a temporary change to the export size, camera shape and captions. The app itself only exports 1080 × 1920.
+`videos/` holds the TownStoryMaker project for each video. Their hair, clothes and faces come from the app's shared assets (File > Show Shared Assets), which aren't in git because some of them are Roblox catalog art.
+
+`videos/music/` holds the background music, which was written for this page. `compose.py` makes it again, as `.wav` files. To open the projects on another computer, add the songs in the app under Assets > Music.
+
+The trailer was rendered at 1920 × 1080 with a temporary change to the export size, camera shape and captions. The app itself only exports 1080 × 1920.

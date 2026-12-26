@@ -4,6 +4,7 @@ import Film from '../components/Film';
 import LawMaker from '../components/LawMaker';
 import Phone from '../components/Phone';
 import Town from '../components/Town';
+import studio from '../public/stills/studio.jpg';
 
 const PRICE = '$19.99';
 
@@ -85,10 +86,8 @@ export default function Page() {
           <div className="window">
             <span className="lights" aria-hidden="true"><i /><i /><i /></span>
             <Image
-              src="/stills/studio.jpg"
+              src={studio}
               alt="TownStoryMaker Studio, with the video on the left, the script on the right and every shot along the bottom"
-              width={2560}
-              height={1720}
               sizes="(max-width: 1240px) 94vw, 1160px"
             />
           </div>

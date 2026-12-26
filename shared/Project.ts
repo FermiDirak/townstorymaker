@@ -1,14 +1,21 @@
+import { createHash } from 'node:crypto';
 import {
   existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import Episode from './Episode';
 import Script from './Script';
-import { NO_VOICE, type Voice } from './Voice';
+import { NO_VOICE, type Voice, type VoiceClip } from './Voice';
 import errorMessage from './errorMessage';
 
 const MANIFEST = 'episode.json';
 const VOICE_FILE = '.tsmaker/voice.json';
+
+/** The hash shows when a recording was replaced, so its word times are out of date. */
+interface SavedVoice {
+  clips: Voice['clips'];
+  lines?: (VoiceClip & { hash: string })[];
+}
 
 export default class Project {
   private constructor(readonly folder: string, readonly episode: Episode) {}
@@ -65,15 +72,23 @@ export default class Project {
   get voice(): Voice {
     const path = this.path(VOICE_FILE);
     if (!existsSync(path)) return NO_VOICE;
-    const voice = JSON.parse(readFileSync(path, 'utf8')) as Voice;
+    const voice = JSON.parse(readFileSync(path, 'utf8')) as SavedVoice;
     return {
       clips: voice.clips.map((clip) => (clip && existsSync(this.path(clip.file)) ? clip : null)),
+      lines: (voice.lines ?? [])
+        .filter(({ file, hash }) => existsSync(this.path(file)) && this.hash(file) === hash)
+        .map(({ text, file, words }) => ({ text, file, words })),
     };
   }
 
-  saveVoice(voice: Voice): void {
+  saveVoice({ clips, lines }: Voice): void {
+    const voice: SavedVoice = { clips, lines: lines.map((line) => ({ ...line, hash: this.hash(line.file) })) };
     mkdirSync(dirname(this.path(VOICE_FILE)), { recursive: true });
     writeFileSync(this.path(VOICE_FILE), `${JSON.stringify(voice, null, 2)}\n`);
+  }
+
+  private hash(file: string): string {
+    return createHash('sha256').update(readFileSync(this.path(file))).digest('hex').slice(0, 16);
   }
 
   private static load(folder: string): Project {

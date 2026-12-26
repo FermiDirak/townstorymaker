@@ -4,6 +4,7 @@ export enum StudioPage {
   Editor = 'editor',
   Prompts = 'prompts',
   Assets = 'assets',
+  Voice = 'voice',
 }
 
 interface PageState {
