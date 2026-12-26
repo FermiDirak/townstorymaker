@@ -38,7 +38,7 @@ Both work on the same project folder, so the app updates as your agent works.
 
 ## Install
 
-For now, [run it from source](#development). Later, one download will install both: the CLI will come inside the app, which will offer to add the `tsmaker` command to your terminal.
+For now, [run it from source](#development). Later, one download will install both, because the CLI comes inside the app.
 
 You bring your own coding agent. There's nothing else to install, not even ffmpeg.
 
@@ -56,21 +56,20 @@ You bring your own coding agent. There's nothing else to install, not even ffmpe
 
 ## How it works
 
-1. You create a project in the app, then copy a prompt from it into your agent. It starts from your story, or helps you write one.
-2. It writes `direction.md`, a one-page plan for the cast, places and key moments. You approve it.
-3. It builds the shots, checking screenshots as it goes. Timing is estimated until there's a voice.
-4. You watch and tell your agent what to change, such as "shot 12, hold longer".
-5. You export the video.
+1. You create a project in the app. Its Instructions tab helps you get an AI app, voices and music ready, then gives you messages to copy into one chat with your agent: for ideas, for the script and for the video.
+2. Your agent helps you write a story, or starts from yours. You change it together until you're happy.
+3. It plans the cast, places and key moments in `direction.md`, records the voices, and builds the shots, checking screenshots as it goes.
+4. When the video is ready, it plays in the app by itself. You tell your agent what to change, such as "hold this longer".
+5. You export the video, and the app shows you the file.
 
 ## A project
 
 ```
 my-episode/
   AGENTS.md        instructions for your agent
-  story-guide.md   how it helps you write, if you ask
-  voice-guide.md   how it records the voices
+  references/      guides it reads for each part of the work, with a complete example
   script.md        the words (yours)
-  direction.md     the plan (agent writes, you approve)
+  direction.md     the plan (agent writes)
   episode.json     the edit: which shots play, in what order
   shots/           one TypeScript file per shot
   assets/          characters, places, objects, models and sounds, one file each
@@ -96,7 +95,7 @@ my-episode/
 }
 ```
 
-A song plays from the start of its shot until the next one starts, and the app fades between them. Songs come from the app's Assets > Music tab, which every project shares.
+A song plays from the start of its shot until the next one starts, and the app crossfades between them. Songs come from the app's Music tab, which every project shares.
 
 `shots/doctors-note.ts` says **exactly what it looks like**:
 
@@ -139,11 +138,12 @@ Word timings come from the pauses in the audio and the length of each word, not 
 
 ## The app
 
-It opens on a start screen, where you create a project or open one. A project has three tabs:
+It opens on a start screen, where you create a project or open one. A project has four tabs:
 
+- **Instructions:** four steps from setup to export, with prompts to copy into your agent.
 - **Editor:** watch the video.
-- **Instructions:** three steps from setup to export, with prompts to copy into your agent.
 - **Assets:** see everything in the project's `assets/` folder. Turn things around, try a character's poses and faces, play sounds, and find out which shots use them.
+- **Voice:** connect Fish Audio, and hear the narrator's voice.
 
 The Editor is for watching rather than editing:
 
@@ -162,6 +162,8 @@ The File menu creates, opens and closes projects, and remembers recent ones.
 | `tsmaker new` | Creates a project |
 | `tsmaker open` | Opens the project in the app |
 | `tsmaker go 12` | Moves the app to shot 12 |
+| `tsmaker play` | Plays the video in the app, from the start |
+| `tsmaker show voice` | Takes you to a page in the app |
 | `tsmaker look 12` | Saves a picture of shot 12 and prints its path |
 | `tsmaker look` | Does the same for every shot, on one sheet |
 | `tsmaker where` | Says which shot you're looking at |
@@ -204,7 +206,7 @@ With [Bun](https://bun.sh) installed, build both parts:
 (cd cli && bun install && bun run build && bun run add-command)
 ```
 
-`add-command` adds `tsmaker` to your terminal, next to `bun`. It starts the app by itself when it needs to.
+`add-command` adds `tsmaker` to your terminal, next to `bun`. It starts the app by itself when it needs to. The app also puts its own copy in `~/.tsmaker/bin` each time it starts, so agents can use it without this step.
 
 - `client/` is the app and the engine. `bun run dev` opens it and reloads as you edit, staying on the same project and shot. Restart it after changing dependencies or `electron.vite.config.ts`.
 - `cli/` is the `tsmaker` command. Run it from source with `bun run tsmaker`.
