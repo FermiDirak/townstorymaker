@@ -29,6 +29,9 @@
       "@shared/*": [
         "../shared/*"
       ],
+      "townstorymaker": [
+        "../client/src/engine/index"
+      ],
       "three": [
         "./node_modules/@types/three"
       ],

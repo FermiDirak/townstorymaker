@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
 import Film from '../components/Film';
-import LawMaker from '../components/LawMaker';
 import Phone from '../components/Phone';
 import Town from '../components/Town';
 import studio from '../public/stills/studio.jpg';
@@ -78,8 +77,6 @@ export default function Page() {
             {samples.map((sample) => <Phone key={sample.name} {...sample} />)}
           </ul>
         </section>
-
-        <section className="law-section" aria-labelledby="law"><LawMaker /></section>
 
         <section className="studio" aria-labelledby="studio">
           <h2 id="studio">Your agent does the work.<br />You sit in the big chair.</h2>

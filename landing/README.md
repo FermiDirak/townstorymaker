@@ -16,7 +16,13 @@ Copy `.env.example` to `.env.local`, or set the same variables on your host, the
 
 ## The live town
 
-The town behind the first and last sections, and the "Pass a law" film, run the app's own engine from `../client/src/engine`, so changes to the engine show up here too. `town/cast.ts` holds the people and what they say when clicked. When hosting, set this folder as the root but keep the files outside it available to the build.
+The town behind the first and last sections runs the app's own engine from `../client/src/engine`, so changes to the engine show up here too. The street comes from `videos/trailer/assets`, so changing the trailer's houses changes the page as well. When hosting, set this folder as the root but keep the files outside it available to the build.
+
+- `town/cast.ts`: the people, and what they say when clicked.
+- `town/hair.ts`, `town/faces.ts`: hair, beards and reaction faces made for this page.
+- `town/clothes/paint.py`: paints the clothes in `public/town/` that only this page uses.
+
+Visitors download everything in `public/`, and this repo is public, so don't put Roblox catalog items or other people's faces there.
 
 ## Videos
 
@@ -24,7 +30,7 @@ The town behind the first and last sections, and the "Pass a law" film, run the 
 
 `videos/` holds the TownStoryMaker project for each video. Their hair, clothes and faces come from the app's shared assets (File > Show Shared Assets), which aren't in git because some of them are Roblox catalog art.
 
-`videos/music/` holds the background music, which was written for this page. `compose.py` makes it again, as `.wav` files. To open the projects on another computer, add the songs in the app under Assets > Music.
+The theme in every video is "ytmp4-Roblox-In-this-Town-background-Music-MP3.mp3", from the app's own library. It isn't in git, and we haven't found who owns it. `videos/music/` holds pieces written for this page, such as "Somebody Kept It" for two of the endings. `compose.py` makes them again, as `.wav` files. To open the projects on another computer, add the songs in the app's Music tab.
 
 Each project's `voice/` folder has one Fish Audio recording per line, made with the free model, `s3-pro-free`. Fish's terms limit free use to personal, non-commercial projects, so record them again with a paid model before the page goes live. The voices are:
 
