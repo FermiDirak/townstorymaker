@@ -13,9 +13,7 @@ const LIMITER_KNEE = 0.7;
 const LIMITER_SLOPE = 0.4;
 const MUSIC_VOLUME = 0.22;
 const MUSIC_FADE_SECONDS = 0.25;
-/** One song fades out just before a shot, and the next fades in as the shot starts. */
-const SONG_FADE_OUT_SECONDS = 1;
-const SONG_FADE_IN_SECONDS = 0.5;
+const SONG_FADE_STEPS = 32;
 const EDGE_FADE_SECONDS = 0.008;
 
 export interface TimedSound extends SoundCue {
@@ -76,10 +74,9 @@ export default class EpisodeAudio {
         EpisodeAudio.loop(context, await this.load(file), gain, start, end);
       }),
       ...songSpans(episode.songs, timeline.shots).map(async ({
-        song, volume = MUSIC_VOLUME, start, end,
+        song, volume = MUSIC_VOLUME, start, end, fadeIn, fadeOut,
       }) => {
-        if (end <= start) return;
-        const gain = EpisodeAudio.fadedGain(context, volume, start, end, SONG_FADE_IN_SECONDS, SONG_FADE_OUT_SECONDS);
+        const gain = EpisodeAudio.songGain(context, volume, start, end, fadeIn, fadeOut);
         gain.connect(master);
         EpisodeAudio.loop(context, await this.loadSong(song), gain, start, end);
       }),
@@ -146,14 +143,30 @@ export default class EpisodeAudio {
     source.stop(end);
   }
 
-  private static fadedGain(
-    context: BaseAudioContext, volume: number, start: number, end: number, fadeIn: number, fadeOut = fadeIn,
+  /** Fades along a quarter circle, so two songs stay equally loud together all the way through a crossfade. */
+  private static songGain(
+    context: BaseAudioContext, volume: number, start: number, end: number, fadeIn: number, fadeOut: number,
   ): GainNode {
     const gain = context.createGain();
-    const longestFade = (end - start) / 2;
+    const steps = Array.from({ length: SONG_FADE_STEPS + 1 }, (_, step) => step / SONG_FADE_STEPS);
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume, start + Math.min(fadeIn, longestFade));
-    gain.gain.setValueAtTime(volume, end - Math.min(fadeOut, longestFade));
+    steps.forEach((progress) => {
+      gain.gain.linearRampToValueAtTime(volume * Math.sin((progress * Math.PI) / 2), start + fadeIn * progress);
+    });
+    steps.forEach((progress) => {
+      gain.gain.linearRampToValueAtTime(volume * Math.cos((progress * Math.PI) / 2), end - fadeOut * (1 - progress));
+    });
+    return gain;
+  }
+
+  private static fadedGain(
+    context: BaseAudioContext, volume: number, start: number, end: number, fade: number,
+  ): GainNode {
+    const gain = context.createGain();
+    const fadeSeconds = Math.min(fade, (end - start) / 2);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume, start + fadeSeconds);
+    gain.gain.setValueAtTime(volume, end - fadeSeconds);
     gain.gain.linearRampToValueAtTime(0, end);
     return gain;
   }
