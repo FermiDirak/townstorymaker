@@ -1,0 +1,31 @@
+.picker { border: 0; }
+.faces { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.face { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--white); cursor: pointer; line-height: 1.35; }
+.face input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.face:has(input:checked) { background: var(--caption); }
+.face:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.picture { position: relative; display: block; overflow: hidden; }
+.face .picture img { border-radius: 0; }
+/* Set like the captions in the videos. */
+.says {
+  position: absolute; inset: auto 6px 10px; opacity: 0; color: var(--caption); font-size: 1.35rem; font-weight: 900; line-height: 1.1; text-align: center; text-wrap: balance;
+  -webkit-text-stroke: 0.19em var(--ink); paint-order: stroke fill; stroke-linejoin: round;
+}
+.face input:checked ~ .picture .says { opacity: 1; }
+.about { display: block; padding: 10px 14px 14px; font-size: 1rem; }
+.about strong { display: block; font-size: 1.2rem; }
+
+.swap { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 18px; background: var(--white); }
+.swap > div + div { background: var(--caption); }
+.swap img { border-radius: 0; }
+.swap p { padding: 14px 16px 18px; font-size: 1.3rem; font-weight: 800; line-height: 1.3; }
+.swap > div:first-child p { text-align: right; }
+.swap mark { padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--caption); }
+
+.crowd { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; border-radius: 16px; }
+.crowd img { border-radius: 0; }
+
+@media (min-width: 1040px) {
+  .picker { margin-inline: -120px; }
+  .faces { grid-template-columns: repeat(5, 1fr); }
+}

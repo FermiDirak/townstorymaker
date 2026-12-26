@@ -1,0 +1,26 @@
+.fix { overflow: hidden; border-radius: 18px; background: var(--white); }
+.before { padding: 18px 20px; line-height: 1.45; }
+.before del { text-decoration: line-through 2px rgb(216 53 44 / 0.75); }
+/* Set like the captions in the videos. */
+.after { padding: 30px 20px 48px; background: linear-gradient(#4fb0ea, #c4e8fa calc(100% - 24px), var(--grass) calc(100% - 24px)); text-align: center; }
+.after ins {
+  display: block; color: var(--caption); font-size: clamp(1.75rem, 5vw, 2.3rem); font-weight: 900; line-height: 1.2;
+  text-decoration: none; text-wrap: balance; -webkit-text-stroke: 0.19em var(--ink); paint-order: stroke fill; stroke-linejoin: round;
+}
+.after ins + ins { margin-top: 0.35em; }
+
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.shots > div { font-size: 1rem; line-height: 1.35; }
+.shots strong { display: block; margin-top: 10px; font-size: 1.125rem; }
+.shots video, .card { border-radius: 16px; }
+.card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; aspect-ratio: 9 / 16; padding: 12px;
+  background: linear-gradient(to top right, transparent calc(50% - 4px), var(--red) calc(50% - 4px) calc(50% + 4px), transparent calc(50% + 4px)), var(--ink);
+  color: var(--white); text-align: center;
+}
+.card b { font-size: 1.25rem; font-weight: 900; line-height: 1.15; }
+
+@media (max-width: 760px) {
+  .shots { display: flex; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .shots > div { flex: none; width: 56vw; max-width: 250px; scroll-snap-align: start; }
+}

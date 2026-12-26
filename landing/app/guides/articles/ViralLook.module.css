@@ -1,0 +1,47 @@
+/* Side by side even on a phone, so they can be compared. */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 540px; margin-inline: auto; }
+.pair > div, .sizes > div { font-size: 1rem; line-height: 1.35; }
+.pair video, .shake video { border-radius: 16px; }
+.pair strong, .sizes strong { display: block; margin-top: 10px; font-size: 1.2rem; }
+.pair > div > span, .sizes span { display: block; }
+
+/* Nine seconds of story, cut in step with how long each sentence takes to say. */
+.player { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 16px; background: var(--ink); }
+.player > div { position: absolute; inset: 0; visibility: hidden; }
+@keyframes first { 0% { visibility: visible; } 29%, 100% { visibility: hidden; } }
+@keyframes second { 0% { visibility: hidden; } 29% { visibility: visible; } 48%, 100% { visibility: hidden; } }
+@keyframes third { 0% { visibility: hidden; } 48% { visibility: visible; } 66%, 100% { visibility: hidden; } }
+@keyframes fourth { 0% { visibility: hidden; } 66% { visibility: visible; } 83%, 100% { visibility: hidden; } }
+@keyframes fifth { 0% { visibility: hidden; } 83%, 100% { visibility: visible; } }
+/* Set like the captions in the videos. */
+.player span {
+  position: absolute; inset: 66% 8px auto; color: var(--caption); font-size: 1.2rem; font-weight: 900; line-height: 1.15; text-align: center; text-wrap: balance;
+  -webkit-text-stroke: 0.19em var(--ink); paint-order: stroke fill; stroke-linejoin: round;
+}
+
+.script { padding: 18px 20px; border-radius: 18px; background: var(--white); font-size: 1.25rem; font-weight: 800; line-height: 1.7; }
+.script i { display: inline-block; width: 5px; height: 1.3em; margin: 0 10px 0 4px; border-radius: 3px; background: var(--red); transform: rotate(12deg); vertical-align: -0.25em; }
+
+.sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.shake { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; max-width: 540px; margin-inline: auto; }
+.shake h3:first-child { margin-top: 0; }
+.shake li { line-height: 1.35; }
+
+@media (max-width: 760px) {
+  .sizes { display: flex; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .sizes > div { flex: none; width: 42vw; max-width: 200px; scroll-snap-align: start; }
+}
+/* Without movement, both stop on the last line. */
+@media (prefers-reduced-motion: reduce) {
+  .player > div:last-child { visibility: visible; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Written out, because the bundler turns the short form into "none" when the name is set elsewhere. */
+  .player > div { animation-duration: 9s; animation-timing-function: step-end; animation-iteration-count: infinite; }
+  .player > div:nth-child(1) { animation-name: first; }
+  .player > div:nth-child(2) { animation-name: second; }
+  .player > div:nth-child(3) { animation-name: third; }
+  .player > div:nth-child(4) { animation-name: fourth; }
+  .player > div:nth-child(5) { animation-name: fifth; }
+}

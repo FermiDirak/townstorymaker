@@ -2,10 +2,10 @@ import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
 import Film from '../components/Film';
 import Phone from '../components/Phone';
+import TopBar from '../components/TopBar';
 import Town from '../components/Town';
 import studio from '../public/stills/studio.jpg';
-
-const PRICE = '$19.99';
+import { PRICE } from './price';
 
 const samples = [
   { name: 'no-sitting', title: 'No Sitting', rule: 'It’s illegal to sit down.' },
@@ -56,10 +56,7 @@ export default function Page() {
     <>
       <main>
         <Town mood="day">
-          <header className="top">
-            <span className="wordmark">TownStoryMaker</span>
-            <a href="#buy">Buy for {PRICE}</a>
-          </header>
+          <TopBar price={PRICE} />
           <section className="hero">
             <div className="hero-film"><Film name="trailer" title="The TownStoryMaker trailer" isEager /></div>
             <h1>In this town, nobody edits videos.</h1>

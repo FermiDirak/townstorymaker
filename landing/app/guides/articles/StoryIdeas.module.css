@@ -1,0 +1,48 @@
+/* Each kind of idea has its own color. */
+.funny { --mood: var(--caption); --mood-ink: var(--ink); }
+.creepy { --mood: var(--studio); --mood-ink: var(--white); }
+.real { --mood: #f8d0cc; --mood-ink: var(--ink); }
+.sad { --mood: #c3dff2; --mood-ink: var(--ink); }
+.magic { --mood: #cfeec4; --mood-ink: var(--ink); }
+
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a[href] { padding: 9px 16px; border-radius: 10px; background: var(--mood); color: var(--mood-ink); font-weight: 800; line-height: 1.4; text-decoration: none; }
+
+.group { scroll-margin-top: 20px; }
+.group h2 { margin-top: 56px; }
+.group .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; padding: 0; list-style: none; }
+
+.group .card { display: flex; margin: 0; overflow: hidden; border-radius: 18px; background: var(--white); }
+.words { position: relative; flex: 1; min-width: 0; padding: 18px 20px 20px; }
+.number { display: grid; place-items: center; width: fit-content; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: var(--mood); color: var(--mood-ink); font-size: 1rem; font-weight: 900; }
+.law { margin-top: 12px; font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+.then { margin-top: 6px; line-height: 1.4; }
+.copy { position: absolute; top: 12px; right: 12px; }
+.copy button { min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 1rem; font-weight: 800; color: #5a5747; }
+.copy button:hover { background: rgb(128 128 128 / 0.2); }
+
+.group .big { grid-column: 1 / -1; background: var(--mood); color: var(--mood-ink); }
+.big .words { padding: 24px 26px 28px; }
+.big .number { background: var(--mood-ink); color: var(--mood); }
+.big .law, .big .then { font-size: clamp(1.45rem, 3.4vw, 1.9rem); font-weight: 900; line-height: 1.2; }
+.big .law { margin-top: 18px; }
+.big .then { margin-top: 12px; }
+.big .copy button { color: inherit; }
+
+/* A clip beside the words, or above them if it's wide. */
+.tall video { flex: none; width: 38%; object-fit: cover; }
+.tall .words { align-self: center; }
+.tall .copy { position: static; margin: 12px 0 0 -12px; }
+.group .wide { flex-direction: column; }
+
+@media (max-width: 600px) {
+  .group .cards { grid-template-columns: 1fr; gap: 10px; }
+  .big .words { padding: 20px; }
+  .tall .words { padding: 16px; }
+  .tall .law, .tall .then { font-size: 1.3rem; }
+  /* The small ones put the number beside the words, so more fit on a screen. */
+  .card:not(.big) .words { padding: 16px 16px 16px 60px; }
+  .card:not(.big) .number { position: absolute; top: 14px; left: 14px; }
+  .card:not(.big) .law { margin-top: 0; padding-right: 52px; font-size: 1.125rem; }
+  .card:not(.big) .copy { top: 6px; right: 4px; }
+}

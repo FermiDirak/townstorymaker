@@ -1,0 +1,33 @@
+.swap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.swap > div { padding: 18px 20px; border-radius: 18px; background: var(--white); }
+.swap .change { background: var(--caption); }
+.swap.swap h2 { margin-top: 0; }
+.swap.swap ul { padding: 0; list-style: none; font-weight: 800; line-height: 1.35; }
+
+.episodes { display: grid; gap: 18px; }
+ol.episodes.episodes { padding: 0; list-style: none; }
+.episodes li { display: grid; grid-template-columns: 230px 1fr; overflow: hidden; border-radius: 18px; background: var(--white); }
+.episodes li + li { margin-top: 0; }
+.episodes li > img { height: 0; min-height: 100%; border-radius: 0; object-fit: cover; object-position: 50% 25%; }
+.words { padding: 20px 22px; }
+.words.words > * + * { margin-top: 10px; }
+.words.words h3 { margin-top: 4px; }
+.number { font-weight: 800; color: var(--red); }
+.meanwhile { display: flex; align-items: center; gap: 14px; }
+.meanwhile p { line-height: 1.4; }
+.board { flex: none; width: 76px; height: 76px; border: 3px solid var(--ink); border-radius: 8px; }
+
+.secret { overflow: hidden; border-radius: 18px; background: var(--caption); }
+.secret summary { padding: 18px 22px; font-size: 1.25rem; font-weight: 900; cursor: pointer; }
+.secret > div { padding: 0 22px 20px; }
+.secret p + p { margin-top: 10px; }
+.finale { font-size: 1.25rem; font-weight: 900; line-height: 1.35; }
+
+.fix { padding: 18px 20px; border-radius: 14px; background: var(--white); }
+.fix p + p { margin-top: 8px; }
+.fix del { color: #6b6550; }
+
+@media (max-width: 600px) {
+  .episodes li { grid-template-columns: 1fr; }
+  .episodes li > img { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+}

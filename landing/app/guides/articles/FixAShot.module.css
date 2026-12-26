@@ -1,0 +1,27 @@
+/* The broken shots, small, so people can find theirs by looking. */
+.jump { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.jump a[href] { grid-column: span 2; overflow: hidden; border-radius: 14px; background: var(--white); color: var(--ink); font-size: 1rem; font-weight: 800; line-height: 1.25; text-align: center; text-decoration: none; }
+.jump a[href]:hover { background: var(--caption); }
+.jump img { aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border-radius: 0; }
+.jump a[href='#cut'] img { object-position: top; }
+.jump span { display: block; padding: 9px 4px 10px; }
+.jump a:nth-last-child(-n + 2) { display: grid; place-items: center; grid-column: span 3; min-height: 48px; padding: 8px 10px; }
+
+.problem, .target { scroll-margin-top: 20px; }
+.problem > * + * { margin-top: 14px; }
+/* Side by side even on a phone, so the difference shows. */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair figure { position: relative; }
+.pair img { aspect-ratio: 540 / 740; object-fit: cover; object-position: top; }
+.pair figcaption { position: absolute; bottom: 10px; left: 10px; padding: 3px 12px; border-radius: 8px; background: var(--red); color: var(--white); font-size: 1rem; font-weight: 800; }
+.pair .fixed { background: #cfeec4; color: var(--ink); }
+
+.message { display: flex; align-items: center; gap: 16px; padding: 16px 16px 16px 20px; border-radius: 14px; background: var(--studio); color: var(--white); line-height: 1.45; }
+.message p { flex: 1; }
+.message button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--caption); color: var(--ink); font-size: 1rem; font-weight: 800; }
+.message :focus-visible { outline-color: var(--white); }
+
+.others.others { display: grid; gap: 14px; padding: 0; list-style: none; }
+.others.others li { margin: 0; overflow: hidden; border-radius: 18px; background: var(--white); }
+.others.others h3 { margin: 0; padding: 14px 20px 12px; }
+.others.others .message { margin: 0; border-radius: 0; }
