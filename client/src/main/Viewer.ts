@@ -10,7 +10,9 @@ import {
 import {
   Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition, type ViewerRequest,
 } from '../bridge/bridge';
+import { agentApps } from '../bridge/agentApps';
 import { NARRATOR_VOICE, fishLinks } from '../bridge/fishVoice';
+import { guideLinks } from '../bridge/guides';
 import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
 import type { AppPage } from '../../../shared/protocol';
@@ -32,9 +34,11 @@ const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 30;
 const LINKS = [
+  ...agentApps.flatMap(({ url, tip }) => [url, ...(tip?.link ? [tip.link.url] : [])]),
   ...popularSongs.map(({ url }) => url),
   ...converterSites.map(({ url }) => url),
   ...Object.values(fishLinks),
+  ...Object.values(guideLinks),
   NARRATOR_VOICE.url,
 ];
 const IGNORED_PATHS = ['renders', '.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
@@ -380,6 +384,7 @@ export default class Viewer {
       await this.worker.render(snapshot, outputPath, (percent) => report({ state: 'exporting', percent }));
       if (snapshot.folder === this.folder) this.exportPath = outputPath;
       report({ state: 'done', fileName: basename(outputPath) });
+      shell.showItemInFolder(outputPath);
     } catch (error) {
       report({ state: 'failed', message: errorMessage(error) });
     } finally {

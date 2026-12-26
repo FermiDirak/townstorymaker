@@ -75,7 +75,7 @@ export function AssetDetails({
             {!isMusic && shotIds.length === 0 && <Text color="muted">Nothing yet</Text>}
           </View>
         </Section>
-        <Section title={`To ${asset.isExample ? 'use' : 'change'} it, paste this into your agent`}>
+        <Section title={`To ${asset.isExample ? 'use' : 'change'} it, send this to your agent`}>
           <CopyBox text={(asset.isExample ? exampleAssetPrompt : changeAssetPrompt)(folder, asset.name, asset.path)} />
         </Section>
       </ScrollView>

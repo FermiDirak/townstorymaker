@@ -1,6 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { spokenForm } from '../../../../shared/Script';
 import type { AssetLibrary, ExportStatus, RecentProject, Song } from '../../bridge/bridge';
 import { FishStatus } from '../../bridge/fishVoice';
 import type AssetGallery from './assets/AssetGallery';
@@ -38,9 +37,12 @@ export function App({ player, gallery }: AppProps) {
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
   const previews = Object.values(state.previews);
-  const { page, isVideoNew, showPage } = useStudioPage({
+  const {
+    page, openStep, isVideoNew, showPage, showStep,
+  } = useStudioPage({
     folder,
     isEmpty: stage !== null && shots.length === 0,
+    isStarted: shots.length > 0,
     isWatchable: previews.some(({ status }) => status === ShotStatus.Ready),
   });
 
@@ -85,7 +87,6 @@ export function App({ player, gallery }: AppProps) {
     stage && error,
     ...(stage?.timeline.problems.map(({ message }) => message) ?? []),
   ].filter((problem) => typeof problem === 'string');
-  const shot = shots[state.shotIndex];
 
   return (
     <View style={styles.window}>
@@ -124,14 +125,17 @@ export function App({ player, gallery }: AppProps) {
         <InstructionsPage
           key={folder}
           folder={folder}
+          songs={songs ?? []}
+          isFishReady={fish.status === FishStatus.Ready}
           isStarted={shots.length > 0}
-          isExporting={exportStatus.state === 'exporting'}
+          openStep={openStep}
+          onOpenStep={showStep}
+          onShowEditor={() => showPage(StudioPage.Editor)}
+          exportStatus={exportStatus}
           onShowVoice={() => showPage(StudioPage.Voice)}
           onShowMusic={() => showPage(StudioPage.Music)}
           onExport={viewer.exportVideo}
-          currentShot={shot
-            ? { shotId: shot.shotId, word: spokenForm(shot.words[state.wordIndex]?.text ?? '') || null }
-            : null}
+          onShowExport={viewer.showExport}
         />
       )}
       {folder !== null && page === StudioPage.Assets && library && (

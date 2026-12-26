@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   Icon, IconName, Text, TextVariant, colors, radius, space, useHover,
@@ -13,7 +13,8 @@ interface AccordionItem<T extends string> {
 
 interface AccordionProps<T extends string> {
   items: AccordionItem<T>[];
-  firstOpenId: T;
+  openId: T | null;
+  onOpen: (id: T | null) => void;
 }
 
 interface AccordionHeaderProps {
@@ -50,8 +51,7 @@ function AccordionHeader({
 }
 
 /** Numbered steps, with one open at a time. */
-export function Accordion<T extends string>({ items, firstOpenId }: AccordionProps<T>) {
-  const [openId, setOpenId] = useState<T | null>(firstOpenId);
+export function Accordion<T extends string>({ items, openId, onOpen }: AccordionProps<T>) {
   return (
     <View style={styles.items}>
       {items.map(({
@@ -65,7 +65,7 @@ export function Accordion<T extends string>({ items, firstOpenId }: AccordionPro
               title={title}
               detail={detail}
               isOpen={isOpen}
-              onPress={() => setOpenId(isOpen ? null : id)}
+              onPress={() => onOpen(isOpen ? null : id)}
             />
             {isOpen && <View style={styles.content}>{content}</View>}
           </View>
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.medium, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.sidebar, overflow: 'hidden',
   },
   header: {
-    flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg,
+    flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg, paddingHorizontal: space.xl,
   },
   hovered: { backgroundColor: colors.hover },
   number: {
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
   openNumber: { backgroundColor: colors.accent },
   heading: { flex: 1, minWidth: 0 },
   content: {
-    gap: 28, padding: space.lg, paddingTop: space.sm, paddingBottom: space.xl, paddingLeft: space.lg + 24 + space.md,
+    gap: space.xxl, padding: space.xl, paddingTop: space.lg, paddingBottom: space.xxl, paddingLeft: space.xl + 24 + space.md,
   },
 });

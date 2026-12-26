@@ -1,128 +1,137 @@
-import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
 import {
-  Button, IconName, Text, colors, space,
+  ScrollView, StyleSheet, View, type ScrollViewInstance,
+} from 'react-native';
+import type { ExportStatus, Song } from '../../../bridge/bridge';
+import {
+  Button, Text, TextVariant, colors, space,
 } from '../design-system';
 import { Accordion } from './Accordion';
-import { CopyBox } from './CopyBox';
-import { TabBar } from './TabBar';
-import {
-  improvementPrompts, newStoryPrompt, ownStoryPrompt, type CurrentShot,
-} from './prompts';
+import { AgentSetup, AgentTabs } from './AgentTabs';
+import { FinishStep } from './FinishStep';
+import { NextStep } from './NextStep';
+import { ScriptStep } from './ScriptStep';
+import { SetupItem, SetupTask } from './SetupTask';
+import { VideoStep } from './VideoStep';
+import agentPicture from './pictures/agent.jpg';
+import musicPicture from './pictures/music.jpg';
+import voicesPicture from './pictures/voices.jpg';
+import useAgentApp from './useAgentApp';
 
-enum StepId {
+export enum InstructionStep {
   SetUp = 'setUp',
   Script = 'script',
+  Video = 'video',
   Finish = 'finish',
-}
-
-enum StorySource {
-  Own = 'own',
-  New = 'new',
 }
 
 interface InstructionsPageProps {
   folder: string;
+  songs: Song[];
+  isFishReady: boolean;
   isStarted: boolean;
-  isExporting: boolean;
-  currentShot: CurrentShot | null;
+  exportStatus: ExportStatus;
+  openStep: InstructionStep | null;
+  onOpenStep: (step: InstructionStep | null) => void;
+  onShowEditor: () => void;
   onShowVoice: () => void;
   onShowMusic: () => void;
   onExport: () => void;
-}
-
-function Task({ title, detail, children }: { title: string; detail: string; children?: ReactNode }) {
-  return (
-    <View style={styles.task}>
-      <View>
-        <Text color="strong" style={styles.taskTitle}>{title}</Text>
-        <Text color="muted">{detail}</Text>
-      </View>
-      {children}
-    </View>
-  );
-}
-
-function ScriptTasks({ folder }: { folder: string }) {
-  const [storySource, setStorySource] = useState(StorySource.Own);
-  const ownStory = ownStoryPrompt(folder);
-  const newStory = newStoryPrompt(folder);
-  const prompt = storySource === StorySource.Own ? ownStory : newStory;
-  return (
-    <>
-      <Task title="Paste this into your agent" detail={prompt.detail}>
-        <TabBar
-          tabs={[
-            { id: StorySource.Own, label: ownStory.title },
-            { id: StorySource.New, label: newStory.title },
-          ]}
-          selectedId={storySource}
-          onSelect={setStorySource}
-        />
-        <CopyBox text={prompt.text} />
-      </Task>
-      <Task
-        title="Watch it come together"
-        detail="Once the script is ready, your agent shows you a plan, then builds the video. A dot shows up on the Editor tab when the first shot is ready."
-      />
-    </>
-  );
+  onShowExport: () => void;
 }
 
 export function InstructionsPage({
-  folder, isStarted, isExporting, currentShot, onShowVoice, onShowMusic, onExport,
+  folder, songs, isFishReady, isStarted, exportStatus, openStep, onOpenStep, onShowEditor, onShowVoice, onShowMusic, onExport, onShowExport,
 }: InstructionsPageProps) {
+  const { app, chooseApp } = useAgentApp();
+  const page = useRef<ScrollViewInstance>(null);
+  const showStep = (step: InstructionStep | null) => {
+    onOpenStep(step);
+    // Steps are long. Without this, the next one would open somewhere in its middle.
+    page.current?.scrollTo({ y: 0, animated: false });
+  };
+
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView ref={page} style={styles.page} contentContainerStyle={styles.content}>
+      <View style={styles.heading}>
+        <Text variant={TextVariant.Display} color="strong">How to make your video, start to finish</Text>
+        <Text color="muted">You chat with an AI, and it makes the video for you. No experience needed.</Text>
+      </View>
       <Accordion
-        firstOpenId={isStarted ? StepId.Finish : StepId.SetUp}
+        openId={openStep}
+        onOpen={showStep}
         items={[
           {
-            id: StepId.SetUp,
+            id: InstructionStep.SetUp,
             title: 'Set up',
-            detail: 'Get your agent, voices and music ready.',
+            detail: 'Get your coding agent, music and voices ready.',
             content: (
               <>
-                <Task
-                  title="Open your agent"
-                  detail="Use an AI app that can work with files on this computer, such as Claude Code or Codex. A chat website won’t work, because it can’t reach your project."
+                <SetupTask
+                  item={SetupItem.Agent}
+                  title="Get a coding agent"
+                  picture={agentPicture}
+                  detail="This is the AI that will make your video. It comes up with ideas, writes the script and builds every scene. Pick one to set up:"
+                >
+                  <AgentTabs selected={app} onSelect={chooseApp}><AgentSetup app={app} /></AgentTabs>
+                </SetupTask>
+                <View style={styles.divider} />
+                <SetupTask
+                  item={SetupItem.Music}
+                  title="Download background music (optional)"
+                  picture={musicPicture}
+                  detail="These are the songs that will play behind your story. Get one or two from our list of popular picks, then drop the files into the Music tab. Your agent will fit them to your scenes."
+                  skipText="If you skip this, your video won’t have music."
+                  isDetected={songs.length > 0}
+                  action={<Button label={songs.length > 0 ? 'Add more music' : 'Add music'} onPress={onShowMusic} />}
                 />
-                <Task title="Set up voices" detail="Connect Fish Audio for professional-quality voices. Without it, your video uses your computer’s built-in voice.">
-                  <View style={styles.buttons}><Button label="Open Voice" onPress={onShowVoice} /></View>
-                </Task>
-                <Task title="Add music" detail="Most shorts use one or two songs. You can add them later, too.">
-                  <View style={styles.buttons}><Button label="Open Music" onPress={onShowMusic} /></View>
-                </Task>
+                <View style={styles.divider} />
+                <SetupTask
+                  item={SetupItem.Voices}
+                  title="Set up Fish Audio TTS (optional)"
+                  picture={voicesPicture}
+                  detail="This is the text-to-speech (TTS) tool that will voice your narrator and characters. It has a free model, and better ones that usually cost a few cents a video."
+                  skipText="If you skip this, your video falls back to your computer’s built-in voice, which is lower quality."
+                  isDetected={isFishReady}
+                  doneText="Fish Audio is connected"
+                  action={<Button label={isFishReady ? 'Open Voice' : 'Set up Fish Audio'} onPress={onShowVoice} />}
+                />
+                <NextStep
+                  title="Next: write your script"
+                  detail="Your agent does the writing. You can add music and voices later, too."
+                  buttonLabel="Start writing"
+                  onPress={() => showStep(InstructionStep.Script)}
+                />
               </>
             ),
           },
           {
-            id: StepId.Script,
-            title: 'Generating the script',
-            detail: 'Bring your own story, or get help writing one.',
-            content: <ScriptTasks folder={folder} />,
+            id: InstructionStep.Script,
+            title: 'Write the script',
+            detail: 'Your agent comes up with ideas and writes it. You pick what you like.',
+            content: (
+              <ScriptStep folder={folder} app={app} onChooseApp={chooseApp} onNext={() => showStep(InstructionStep.Video)} />
+            ),
           },
           {
-            id: StepId.Finish,
-            title: 'Tweaking and exporting the video',
-            detail: 'Ask for changes until you’re happy, then save the video.',
+            id: InstructionStep.Video,
+            title: 'Turn it into a video',
+            detail: 'One message, and your agent makes every scene.',
+            content: <VideoStep folder={folder} />,
+          },
+          {
+            id: InstructionStep.Finish,
+            title: 'Polish and export',
+            detail: 'Watch it, ask for changes, then save it to post.',
             content: isStarted ? (
-              <>
-                {improvementPrompts(folder, currentShot).map(({ title, detail, text }) => (
-                  <Task key={title} title={title} detail={detail}><CopyBox text={text} /></Task>
-                ))}
-                <Task title="Export the video" detail="Saves a video file that’s ready for TikTok, Reels and Shorts.">
-                  <View style={styles.buttons}>
-                    <Button
-                      label={isExporting ? 'Exporting…' : 'Export'}
-                      icon={IconName.Export}
-                      isDisabled={isExporting}
-                      onPress={onExport}
-                    />
-                  </View>
-                </Task>
-              </>
-            ) : <Text color="muted">Prompts for changing and exporting your video show up here once your agent adds the first shots.</Text>,
+              <FinishStep
+                folder={folder}
+                exportStatus={exportStatus}
+                onShowEditor={onShowEditor}
+                onExport={onExport}
+                onShowExport={onShowExport}
+              />
+            ) : <Text variant={TextVariant.Reading} color="muted">This opens up once your agent starts on the video.</Text>,
           },
         ]}
       />
@@ -133,9 +142,8 @@ export function InstructionsPage({
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.canvas },
   content: {
-    width: '100%', maxWidth: 736, alignSelf: 'center', paddingHorizontal: space.xl, paddingVertical: 40,
+    width: '100%', maxWidth: 840, alignSelf: 'center', gap: space.xl, paddingHorizontal: space.xl, paddingVertical: 40,
   },
-  task: { gap: space.md },
-  taskTitle: { fontWeight: '600' },
-  buttons: { flexDirection: 'row' },
+  heading: { gap: space.xs },
+  divider: { height: 1, backgroundColor: colors.card },
 });
