@@ -65,10 +65,11 @@ export default class FishTool {
     this.stop();
     // The tool only signs in from a terminal: a hidden one on a Mac, and its own window on Windows.
     const child = IS_WINDOWS
-      ? spawn('cmd', ['/c', 'start', '/wait', 'Fish', this.path, 'auth', 'login'], { stdio: 'ignore', windowsHide: true })
+      // Windows needs the quotes around the window's title, and Node would drop them.
+      ? spawn('cmd', [`/c start "Fish Audio" /wait "${this.path}" auth login`], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
       : spawn('/usr/bin/script', ['-q', '/dev/null', this.path, 'auth', 'login'], { stdio: 'ignore' });
     this.signingIn = child;
-    const timer = setTimeout(() => child.kill(), SIGN_IN_TIMEOUT_MS);
+    const timer = setTimeout(() => FishTool.end(child), SIGN_IN_TIMEOUT_MS);
     await new Promise<void>((resolve) => {
       child.on('error', () => resolve());
       child.on('close', () => resolve());
@@ -79,8 +80,14 @@ export default class FishTool {
   }
 
   stop(): void {
-    this.signingIn?.kill();
+    if (this.signingIn) FishTool.end(this.signingIn);
     this.signingIn = null;
+  }
+
+  private static end(child: ChildProcess): void {
+    // On Windows, `kill` would leave the sign-in window open.
+    if (IS_WINDOWS && child.pid) void run('taskkill', ['/pid', String(child.pid), '/t', '/f'], CHECK_TIMEOUT_MS);
+    else child.kill();
   }
 
   private async checkOnMac(): Promise<number | null> {
