@@ -21,6 +21,7 @@ const themeDarker = {
   red: '#e05561',
   yellow: '#e5c07b',
   green: '#98c379',
+  softGreen: '#849a7a',
   lightGreen: '#c9ecbf',
   darkGreen: '#1d3a17',
 };
@@ -56,6 +57,7 @@ export const colors = {
   danger: themeDarker.red,
   warning: themeDarker.yellow,
   done: themeDarker.green,
+  doneSoft: themeDarker.softGreen,
   success: themeDarker.lightGreen,
   onSuccess: themeDarker.darkGreen,
   link: themeDarker.blue,

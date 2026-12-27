@@ -19,7 +19,7 @@ export function TickTask({
   return (
     <View role="group" style={styles.task}>
       <TickRow title={title} detail={detail} isTicked={isTicked} onToggle={toggle} />
-      <TextColorContext.Provider value={isTicked ? 'done' : null}>{children}</TextColorContext.Provider>
+      <TextColorContext.Provider value={isTicked ? 'doneSoft' : null}>{children}</TextColorContext.Provider>
     </View>
   );
 }

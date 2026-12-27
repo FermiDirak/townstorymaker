@@ -38,7 +38,7 @@ export function SetupTask({
         </View>
         <Image source={{ uri: picture }} style={styles.picture} />
       </View>
-      <TextColorContext.Provider value={isTicked ? 'done' : null}>{children}</TextColorContext.Provider>
+      <TextColorContext.Provider value={isTicked ? 'doneSoft' : null}>{children}</TextColorContext.Provider>
     </View>
   );
 }

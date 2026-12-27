@@ -19,7 +19,7 @@ interface TickRowProps {
   children?: ReactNode;
 }
 
-/** A checkbox with text that turns green once it's ticked. */
+/** A checkbox that turns green with its title once it's ticked. The text under it turns a softer green. */
 export function TickRow({
   title, detail, isTicked, onToggle, children,
 }: TickRowProps) {
@@ -47,8 +47,8 @@ export function TickRow({
         </View>
       </View>
       <View style={styles.text}>
-        <TextColorContext.Provider value={isTicked ? 'done' : null}>
-          <Text variant={TextVariant.Script} color="strong" style={styles.title}>{title}</Text>
+        <Text variant={TextVariant.Script} color={isTicked ? 'done' : 'strong'} style={styles.title}>{title}</Text>
+        <TextColorContext.Provider value={isTicked ? 'doneSoft' : null}>
           <Text variant={TextVariant.Reading} color="muted">{detail}</Text>
           {children}
         </TextColorContext.Provider>
