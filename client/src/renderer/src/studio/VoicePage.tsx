@@ -6,6 +6,7 @@ import { FishStatus, NARRATOR_VOICE, fishLinks } from '../../../bridge/fishVoice
 import {
   Button, Text, TextVariant, colors, radius, space,
 } from '../design-system';
+import IS_MAC from '../isMac';
 import studioBridge from '../studioBridge';
 import type { FishConnection } from './useFishStatus';
 
@@ -16,7 +17,7 @@ enum Setup {
   SigningIn = 'signingIn',
 }
 
-const COMPUTER = navigator.userAgent.includes('Mac') ? 'Mac' : 'computer';
+const COMPUTER = IS_MAC ? 'Mac' : 'computer';
 
 interface SectionText {
   title: string;

@@ -4,6 +4,7 @@ import type { ExportStatus } from '../../../bridge/bridge';
 import {
   Button, IconName, Text, colors, size, space,
 } from '../design-system';
+import IS_MAC from '../isMac';
 
 interface WindowHeaderProps {
   title: string;
@@ -50,6 +51,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.titleBar,
   },
   side: { flex: 1, minWidth: 0 },
-  title: { paddingLeft: 72 },
+  // Leaves room for the window's buttons, which are inside the header on a Mac.
+  title: { paddingLeft: IS_MAC ? 72 : space.sm },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm },
 });

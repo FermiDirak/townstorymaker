@@ -29,6 +29,7 @@ function run(command: string, folder: string, input: string, output: string): Pr
     const child = spawn(command.replaceAll('{input}', quote(input)).replaceAll('{output}', quote(output)), {
       cwd: folder,
       shell: true,
+      windowsHide: true,
       stdio: ['ignore', 'ignore', 'pipe'],
       env: { ...process.env, TSMAKER_INPUT: input, TSMAKER_OUTPUT: output },
     });
