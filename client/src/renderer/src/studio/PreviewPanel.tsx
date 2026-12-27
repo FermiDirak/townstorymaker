@@ -21,13 +21,14 @@ interface PreviewPanelProps {
   stage: EpisodeStage;
   /** Shown on the right of the header. */
   tips: ReactNode;
+  buildStep: string | null;
   onShowInstructions: () => void;
 }
 
 const MAX_WIDTH = 1080;
 
 export function PreviewPanel({
-  player, state, stage, tips, onShowInstructions,
+  player, state, stage, tips, buildStep, onShowInstructions,
 }: PreviewPanelProps) {
   const screen = useRef<ComponentRef<typeof View>>(null);
   const [isShowingAppButtons, setIsShowingAppButtons] = useState(false);
@@ -64,7 +65,7 @@ export function PreviewPanel({
           )}
           {preview?.status === ShotStatus.Waiting && (
             <View style={styles.cover}>
-              <Message title="Not built yet" detail="Your agent is still working on this shot." />
+              <Message title={buildStep ?? 'Not built yet'} detail="This shot plays here once your agent has built it." />
             </View>
           )}
           {preview?.status === ShotStatus.Broken && (

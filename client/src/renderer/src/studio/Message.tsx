@@ -16,7 +16,7 @@ export function Message({
 }: MessageProps) {
   return (
     <View style={styles.message}>
-      <Text variant={TextVariant.Script} color={isError ? 'danger' : 'strong'}>{title}</Text>
+      <Text variant={TextVariant.Script} color={isError ? 'danger' : 'strong'} style={styles.title}>{title}</Text>
       <Text variant={isError ? TextVariant.Mono : TextVariant.Body} color="muted" selectable style={styles.detail}>
         {detail}
       </Text>
@@ -34,5 +34,6 @@ const styles = StyleSheet.create({
     padding: space.xl,
     backgroundColor: colors.canvas,
   },
+  title: { textAlign: 'center' },
   detail: { maxWidth: 520, textAlign: 'center', marginBottom: space.sm },
 });

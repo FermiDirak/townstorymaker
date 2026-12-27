@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import {
   Icon, IconName, Text, TextVariant, colors, size, space,
 } from '../design-system';
@@ -7,18 +7,25 @@ import { ShotStatus, type ShotPreview } from '../episode/EpisodePlayer';
 interface StatusBarProps {
   previews: ShotPreview[];
   problems: string[];
+  /** What the agent is working on, or null once every shot is built. */
+  buildStep: string | null;
 }
 
-export function StatusBar({ previews, problems }: StatusBarProps) {
+export function StatusBar({ previews, problems, buildStep }: StatusBarProps) {
   const brokenCount = previews.filter(({ status }) => status === ShotStatus.Broken).length;
-  const readyCount = previews.filter(({ status }) => status === ShotStatus.Ready).length;
   const messages = [...problems];
   if (brokenCount > 0) {
     messages.push(`${brokenCount} ${brokenCount === 1 ? 'shot has an error' : 'shots have errors'}`);
   }
-  if (messages.length === 0 && readyCount === previews.length) return null;
+  if (messages.length === 0 && buildStep === null) return null;
   return (
     <View style={styles.bar}>
+      {buildStep !== null && (
+        <View role="status" style={styles.build}>
+          <ActivityIndicator size={12} color={colors.accent} />
+          <Text color="strong" numberOfLines={1}>{buildStep}</Text>
+        </View>
+      )}
       {messages.length > 0 && (
         <View style={styles.problem}>
           <Icon name={IconName.Warning} color="danger" size={12} />
@@ -26,10 +33,6 @@ export function StatusBar({ previews, problems }: StatusBarProps) {
             {messages.join(' · ')}
           </Text>
         </View>
-      )}
-      <View style={styles.spacer} />
-      {readyCount < previews.length && (
-        <Text variant={TextVariant.Caption} color="onStatusBar">{`${readyCount} of ${previews.length} shots ready`}</Text>
       )}
     </View>
   );
@@ -49,5 +52,5 @@ const styles = StyleSheet.create({
   problem: {
     flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs,
   },
-  spacer: { flex: 1 },
+  build: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

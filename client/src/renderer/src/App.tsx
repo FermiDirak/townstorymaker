@@ -1,5 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect, useMemo, useState, useSyncExternalStore,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
+import describeBuild from '../../../../shared/describeBuild';
 import type { AssetLibrary, ExportStatus, RecentProject, Song } from '../../bridge/bridge';
 import { FishStatus } from '../../bridge/fishVoice';
 import type AssetGallery from './assets/AssetGallery';
@@ -18,6 +21,7 @@ import { StatusBar } from './studio/StatusBar';
 import { VoicePage } from './studio/VoicePage';
 import { WindowHeader } from './studio/WindowHeader';
 import { WindowTabs, type TabBadges } from './studio/WindowTabs';
+import buildProgress from './studio/buildProgress';
 import useFishStatus from './studio/useFishStatus';
 import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
@@ -37,6 +41,10 @@ export function App({ player, gallery }: AppProps) {
   const fish = useFishStatus();
   const { folder, stage, error } = state;
   const shots = stage?.timeline.shots ?? [];
+  const buildStep = useMemo(
+    () => (stage && library ? describeBuild(buildProgress(stage, library)) : null),
+    [stage, library],
+  );
   const previews = Object.values(state.previews);
   const {
     page, openStep, isVideoNew, showPage, showStep,
@@ -86,7 +94,8 @@ export function App({ player, gallery }: AppProps) {
   const problems = [
     exportStatus.state === 'failed' && exportStatus.message.replace(/\n/g, ' '),
     stage && error,
-    ...(stage?.timeline.problems.map(({ message }) => message) ?? []),
+    // Before there are any shots, the whole script is missing one.
+    ...(shots.length > 0 ? stage!.timeline.problems.map(({ message }) => message) : []),
   ].filter((problem) => typeof problem === 'string');
 
   return (
@@ -120,6 +129,7 @@ export function App({ player, gallery }: AppProps) {
             player={player}
             state={state}
             stage={stage}
+            buildStep={buildStep}
             onShowInstructions={showInstructions}
             tips={(
               <SoundTips
@@ -171,7 +181,7 @@ export function App({ player, gallery }: AppProps) {
       {folder !== null && page === StudioPage.Voice && (
         <VoicePage fish={fish} isStarted={shots.length > 0} onShowInstructions={showInstructions} />
       )}
-      {shots.length > 0 && <StatusBar previews={previews} problems={problems} />}
+      {(shots.length > 0 || buildStep !== null) && <StatusBar previews={previews} problems={problems} buildStep={buildStep} />}
     </View>
   );
 }

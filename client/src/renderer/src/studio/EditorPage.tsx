@@ -13,11 +13,12 @@ interface EditorPageProps {
   state: PlayerState;
   stage: EpisodeStage;
   tips: ReactNode;
+  buildStep: string | null;
   onShowInstructions: () => void;
 }
 
 export function EditorPage({
-  player, state, stage, tips, onShowInstructions,
+  player, state, stage, tips, buildStep, onShowInstructions,
 }: EditorPageProps) {
   usePlayerKeys(player);
   useEffect(() => () => player.pause(), [player]);
@@ -30,6 +31,7 @@ export function EditorPage({
           state={state}
           stage={stage}
           tips={tips}
+          buildStep={buildStep}
           onShowInstructions={onShowInstructions}
         />
         <ScriptPanel player={player} state={state} stage={stage} />
