@@ -17,7 +17,7 @@ export function OpenProjectTask({ folder, app, onChooseApp }: OpenProjectTaskPro
     <TickTask
       folder={folder}
       id="open"
-      title="Open this project in your coding agent"
+      title="Open this project in your AI agent"
       detail="Use the app you set up in step 1. You’ll make your whole video in one chat there, from the first idea to the last change. If it asks to use this project, say yes."
     >
       <AgentTabs selected={app} onSelect={onChooseApp}>

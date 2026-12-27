@@ -46,7 +46,7 @@ export default function WhatYouNeed() {
         <p>No Mac? Don’t buy our app. <Link href="/guides/without-roblox-studio">Try one of these instead.</Link></p>
       </Step>
       <Step number={2} title="Try the free AI">
-        <p><Link href="/guides/first-coding-agent">Set it up</Link> and ask it for five dumb laws. If that’s fun, keep going.</p>
+        <p><Link href="/guides/first-ai-agent">Set it up</Link> and ask it for five dumb laws. If that’s fun, keep going.</p>
       </Step>
       <Step number={3} title="Then get the app">
         <p><Link href="/#buy">{PRICE}, once.</Link> Good with computers? It’s <a href="https://github.com/FermiDirak/townstorymaker">open source</a>, so you can build it yourself for free.</p>

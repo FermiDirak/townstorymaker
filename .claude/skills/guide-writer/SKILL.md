@@ -38,7 +38,7 @@ If the app, the README and the site disagree, trust the app's code and tell the 
 Someone with a short attention span who tapped an ad on TikTok. They're a teen or another non-technical person, they want to make a short, and they've never built anything in their life.
 
 - They're on a phone, with a thumb ready to scroll away. The first screen has to earn the second.
-- They've never used a terminal, Blender or a coding agent, and don't know those words. "An AI app" is enough until the difference matters.
+- They've never used a terminal, Blender or a coding agent, and don't know those words. Say "AI agent" the first time and "your agent" after that, never "coding agent".
 - They want something to show their friends, soon.
 - They may have little money and need a parent to pay.
 - They worry about cost, whether it's hard, copyright, and getting no views.

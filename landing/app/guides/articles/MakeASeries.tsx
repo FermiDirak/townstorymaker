@@ -171,7 +171,7 @@ export default function MakeASeries() {
       <ol>
         <li>Open episode one. In <strong>Instructions</strong>, open <strong>Write the script</strong> and copy the path under <strong>Your project’s folder</strong>.</li>
         <li>Choose <strong>File</strong>, then <strong>New Project…</strong> Name it, then click <strong>Create</strong>.</li>
-        <li>Open the new project in <Link href="/guides/first-coding-agent">your agent</Link> and send this:</li>
+        <li>Open the new project in <Link href="/guides/first-ai-agent">your agent</Link> and send this:</li>
       </ol>
       <Prompt text={movePrompt} />
       <p>If it asks to read the old folder, say yes. Then check the <strong>Assets</strong> tab. Everyone should be there. They’re copies, so a new hat in episode two won’t change episode one.</p>

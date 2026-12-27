@@ -64,12 +64,12 @@ export function InstructionsPage({
           {
             id: InstructionStep.SetUp,
             title: 'Set up',
-            detail: 'Get your coding agent, music and voices ready.',
+            detail: 'Get your AI agent, music and voices ready.',
             content: (
               <>
                 <SetupTask
                   item={SetupItem.Agent}
-                  title="Get a coding agent"
+                  title="Get an AI agent"
                   picture={agentPicture}
                   detail="This is the AI that will make your video. It comes up with ideas, writes the script and builds every scene. Pick one to set up:"
                 >

@@ -2,10 +2,10 @@ import Link from 'next/link';
 import Clip from '../../../components/Clip';
 import { Chat, Prompt, Sources, Step, Tip } from '../../../components/GuideParts';
 
-export default function FirstCodingAgent() {
+export default function FirstAiAgent() {
   return (
     <>
-      <p className="lead">Normal ChatGPT tells you how to do things. A coding agent just does them.</p>
+      <p className="lead">Normal ChatGPT tells you how to do things. An AI agent just does them.</p>
       <div className="versus">
         <Chat
           label="A chatbot"
@@ -15,14 +15,14 @@ export default function FirstCodingAgent() {
           ]}
         />
         <Chat
-          label="A coding agent"
+          label="An AI agent"
           messages={[
             { from: 'you', text: 'make me a town' },
             { from: 'ai', text: 'Built it. Want rain?' },
           ]}
         />
       </div>
-      <p>“Coding” is its job, not yours. You just talk to it.</p>
+      <p>It writes the code. You just talk to it.</p>
 
       <h2>Which one do I get?</h2>
       <div className="extras">

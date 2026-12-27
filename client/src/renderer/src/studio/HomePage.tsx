@@ -35,7 +35,7 @@ export function HomePage({
     <View style={styles.page}>
       <View style={styles.content}>
         <Text variant={TextVariant.Display} color="strong">Make an “In this town” video</Text>
-        <Text color="muted">Chat with a coding agent like Gemini, ChatGPT or Claude, and it makes the video for you.</Text>
+        <Text color="muted">Chat with an AI agent like Gemini, ChatGPT or Claude, and it makes the video for you.</Text>
         <View style={styles.actions}>
           <Button label="New project" isPrimary onPress={onCreate} />
           <Button label="Open project" onPress={onChoose} />

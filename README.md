@@ -5,7 +5,7 @@
 <h1 align="center">TownStorymaker</h1>
 
 <p align="center">
-  Make Roblox-style “In this town” videos by chatting with an AI coding agent.
+  Make Roblox-style “In this town” videos by chatting with an AI agent.
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@ The painted clothes and sculpted hair in these pictures were added separately. T
 
 There's no download yet. For now, you can [build it from source](DEVELOPMENT.md) for free. It's only been tested on a Mac.
 
-You also need a coding agent that can work with files on your computer. It's a separate app, and its maker may charge for it.
+You also need an AI agent that can work with files on your computer. It's a separate app, and its maker may charge for it.
 
 ## Features
 

@@ -17,7 +17,7 @@ interface AgentTabsProps {
 /** A box with a tab for each coding agent, and something about the selected one inside. */
 export function AgentTabs({ selected, onSelect, children }: AgentTabsProps) {
   return (
-    <TabBox label="Coding agent" tabs={agentApps} selected={selected} onSelect={onSelect}>{children}</TabBox>
+    <TabBox label="AI agent" tabs={agentApps} selected={selected} onSelect={onSelect}>{children}</TabBox>
   );
 }
 

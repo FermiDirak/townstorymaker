@@ -1,7 +1,7 @@
 /** The home page's words, shared by the web page and its Markdown version, `index.md`. */
 
 export const headline = 'In this town, nobody edits videos.';
-export const lede = 'You write a short story. Your coding agent turns it into an “In this town” video. For Mac, paid once.';
+export const lede = 'You write a short story. Your AI agent turns it into an “In this town” video. For Mac, paid once.';
 export const included = 'The Studio app for Mac, the command-line tool your agent uses, and a starter town with its cast.';
 
 export const samples = [
@@ -32,7 +32,7 @@ export const steps = [
 export const questions = [
   {
     question: 'What do I need?',
-    answer: 'A Mac, and a coding agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
+    answer: 'A Mac, and an AI agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
   },
   {
     question: 'Do I need to know how to code or edit?',

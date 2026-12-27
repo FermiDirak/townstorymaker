@@ -131,7 +131,7 @@ export default function MakeACharacter() {
       <p>The app comes with some of our cast, along with their clothes and hair. Your agent can use them, change them, or make someone new. You can also give it your own clothes pictures and hair models.</p>
 
       <h2>Steal one of these</h2>
-      <p>Each one has a color, a shape and a weird thing you’ll want explained. Copy one and send it to <Link href="/guides/first-coding-agent">your agent</Link>.</p>
+      <p>Each one has a color, a shape and a weird thing you’ll want explained. Copy one and send it to <Link href="/guides/first-ai-agent">your agent</Link>.</p>
       <div className={styles.cast}>
         {people.map(({ name, look, odd, picture, alt }) => (
           <div key={name} className={styles.card}>

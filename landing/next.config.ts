@@ -10,6 +10,11 @@ const config: NextConfig = {
     root: join(import.meta.dirname, '..'),
     resolveAlias: { three: './node_modules/three', 'three/addons/*': './node_modules/three/examples/jsm/*' },
   },
+  // This guide's old address.
+  redirects: async () => [
+    { source: '/guides/first-coding-agent', destination: '/guides/first-ai-agent', permanent: true },
+    { source: '/guides/first-coding-agent.md', destination: '/guides/first-ai-agent.md', permanent: true },
+  ],
   // AI agents that ask for Markdown get it at each page's own address.
   rewrites: async () => ({
     beforeFiles: [

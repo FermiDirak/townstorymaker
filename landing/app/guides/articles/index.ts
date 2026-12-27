@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import FirstCodingAgent from './FirstCodingAgent';
+import FirstAiAgent from './FirstAiAgent';
 import FirstLine from './FirstLine';
 import FixAShot from './FixAShot';
 import MakeACharacter from './MakeACharacter';
@@ -21,7 +21,7 @@ export const articles: Partial<Record<string, ComponentType>> = {
   'make-your-first-video': MakeYourFirstVideo,
   'what-you-need': WhatYouNeed,
   'without-roblox-studio': WithoutRobloxStudio,
-  'first-coding-agent': FirstCodingAgent,
+  'first-ai-agent': FirstAiAgent,
   'story-ideas': StoryIdeas,
   'script-template': ScriptTemplate,
   'first-line': FirstLine,

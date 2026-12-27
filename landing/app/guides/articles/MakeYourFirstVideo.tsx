@@ -45,7 +45,7 @@ export default function MakeYourFirstVideo() {
 
       <Step number={4} title="Hand it over and walk away">
         <Clip name="built" alt="Houses and trees pop up along an empty street while a robot watches" isWide />
-        <p>Tell the chat “it’s finished” and copy your script. Paste it into the app, then send the message it gives you to your coding agent. <Link href="/guides/first-coding-agent">Never used one? Start here.</Link></p>
+        <p>Tell the chat “it’s finished” and copy your script. Paste it into the app, then send the message it gives you to your AI agent. <Link href="/guides/first-ai-agent">Never used one? Start here.</Link></p>
         <p>The agent builds the town, the people and every shot. It takes a while, so leave both apps open and go eat something.</p>
       </Step>
 
