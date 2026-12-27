@@ -54,7 +54,7 @@ For each version:
 
 ## Windows
 
-Every change is tested on a real Windows computer by [`windows.yml`](.github/workflows/windows.yml). It installs the app, makes a video with it, opens the window, runs `tsmaker` from PowerShell, Git Bash, cmd and ChatGPT's sandbox, updates to a newer version, and uninstalls. Look at it before each release.
+Every change is tested on a real Windows computer by [`windows.yml`](.github/workflows/windows.yml). It installs the app, makes a video with it, opens the window, runs `tsmaker` from PowerShell, Git Bash and cmd, updates to a newer version, and uninstalls. It also reports what ChatGPT's sandbox does to the command, without failing if it's blocked. Look at the results before each release.
 
 What can go wrong, and what we do about it:
 
@@ -62,7 +62,7 @@ What can go wrong, and what we do about it:
 |---|---|---|
 | **The installer isn't signed.** Windows shows "Windows protected your PC", and Smart App Control, on some Windows 11 computers, blocks the app with no way around it | The download page explains both | Sign it. [Azure Artifact Signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) costs about $10 a month. Sign every `.exe` and `.dll`, not just the installer. The first warning only goes away as people download it, but signed versions keep the trust that earlier ones earned |
 | **Antivirus** deletes the app or `esbuild.exe` | The test scans the installer with Windows Defender. The download page says what to do | Other antivirus apps aren't tested. Signing helps here too |
-| **An agent's sandbox blocks `tsmaker`** | The command says so right away, and tells the agent to ask for permission. The app gives the command its address, so it works from another Windows account | Try a whole video with ChatGPT and Claude on a real PC |
+| **An agent's sandbox blocks `tsmaker`** | Both of ChatGPT's sandboxes that we could test block it. One lets the command say so and ask for permission. The stricter one only says `Access is denied`, so the project's instructions tell the agent to ask for permission then too | ChatGPT's newest sandbox (MXC) doesn't run on the test computer. Try a whole video with ChatGPT and Claude on a real PC |
 | **Video export.** Graphics drivers have bugs, and some versions of Windows can't make AAC sound | The app uses its own encoders for both, the same ones as on a Mac | |
 | **Slow computers** | Playback skips frames, then uses a smaller picture. It works without a graphics card | Exporting without one takes about seven times as long as the video |
 | **Old graphics drivers** draw something wrong | The test looks at a shot drawn without a graphics card | Try PCs with Intel, AMD and Nvidia graphics |
