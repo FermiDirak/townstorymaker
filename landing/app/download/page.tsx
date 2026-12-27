@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
+import WindowsHelp from '../../components/WindowsHelp';
 import { System } from '../../shop/downloadLink';
 import { Purchase, checkPurchase } from '../../shop/purchases';
 import { PRICE } from '../price';
@@ -73,6 +74,7 @@ export default async function DownloadPage({ searchParams }: DownloadPageProps) 
               <li>If you see <strong>Windows protected your PC</strong>, click <strong>More info</strong>, then <strong>Run anyway</strong>. Windows shows this for new apps it doesn’t know yet.</li>
               <li>It installs and opens by itself, and it’s in your Start menu from then on. It updates itself too.</li>
             </ol>
+            <WindowsHelp />
             <p className="tip"><strong>We’ve emailed you a link to this page.</strong> It’s how you download the app again on a new computer. It’s only for you, and it stops working after a few downloads.</p>
           </div>
         )}

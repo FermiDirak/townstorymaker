@@ -200,6 +200,9 @@ h1 {
 .answers strong { display: block; font-size: 1.2rem; }
 .tip ul { margin-top: 8px; }
 .article .sources { margin-top: 48px; font-size: 1rem; }
+.trouble { padding: 12px 0; border-bottom: 2px solid #ece6d3; }
+.trouble summary { font-weight: 700; cursor: pointer; }
+.trouble p { margin: 8px 0 4px; }
 .sources summary { font-weight: 700; cursor: pointer; }
 .sources ul { margin-top: 10px; }
 .guide-next { max-width: calc(720px + var(--gutter) * 2); margin: 0 auto; padding: 56px var(--gutter) 0; }

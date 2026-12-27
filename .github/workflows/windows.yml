@@ -75,8 +75,9 @@ jobs:
           & $scanner -SignatureUpdate | Out-Null
           foreach ($path in (Get-Item dist/*.exe).FullName) {
             $result = & $scanner -Scan -ScanType 3 -File $path -DisableRemediation | Out-String
+            $result += "Exit code $LASTEXITCODE"
             Write-Output $result
-            if ($LASTEXITCODE -eq 2 -and $result -match 'Threat') { throw "Windows Defender doesn't like $path." }
+            if ($result -match 'found [1-9]\d* threat') { throw "Windows Defender doesn't like $path." }
           }
           "::notice title=Virus scan::$(($result -split "`n" | Where-Object { $_.Trim() }) -join '%0A')"
 
@@ -115,6 +116,22 @@ jobs:
           [System.Drawing.Graphics]::FromImage($screen).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
           $screen.Save("$PWD/../results/window.png")
 
+      # ChatGPT runs commands in here. When it blocks ours, the message has to tell the agent what to do.
+      - name: Use the command from ChatGPT's sandbox
+        run: |
+          npm install --global @openai/codex 2>&1 | Out-Null
+          Push-Location (Get-Item '../results/José*')
+          $tool = "$env:USERPROFILE\.tsmaker\bin\tsmaker.cmd"
+          foreach ($mode in 'mxc', 'unelevated', 'elevated') {
+            $job = Start-Job -ArgumentList $mode, $tool, $PWD { param($mode, $tool, $folder) Set-Location $folder; codex -c "windows.sandbox=`"$mode`"" sandbox windows -- cmd /c $tool where 2>&1 | Out-String; "Exit code $LASTEXITCODE" }
+            $done = Wait-Job $job -Timeout 100
+            $text = "$(Receive-Job $job 2>&1 | Out-String)" + $(if (-not $done) { ' (timed out)' })
+            "::notice title=Sandbox ${mode}::" + ($text.Trim() -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
+          }
+          "::notice title=Sandbox help::" + ((codex sandbox --help 2>&1 | Out-String) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
+          Pop-Location
+          exit 0
+
       - name: Update
         run: |
           function Version { (Get-Content "$(Split-Path $env:APP)\resources\app\package.json" -Raw | ConvertFrom-Json).version }
@@ -126,6 +143,7 @@ jobs:
           CloseApp
           $before = Version
           $server = Start-Process python -ArgumentList '-m', 'http.server', '8123', '--directory', 'dist-next' -PassThru -WindowStyle Hidden
+          foreach ($try in 1..60) { try { Invoke-WebRequest http://127.0.0.1:8123/latest.yml -UseBasicParsing | Out-Null; break } catch { Start-Sleep 1 } }
           Set-Content "$(Split-Path $env:APP)\resources\app-update.yml" "provider: generic`nurl: http://127.0.0.1:8123`nupdaterCacheDirName: tsmaker-test-updater"
           Start-Process $env:APP -RedirectStandardOutput ../update.log -RedirectStandardError ../update-errors.log
           foreach ($try in 1..90) { if ((Get-Content ../update.log -Raw) -match 'has been downloaded') { break }; Start-Sleep 1 }
@@ -159,12 +177,12 @@ jobs:
           Add-Type -AssemblyName System.Drawing
           $encoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
           $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
-          $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 45L
+          $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 40L
           foreach ($name in 'window.png', 'everyone.png') {
             $file = Get-ChildItem results -Recurse -Force -Filter $name -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $file) { continue }
             $image = [System.Drawing.Image]::FromFile($file.FullName)
-            $scale = $(if ($name -eq 'window.png') { 640 } else { 230 }) / $image.Width
+            $scale = $(if ($name -eq 'window.png') { 640 } else { 200 }) / $image.Width
             $small = New-Object System.Drawing.Bitmap $image, ([int]($image.Width * $scale)), ([int]($image.Height * $scale))
             $stream = New-Object System.IO.MemoryStream
             $small.Save($stream, $encoder, $quality)
