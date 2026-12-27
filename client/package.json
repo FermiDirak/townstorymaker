@@ -1,7 +1,7 @@
 {
   "name": "townstorymaker-client",
   "productName": "TownStorymaker Studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The TownStorymaker Studio desktop app.",
   "license": "MIT",
   "private": true,
