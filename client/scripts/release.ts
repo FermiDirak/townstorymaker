@@ -40,14 +40,14 @@ function checkIsCommitted(): void {
   if (changes) throw new Error(`Commit these first, so the release matches the code:\n${changes}`);
 }
 
-function upload(bucket: string, name: string, type: string): void {
-  const path = join(DIST, name);
+function upload(bucket: string, name: string, type: string, path = join(DIST, name)): void {
   if (statSync(path).size > MAX_UPLOAD_BYTES) throw new Error(`${name} is over the 300 MB that cf can upload.`);
   run('cf', 'r2', 'objects', 'put', name, '--bucket-name', bucket, '--file', path, '--content-type', type);
 }
 
 async function release(): Promise<void> {
-  const bucket = setting('UPDATES_BUCKET');
+  const updates = setting('UPDATES_BUCKET');
+  const downloads = setting('DOWNLOADS_BUCKET');
   setting('CLOUDFLARE_ACCOUNT_ID');
   setting('APPLE_KEYCHAIN_PROFILE');
   checkIsCommitted();
@@ -58,11 +58,13 @@ async function release(): Promise<void> {
   run('xcrun', 'stapler', 'validate', APP);
   if (!readFileSync(join(DIST, LATEST), 'utf8').includes(`version: ${version}\n`)) throw new Error(`${LATEST} is for another version.`);
 
-  upload(bucket, `${FILE}.zip`, 'application/zip');
-  upload(bucket, `${FILE}.zip.blockmap`, 'application/octet-stream');
+  // The website gives this one to new buyers, so its name stays the same.
+  upload(downloads, 'TownStorymaker-Studio.dmg', 'application/x-apple-diskimage', join(DIST, `${FILE}.dmg`));
+  upload(updates, `${FILE}.zip`, 'application/zip');
+  upload(updates, `${FILE}.zip.blockmap`, 'application/octet-stream');
   // Apps start updating as soon as this one is up, so it goes last.
-  upload(bucket, LATEST, 'text/yaml');
-  console.log(`\nVersion ${version} is out. Give new buyers this one: ${join(DIST, `${FILE}.dmg`)}`);
+  upload(updates, LATEST, 'text/yaml');
+  console.log(`\nVersion ${version} is out, for new buyers too.`);
 }
 
 await release();

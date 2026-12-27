@@ -50,8 +50,7 @@ The app checks `https://updates.townstorymaker.com` when it opens and every four
 For each version:
 
 1. Raise `version` in `client/package.json`, and commit.
-2. Run `bun run release` in `client/`. It builds, signs, gets Apple's approval, then uploads the update.
-3. Give the new `.dmg` in `client/dist/` to the shop, for new buyers.
+2. Run `bun run release` in `client/`. It builds, signs, gets Apple's approval, then uploads the update, and the `.dmg` that the website gives new buyers.
 
 ## How it fits together
 
