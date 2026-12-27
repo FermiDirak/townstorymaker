@@ -44,9 +44,13 @@ function isHelper(make: { length: number }): boolean {
   return make.length > 1;
 }
 
-/** Only gives an asset the shot's tools if it needs them. Otherwise they'd replace its first option, such as a count. */
-function withTools(make: MakeAsset): MakeAsset {
-  return make.length === 0 ? () => (make as () => unknown)() : make;
+/**
+ * Agents write assets as `clock()`, `clock({ scene })` or `clock(scene)`. Ones that don't need anything get nothing,
+ * because it would replace their first option, such as a count. For the rest, the only way to know is to try.
+ */
+function waysToMake(asset: MakeAsset): MakeAsset[] {
+  const make = asset as (input?: unknown) => unknown;
+  return make.length === 0 ? [() => make()] : [(tools) => make(tools), ({ scene }) => make(scene)];
 }
 
 export default class AssetGallery {
@@ -132,10 +136,17 @@ export default class AssetGallery {
     const assets: Asset[] = [];
     for (const [exportName, make] of makers) {
       const name = exportName === 'default' ? fileName : exportName;
-      const photographed = await this.photograph({
-        ...asset, assetId: `${path}#${exportName}`, name, title: readableName(name), make: withTools(make),
-      }, describe);
-      if (photographed) assets.push(photographed);
+      const named = {
+        ...asset, assetId: `${path}#${exportName}`, name, title: readableName(name),
+      };
+      let photographed: Asset | null = null;
+      for (const way of waysToMake(make)) {
+        photographed = await this.photograph({ ...named, make: way }, describe);
+        if (!photographed?.error) break;
+      }
+      // If nothing worked, it probably needs something only a shot can give it, such as a person.
+      const isUnusable = make.length > 0 && photographed?.error;
+      if (photographed && !isUnusable) assets.push(photographed);
     }
     return assets;
   }
