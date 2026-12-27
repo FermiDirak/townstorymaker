@@ -110,7 +110,7 @@ export function VoicePage({ fish, isStarted, onShowInstructions }: VoicePageProp
           <View>
             <Text variant={TextVariant.Script} color={isReady ? 'onSuccess' : 'strong'}>Fish Audio</Text>
             <Text color={isReady ? 'onSuccess' : 'foreground'}>
-              What professional-quality “In this town” shorts use. It has a free model ($0), and better ones that usually cost a few cents a video. For best results, use a paid one.
+              Voices that sound like real people. We recommend the free model ($0), and it’s what your agent uses. Want it even nicer? Add credit on Fish Audio, then ask your agent for the paid model. It’s usually a few cents a video.
             </Text>
           </View>
           <Text role="status" color={isReady ? 'onSuccess' : 'muted'}>{statusText}</Text>

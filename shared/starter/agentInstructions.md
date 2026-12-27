@@ -36,7 +36,7 @@ Once they've told you to make the video, do all of these without stopping for ap
 | **1. Save the script.** Put it in `script.md`, word for word: the title as a `#` heading, then the story in short paragraphs. If there's no title, make up a short one. Put the title in `episode.json` too, without any emoji. Then tell the user in two or three sentences what you'll make, that it takes a while, and that it will play in the app when it's ready | |
 | **2. Plan.** Write `direction.md`, a one-page plan for yourself | `script-rules.md`, `catalogue.md` |
 | **3. Shot list.** Add the shots to `episode.json`, then run `tsmaker check`. "No code yet" is expected until step 6. Fix anything it says about the script's words | `episode-format.md` |
-| **4. Voices.** Record them before you build the shots, so you build to the real timing. Use Fish if it's set up, or the computer's voice if it isn't. If you use Fish, mention that it takes a little of their credit. Finish with `tsmaker voice` | `voice.md` |
+| **4. Voices.** Record them before you build the shots, so you build to the real timing. Use Fish if it's set up, or the computer's voice if it isn't. Fish's free model is the default. Finish with `tsmaker voice` | `voice.md` |
 | **5. Characters and places.** Make them in `assets/`. Build one shot with each main character, and check how they look before you make the rest | `writing-shots.md`, `episode-example.md`, part 1 of `quality-review.md` |
 | **6. Shots.** Write them one at a time. Look at each with `tsmaker look <id>`, open the picture, and fix what's wrong before the next one | |
 | **7. Music.** Choose one or two songs from `tsmaker music`. If there are none, go on without | |

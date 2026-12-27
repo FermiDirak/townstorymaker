@@ -5,7 +5,7 @@ import { PRICE } from '../../price';
 const receipt = [
   { item: 'TownStoryMaker', note: 'Once. Not a subscription.', price: PRICE },
   { item: 'An AI app', note: 'Free to start, with tight limits', price: '$0.00' },
-  { item: 'Your Mac’s voice', note: 'Sounds like a robot', price: '$0.00' },
+  { item: 'A voice from Fish Audio', note: 'The free model sounds like a person', price: '$0.00' },
   { item: 'Posting it', note: 'TikTok, Reels, Shorts', price: '$0.00' },
 ];
 
@@ -35,8 +35,8 @@ export default function WhatYouNeed() {
         </div>
         <div>
           <p className="extras-price">About 6¢ a minute</p>
-          <h3>A better voice</h3>
-          <p>A narrator who sounds like a person, from Fish Audio. You pay them, not us. Skip their $11-a-month plan. The app doesn’t use it.</p>
+          <h3>An even better voice</h3>
+          <p>Fish Audio’s free model is good enough for most videos. Their paid one acts better. You pay them, not us. Skip their $11-a-month plan. The app doesn’t use it.</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@ export default function WhatYouNeed() {
       <ul>
         <li><strong>Monthly plans renew until you cancel.</strong> Cancel at least a day before the date.</li>
         <li><strong>Turn off automatic reload</strong> in ChatGPT’s settings, under Usage. In Claude, it’s called usage credits.</li>
-        <li><strong>Start small with Fish.</strong> A dollar covers several videos.</li>
+        <li><strong>Start with Fish’s free model.</strong> If you want the paid one, a dollar covers several videos.</li>
       </ul>
 
       <section className="parents">

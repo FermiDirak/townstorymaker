@@ -90,7 +90,7 @@ export function InstructionsPage({
                   item={SetupItem.Voices}
                   title="Set up Fish Audio TTS (optional)"
                   picture={voicesPicture}
-                  detail="This is the text-to-speech (TTS) tool that will voice your narrator and characters. It has a free model ($0), and better ones that usually cost a few cents a video."
+                  detail="This is the text-to-speech (TTS) tool that will voice your narrator and characters. We recommend the free model ($0). There’s also a paid one, if you really want to make it nice."
                   skipText="If you skip this, your video falls back to your computer’s built-in voice, which is lower quality."
                   isDetected={isFishReady}
                   doneText="Fish Audio is connected"

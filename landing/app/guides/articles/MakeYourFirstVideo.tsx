@@ -60,7 +60,7 @@ export default function MakeYourFirstVideo() {
             { from: 'you', text: 'make this part funnier' },
           ]}
         />
-        <p>Narrator sounds like a robot? A real-sounding voice <Link href="/guides/what-you-need">costs a few cents</Link>.</p>
+        <p>Narrator sounds like a robot? <Link href="/guides/what-you-need">Fish Audio’s free voice</Link> sounds like a person.</p>
       </Step>
 
       <Step number={6} title="Export. Post. Act normal.">

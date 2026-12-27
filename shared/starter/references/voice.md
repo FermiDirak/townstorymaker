@@ -6,8 +6,8 @@ The app needs one audio file for each line, so the user can redo any line withou
 
 Check whether Fish is set up, as described below. Don't ask the user.
 
-- **It is:** record each line once with Fish. They set it up for this, so you don't need to ask, but mention that it uses a little of their credit. Ask before you record the whole script a second time.
-- **It isn't:** run `tsmaker voice` and carry on with the computer's free voice. Don't hold up the video. After they've watched it, tell them once that better voices are possible, and run `tsmaker show voice` if they're interested.
+- **It is:** record each line with Fish's free model, `s3-pro-free`. It costs $0 and sounds good, so you don't need to ask.
+- **It isn't:** run `tsmaker voice` and carry on with the computer's voice. Don't hold up the video. After they've watched it, tell them once that better voices are possible, and run `tsmaker show voice` if they're interested.
 
 ## The format
 
@@ -39,17 +39,18 @@ When more than one person speaks in a shot, list the lines instead:
 
 Use Fish Audio's command-line tool, `fa`. Run `fa auth status` to see if the user is signed in, or `fa auth key-info` if they use an API key. If `fa` isn't found, try `~/.local/bin/fa`, or `& "$env:USERPROFILE\.local\bin\fa.exe"` in PowerShell on Windows. If the user wants to set it up, `tsmaker show voice` takes them to the button that does it. Don't ask them to use a terminal. Never ask for their key, print it, or save it in a file.
 
-Every recording costs the user a little credit, so record only words they've approved. Do one line first to check that it works, then the rest. Later, redo only the lines that change.
+Record only words they've approved. Do one line first to check that it works, then the rest. Later, redo only the lines that change.
 
 ```sh
-fa tts --file line.txt --model drama-3 --voice eb4bcc6dbb634e9eaee239c94266935e -o voice/illegal.mp3
+fa tts --file line.txt --model s3-pro-free --voice eb4bcc6dbb634e9eaee239c94266935e -o voice/illegal.mp3
 ```
 
 - **Narrator:** use the voice `eb4bcc6dbb634e9eaee239c94266935e` (https://fish.audio/app/m/eb4bcc6dbb634e9eaee239c94266935e/) unless the user chose another.
 - **Characters:** find one with `fa voice list --query "old woman" --language en --json`, and pick one that suits them. The user can swap it after they've heard it. Keep the same voice for a character through the whole video.
-- **Acting:** with `drama-3`, put a direction in square brackets before the words, such as `[hushed, frightened] Put that back.` Sounds and pauses work too: `[shaky breath]`, `[short pause]`. For a few words only, use tags such as `<whisper>…</whisper>` or `<emphasis>…</emphasis>`.
+- **Acting:** put a direction in square brackets before the words, such as `[hushed, frightened] Put that back.` For a few words only, use tags such as `<whisper>…</whisper>` or `<emphasis>…</emphasis>`.
 - **New takes:** `fa` won't replace a file. Save the new take under a new name, such as `voice/illegal-2.mp3`, and point `episode.json` to it. The old take stays in case the user wants it back.
-- **No credit, or the user wants free:** use `--model s3-pro-free`, which costs $0. Without credit, `fa` stops with exit code 4 on the other models, so switch to this one and finish the video. Fish's terms only allow commercial use with paid models, so when you show it, tell the user to record it again with a paid one before they earn money from the video. They can add credit at https://fish.audio/app/developers/billing/ for the better voices.
+- **If they want it even nicer:** `--model drama-3` acts better, but it costs credit, usually a few cents a video. Only use it if they ask for it, and check with them before you record the whole script again. If `fa` stops with exit code 4, they're out of credit. They can add some at https://fish.audio/app/developers/billing/. Until then, carry on with the free model.
+- **If they want to earn money from the video:** Fish's terms only clearly allow that with paid models, so suggest recording it with `drama-3` first.
 - **Levels:** the app makes every line equally loud, so don't adjust the volume yourself.
 
 Write each person's voice ID, and any direction worth reusing, under "Voices" in `direction.md`. Then a line you redo next week still sounds like the same person.

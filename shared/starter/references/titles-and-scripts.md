@@ -47,8 +47,6 @@ Write 1 minute unless they ask for longer. Mention that 2 minutes is possible, b
 - **Their jokes win.** If they give you a line, use it.
 - **Don't start the video until they clearly say yes.** "Nice" about one line isn't a yes to the whole story.
 
-If Fish is set up (see `voice.md`), mention when you ask for the yes that recording the voices uses a little of their Fish credit.
-
 ## Check the draft
 
 Check every version yourself before you show it.
