@@ -5,8 +5,15 @@ Each shot is one file, `shots/<id>.ts`. This is everything you can use in it. `e
 ```ts
 // assets/narrator.ts
 import { character } from 'townstorymaker';
+import hairShape from 'sharedAssets/hair/shortSleek.obj';
+import hairImage from 'sharedAssets/hair/shortSleek.png';
+import pantsImage from 'sharedAssets/pants/jeans.png';
+import shirtImage from 'sharedAssets/shirts/hoodie.png';
 
-export const narrator = () => character({ name: 'narrator', shirt: '#e0564f', hair: '#4a2f23', hairStyle: 'messy' });
+export const narrator = () => character({
+  name: 'narrator', skin: '#eab892', height: 1.35,
+  shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }],
+});
 ```
 
 ```ts
@@ -42,11 +49,30 @@ Every shot is built from scratch, so put everything it needs in the scene. Times
 
 ## People
 
-`character({ name, skin, hair, hairStyle, shirt, sleeves, pants, shoes, hat, hatStyle, glasses, moustache, beard, height, at, turn })`
+`character({ name, skin, height, shirtImage, pantsImage, wears, faceImages, at, turn })`
 
-Colours are strings such as `'#e0564f'`. `hat`, `glasses`, `moustache` and `beard` are colours too. `hairStyle`: short, messy, long, bun, curls, bald. `hatStyle`: cap, beanie, topHat. `height` is 1.8 for an adult and about 1.3 for a child.
+On its own, `character()` is the base character, with bare skin and no hair.
 
-For people with painted clothes and sculpted hair, use `style: 'classic'` and import the files, which can be `.png`, `.jpg` and `.obj`: `character({ style: 'classic', skin, shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }] })`. `shirtImage` and `pantsImage` are drawn on the usual 585 x 559 shirt and pants templates. `wears` is for hair, hats and beards: the origin is the neck, and the head is 0.415 tall. Their faces are fixed pictures that never blink; `talk` holds an open mouth. `face` also takes an imported picture, such as `.face(puzzled)`, and `faceImages: { angry: angryFace }` replaces a built-in one. Face pictures are square with a see-through background.
+- **`skin`** is a colour, such as `'#eab892'`.
+- **`height`** is 1.8 for an adult and about 1.3 for a child.
+- **`shirtImage` and `pantsImage`** are pictures on the 585 x 559 clothes templates below. They can be bigger if the shape stays the same.
+- **`wears`** is for hair, hats and beards: `[{ shape, image, color }]`. `shape` is an `.obj` whose origin is the neck, for a head 0.415 tall. `color` tints the picture.
+- **`faceImages`** replaces built-in faces, such as `{ angry: angryFace }`. `face` also takes a picture directly, such as `.face(puzzled)`. Face pictures are square with a see-through background. Faces never blink, and `talk` holds an open mouth.
+
+Import pictures as `.png`, `.jpg` or `.webp`.
+
+You don't need any files. A picture can also come from a canvas you draw on, with `shirtImage: canvas.toDataURL()`, and you can add hair, hats and glasses built from `three` shapes with `person.head.add(hair)`. Every shot carries its own copy of the files it imports, so keep pictures and models small: under about 200 KB each.
+
+Where each side goes on the clothes templates, as x, y, width, height. Skin shows wherever you leave it see-through. The torso is on both, and the shirt covers the pants. The limbs are arms on the shirt and legs on the pants.
+
+| Side | Torso | Their left limb | Their right limb |
+|---|---|---|---|
+| Front | 231, 74, 128, 128 | 308, 355, 64, 128 | 217, 355, 64, 128 |
+| Back | 427, 74, 128, 128 | 440, 355, 64, 128 | 85, 355, 64, 128 |
+| Their left | 361, 74, 64, 128 | 374, 355, 64, 128 | 19, 355, 64, 128 |
+| Their right | 165, 74, 64, 128 | 506, 355, 64, 128 | 151, 355, 64, 128 |
+| Top | 231, 8, 128, 64 | 308, 289, 64, 64 | 217, 289, 64, 64 |
+| Bottom | 231, 204, 128, 64 | 308, 485, 64, 64 | 217, 485, 64, 64 |
 
 | Method | What it does |
 |---|---|
@@ -91,6 +117,6 @@ You can import from `townstorymaker`, `three` and your own files.
 
 ## Shared assets
 
-Every project can use the files in the app's `sharedAssets` folder, which has `faces`, `hair`, `shirts`, `pants` and `accessories` inside. It's `~/Library/Application Support/TownStorymaker Studio/sharedAssets` on a Mac and `%APPDATA%\TownStorymaker Studio\sharedAssets` on Windows. The user can open it with File > Show Shared Assets. Look there first, and import with `import puzzled from 'sharedAssets/faces/puzzled.png'`. Only use files the user has the rights to.
+Every project can use the files in the app's `sharedAssets` folder, which has `faces`, `hair`, `shirts`, `pants` and `accessories` inside. It's `~/Library/Application Support/TownStorymaker Studio/sharedAssets` on a Mac and `%APPDATA%\TownStorymaker Studio\sharedAssets` on Windows. The user can open it with File > Show Shared Assets. See what's there, and import with `import puzzled from 'sharedAssets/faces/puzzled.webp'`. Only use files the user has the rights to.
 
-Its `examples` folder has ready-made characters and objects, such as `import { baker } from 'sharedAssets/examples/baker'`. Look there before building your own. Other projects use them too, so to change one, copy it into this project's `assets` folder and change the copy.
+Its `examples` folder has finished characters and objects to learn from or reuse, such as `import { baker } from 'sharedAssets/examples/baker'`. The small parts they're made from are in `sharedAssets/building/parts`. Other projects use them too, so to change one, copy it into this project's `assets` folder and change the copy.

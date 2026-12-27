@@ -92,7 +92,7 @@ Quick moves of 0.2 to 0.3 seconds that then hold suit this style better than slo
 ## Models and pictures
 
 - **Models:** use `await loadModel('assets/cake.glb')` for a `.glb` file.
-- **Faces, clothes and hair:** `classic` characters can wear your own files. `writing-shots.md` explains the sizes.
+- **Faces, clothes and hair:** characters can wear your own files. `writing-shots.md` explains the sizes.
 - Only use files the user made or has the rights to.
 
 ## Check it

@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SHARED_ASSETS = 'sharedAssets';
@@ -13,6 +13,10 @@ export function sharedAssetsFolder(): string {
   return join(app.getPath('userData'), SHARED_ASSETS);
 }
 
+/** A new user starts with the examples that come with the app. After that, the folder is theirs to change. */
 export function createSharedAssets(): void {
+  if (!existsSync(join(sharedAssetsFolder(), EXAMPLES))) {
+    cpSync(join(app.getAppPath(), 'resources', SHARED_ASSETS), sharedAssetsFolder(), { recursive: true, force: false });
+  }
   FOLDERS.forEach((folder) => mkdirSync(join(sharedAssetsFolder(), folder), { recursive: true }));
 }

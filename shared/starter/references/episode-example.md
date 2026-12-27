@@ -28,8 +28,8 @@ I opened the door. It was the baker, holding my birthday cake.
 **The twist:** the terrible single knock is only a man with his hands full.
 
 ## Cast
-- **Narrator:** kid, yellow shirt, messy brown hair. Nobody else wears yellow.
-- **Baker:** white shirt and hat, dark moustache.
+- **Narrator:** kid, yellow hoodie, brown hair. Nobody else wears yellow.
+- **Baker:** striped shirt and cream apron, dark moustache.
 
 ## Places
 - **Street:** a sunny day, with the law on a sign.
@@ -70,11 +70,16 @@ There are no recordings yet, so it uses the computer's voice. `voice.md` explain
 
 ```ts
 import { character } from 'townstorymaker';
+import hairShape from 'sharedAssets/hair/shortSleek.obj';
+import hairImage from 'sharedAssets/hair/shortSleek.png';
+import pantsImage from 'sharedAssets/pants/jeans.png';
+import shirtImage from 'sharedAssets/shirts/hoodie.png';
 
 type Placement = { at?: [number, number, number]; turn?: number };
 
 export const narrator = (placement: Placement = {}) => character({
-  name: 'narrator', shirt: '#f2c230', pants: '#3d5a80', hair: '#4a2f23', hairStyle: 'messy', height: 1.35, ...placement,
+  name: 'narrator', skin: '#eab892', height: 1.35,
+  shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }], ...placement,
 });
 ```
 
@@ -82,11 +87,21 @@ export const narrator = (placement: Placement = {}) => character({
 
 ```ts
 import { character } from 'townstorymaker';
+import moustacheShape from 'sharedAssets/accessories/moustache.obj';
+import moustacheImage from 'sharedAssets/accessories/moustache.png';
+import hairShape from 'sharedAssets/hair/sidePart.obj';
+import hairImage from 'sharedAssets/hair/sidePartDark.png';
+import pantsImage from 'sharedAssets/pants/apronLegs.png';
+import shirtImage from 'sharedAssets/shirts/apron.png';
 
 type Placement = { at?: [number, number, number]; turn?: number };
 
 export const baker = (placement: Placement = {}) => character({
-  name: 'baker', shirt: '#f4f1ea', pants: '#7a8296', hat: '#ffffff', hatStyle: 'beanie', moustache: '#4a2f23', ...placement,
+  name: 'baker', skin: '#a86f4c',
+  shirtImage, pantsImage,
+  // `color` tints the picture, which makes this moustache dark.
+  wears: [{ shape: hairShape, image: hairImage }, { shape: moustacheShape, image: moustacheImage, color: '#4a2f23' }],
+  ...placement,
 });
 ```
 

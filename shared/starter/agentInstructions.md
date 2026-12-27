@@ -45,6 +45,22 @@ Once they've told you to make the video, do all of these without stopping for ap
 
 Two more for when you need them: `extending.md` if the story needs something that isn't built in, and `troubleshooting.md` if a command fails or a shot looks wrong.
 
+## Building blocks for people
+
+The app comes with a base character: a blocky body with a round head. You get it with `character()`, and it can already pose, walk, sit, talk and change faces. Without clothes and hair it's plain, so dress it up however suits the story.
+
+| Block | What you have |
+|---|---|
+| Body and head | The base character, in any skin colour and height |
+| Faces | A drawn face for every expression in `catalogue.md`, or your own pictures |
+| Clothes | A shirt and a pants picture that wrap around the body. Draw them in code or import a file |
+| Hair, hats and glasses | Anything you build from shapes and add to `person.head`, or a model file |
+| Shared files | Faces, hair, clothes and beards in `sharedAssets`, along with anything the user added |
+
+**Look at the examples before you build.** `sharedAssets/examples` has finished people, such as a mayor, a grandma and a kid, and finished things, such as furniture, townhouses and trees. Read a few to see how they're put together. Use one as it is, copy it into `assets/` and change it, or just take ideas from it. The story decides who and what you need, so don't squeeze it to fit the examples.
+
+`writing-shots.md` has the details, and says where that folder is.
+
 ## After they've seen it
 
 Stay in this chat and keep improving it until they're happy. Read "When they ask for a change" in `quality-review.md` before the first change.

@@ -11,12 +11,7 @@ What's built in, and what each thing is good for. `tsmaker list objects` shows e
 
 ## Characters
 
-Two styles. Pick one for the whole video.
-
-| Style | Looks like | Needs |
-|---|---|---|
-| `block` (the default) | Plain cubes with drawn faces that blink | Only colours |
-| `classic` | Rounder heads, painted clothes, sculpted hair | Picture and shape files, usually from the shared assets |
+Everyone starts from the base character: `character()`. Then give them clothes, hair and a face. `sharedAssets/examples` has finished people to learn from, and `writing-shots.md` explains every part.
 
 Tell people apart by colour and outline: hair, hats, glasses, height. Give the main character a colour nobody else wears, and look at them in both day and night light.
 

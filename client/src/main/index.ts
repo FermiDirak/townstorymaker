@@ -12,6 +12,7 @@ import Viewer from './Viewer';
 import attempt from './attempt';
 import addCommandLineTool from './commandLineTool';
 import devServerURL from './devServerURL';
+import { createSharedAssets } from './sharedAssets';
 
 const BACKGROUND_FLAG = '--background';
 const DEAD_PROXY = 'http://127.0.0.1:9';
@@ -61,6 +62,11 @@ async function start(): Promise<void> {
     return commands.handle(request, onProgress);
   });
 
+  try {
+    createSharedAssets();
+  } catch (error) {
+    console.error("Can't add the shared assets.", error);
+  }
   assets.serve();
   server.listen();
   try {

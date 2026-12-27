@@ -128,7 +128,7 @@ export default function MakeACharacter() {
       <h2>Save one color for your star</h2>
       <Clip name="lineup" alt="Five townspeople in a row. Only the boy in the middle wears yellow" isWide />
       <p>Five people, one yellow jacket. You know whose story it is. Nobody else gets to wear yellow, not even in the background.</p>
-      <p>Our cast wears clothes and hair that we added. In the app, people start out plainer, with square heads and solid colors. Want this look? Give your agent your own clothes pictures and hair models, and ask for the “classic” style.</p>
+      <p>The app comes with some of our cast, along with their clothes and hair. Your agent can use them, change them, or make someone new. You can also give it your own clothes pictures and hair models.</p>
 
       <h2>Steal one of these</h2>
       <p>Each one has a color, a shape and a weird thing you’ll want explained. Copy one and send it to <Link href="/guides/first-coding-agent">your agent</Link>.</p>
