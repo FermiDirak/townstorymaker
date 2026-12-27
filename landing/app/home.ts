@@ -1,8 +1,8 @@
 /** The home page's words, shared by the web page and its Markdown version, `index.md`. */
 
 export const headline = 'In this town, nobody edits videos.';
-export const lede = 'You write a short story. Your AI agent turns it into an “In this town” video. For Mac, paid once.';
-export const included = 'The Studio app for Mac, the command-line tool your agent uses, and a starter town with its cast.';
+export const lede = 'You write a short story. Your AI agent turns it into an “In this town” video. For Mac and Windows, paid once.';
+export const included = 'The Studio app for Mac and Windows, the command-line tool your agent uses, and a starter town with its cast.';
 
 export const samples = [
   { name: 'no-sitting', title: 'No Sitting', rule: 'It’s illegal to sit down.' },
@@ -32,7 +32,7 @@ export const steps = [
 export const questions = [
   {
     question: 'What do I need?',
-    answer: 'A Mac, and an AI agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
+    answer: 'A Mac with macOS 13 or later, or a PC with Windows 10 or 11. One purchase covers both. You also need an AI agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
   },
   {
     question: 'Do I need to know how to code or edit?',
@@ -40,7 +40,7 @@ export const questions = [
   },
   {
     question: 'Whose voice is it?',
-    answer: 'Whichever you like. Record your own, connect a text-to-speech service, or start with the voice built into your Mac.',
+    answer: 'Whichever you like. Record your own, connect a text-to-speech service, or start with the voice built into your computer.',
   },
   {
     question: 'Can I add my own characters and music?',

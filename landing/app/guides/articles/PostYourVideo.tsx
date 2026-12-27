@@ -76,10 +76,10 @@ export default function PostYourVideo() {
             <span className={styles.fits}>Fits all three. Don’t crop it.</span>
           </div>
         </div>
-        <p>Click <strong>Exports</strong>, then <strong>Export video</strong>, and Finder shows you the file.</p>
+        <p>Click <strong>Exports</strong>, then <strong>Export video</strong>, and the app shows you the file.</p>
         <ul>
-          <li><strong>iPhone:</strong> click AirDrop in Finder’s sidebar, then drag the video onto your phone.</li>
-          <li><strong>Android:</strong> put it in Google Drive, then download it on your phone.</li>
+          <li><strong>Mac to iPhone:</strong> click AirDrop in Finder’s sidebar, then drag the video onto your phone.</li>
+          <li><strong>Windows or Android:</strong> put it in Google Drive, then download it on your phone.</li>
         </ul>
       </Step>
 

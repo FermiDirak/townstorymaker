@@ -31,7 +31,7 @@ export default function downloadEmail(page: string, order: string): { html: stri
 </head>
 <body style="margin: 0; padding: 0; background: ${PAPER};">
   <!-- Inboxes show this next to the subject. -->
-  <div style="display: none; max-height: 0; overflow: hidden;">Your app is ready. Open this on your Mac.</div>
+  <div style="display: none; max-height: 0; overflow: hidden;">Your app is ready. Open this on your computer.</div>
   <table ${TABLE} style="background: ${PAPER};">
     <tr><td align="center" style="padding: 28px 12px 36px; font-family: ${FONT}; color: ${INK};">
       <a href="${home}" style="color: ${INK}; font-size: 20px; font-weight: 900; text-decoration: none;">TownStoryMaker</a>
@@ -47,13 +47,13 @@ export default function downloadEmail(page: string, order: string): { html: stri
         <tr><td style="padding: 0 28px 12px; font-family: ${FONT}; color: ${INK};">
           <table ${TABLE} style="border-top: 2px solid #ece6d3;">
             <tr><td colspan="2" style="padding: 26px 0 18px; font-size: 20px; line-height: 1.2; font-weight: 900;">What to do next</td></tr>
-            ${step(1, 'Download it on your Mac', 'Open the file, then drag the app into Applications.')}
+            ${step(1, 'Download it on your computer', 'Pick Mac or Windows. The page shows you how to open it.')}
             ${step(2, 'Open the app', 'The Instructions tab shows you what to do.')}
             ${step(3, 'Make your first video', `All you need is a town with a stupid law. <a href="${guide}" style="color: ${BLUE}; font-weight: 700;">Here’s how it works</a>.`)}
           </table>
         </td></tr>
         <tr><td style="padding: 0 28px 30px; font-family: ${FONT}; color: ${INK};">
-          <div style="padding: 16px 18px; border-radius: 14px; background: #fff4c2; font-size: 15px; line-height: 1.5;"><strong style="font-weight: 800;">Keep this email.</strong> It’s how you download the app again on a new Mac. The link is only for you, and it stops working after a few downloads.</div>
+          <div style="padding: 16px 18px; border-radius: 14px; background: #fff4c2; font-size: 15px; line-height: 1.5;"><strong style="font-weight: 800;">Keep this email.</strong> It’s how you download the app again on a new computer. The link is only for you, and it stops working after a few downloads.</div>
         </td></tr>
       </table>
       <p style="margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: #6b6656;">Order ${order}</p>
@@ -69,11 +69,11 @@ Get your app:
 ${page}
 
 What to do next
-1. Download it on your Mac. Open the file, then drag the app into Applications.
+1. Download it on your computer. Pick Mac or Windows. The page shows you how to open it.
 2. Open the app. The Instructions tab shows you what to do.
 3. Make your first video. Here's how it works: ${guide}
 
-Keep this email. It's how you download the app again on a new Mac. The link is only for you, and it stops working after a few downloads.
+Keep this email. It's how you download the app again on a new computer. The link is only for you, and it stops working after a few downloads.
 
 Order ${order}
 `;

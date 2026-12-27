@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
+import BuyFor from '../components/BuyFor';
 import Film from '../components/Film';
 import Phone from '../components/Phone';
 import Footer from '../components/Footer';
@@ -77,6 +78,7 @@ export default function Page() {
               <p className="price">{PRICE}</p>
               <p>{included}</p>
               <BuyButton />
+              <BuyFor />
             </div>
             <div className="posts" aria-hidden="true" />
           </section>

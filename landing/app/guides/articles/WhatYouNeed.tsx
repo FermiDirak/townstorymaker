@@ -23,7 +23,7 @@ export default function WhatYouNeed() {
           ))}
           <div className="receipt-total"><dt>Total</dt><dd>{PRICE}</dd></div>
         </dl>
-        <p>You also need a Mac. Not included. Sorry.</p>
+        <p>You also need a Mac or a Windows PC. Not included. Sorry.</p>
       </div>
 
       <h2>Two things you might pay for later</h2>
@@ -42,8 +42,8 @@ export default function WhatYouNeed() {
 
       <h2>Don’t buy anything yet</h2>
       <p>Do it in this order, and you can stop before you’ve spent a cent.</p>
-      <Step number={1} title="Check you have a Mac">
-        <p>No Mac? Don’t buy our app. <Link href="/guides/without-roblox-studio">Try one of these instead.</Link></p>
+      <Step number={1} title="Check your computer">
+        <p>You need a Mac with macOS 13 or later, or a PC with Windows 10 or 11. Only got a phone or a Chromebook? Don’t buy our app. <Link href="/guides/without-roblox-studio">Try one of these instead.</Link></p>
       </Step>
       <Step number={2} title="Try the free AI">
         <p><Link href="/guides/first-ai-agent">Set it up</Link> and ask it for five dumb laws. If that’s fun, keep going.</p>
@@ -64,7 +64,7 @@ export default function WhatYouNeed() {
         <p>Hi. Your kid wants to make a cartoon about a town with a stupid law. They write it, an AI app builds it, and our app plays it and saves the video. Our app doesn’t post anything.</p>
         <ul>
           <li><strong>Ages.</strong> ChatGPT is 13 and up, older in some countries, with your permission under 18. Claude is adults only, and its terms don’t allow shared accounts. Fish Audio needs your permission under 18.</li>
-          <li><strong>What the AI can touch.</strong> Files on the Mac, so give it only the video’s folder. You can set it to ask before it does things.</li>
+          <li><strong>What the AI can touch.</strong> Files on the computer, so give it only the video’s folder. You can set it to ask before it does things.</li>
           <li><strong>What it sees.</strong> The chat and the story go to the AI’s company. Keep real names, schools and addresses out. You can turn off training on your chats in its settings.</li>
           <li><strong>The card.</strong> Keep it. If they need a month of AI, you press the button.</li>
         </ul>

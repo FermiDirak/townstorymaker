@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import BuyFor from '../../components/BuyFor';
 import BuyLabel from '../../components/BuyLabel';
 import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
@@ -50,6 +51,7 @@ export default function Guides() {
           <h2 id="guides-app">Or skip ahead.</h2>
           <p>The street is built. The Mayor is angry. All that’s missing is one dumb law.</p>
           <Link href="/#buy" className="buy"><BuyLabel /></Link>
+          <BuyFor />
         </section>
       </main>
       <Footer />

@@ -39,8 +39,8 @@ export default function FirstAiAgent() {
       </div>
 
       <h2>Set it up</h2>
-      <Step number={1} title="Get the app on your Mac">
-        <p><a href="https://chatgpt.com/download">Download ChatGPT</a> or <a href="https://claude.com/download">download Claude</a>, then sign in. The website and the phone app won’t work for this.</p>
+      <Step number={1} title="Get the app on your computer">
+        <p><a href="https://chatgpt.com/download">Download ChatGPT</a> or <a href="https://claude.com/download">download Claude</a>, then sign in. They both work on Mac and Windows. The website and the phone app won’t work for this.</p>
       </Step>
       <Step number={2} title="Find the agent">
         <p>In ChatGPT, choose <strong>Codex</strong>. In Claude, choose the <strong>Code</strong> tab, then <strong>Local</strong>.</p>

@@ -9,7 +9,7 @@ export default function MakeYourFirstVideo() {
   return (
     <>
       <p className="lead">That video started as about 120 words and a chat with an AI. No drawing. No animating. No editing app.</p>
-      <p>You need a Mac, <Link href="/#buy">our app</Link> and an AI app. <Link href="/guides/what-you-need">Here’s what that costs.</Link></p>
+      <p>You need a Mac or a Windows PC, <Link href="/#buy">our app</Link> and an AI app. <Link href="/guides/what-you-need">Here’s what that costs.</Link></p>
 
       <Step number={1} title="Think of a dumb law">
         <p className="fill-in">In this town, it’s illegal to <span>______</span>.</p>
@@ -65,7 +65,7 @@ export default function MakeYourFirstVideo() {
 
       <Step number={6} title="Export. Post. Act normal.">
         <Clip name="famous" alt="The whole town takes a bow on a stage" isWide />
-        <p>Click <strong>Exports</strong>, then <strong>Export video</strong>, and you get a video that’s the right shape for TikTok, Reels and Shorts. AirDrop it to your phone.</p>
+        <p>Click <strong>Exports</strong>, then <strong>Export video</strong>, and you get a video that’s the right shape for TikTok, Reels and Shorts. <Link href="/guides/post-your-video">Get it on your phone.</Link></p>
         <Tip>
           <strong>Two things that can bite you.</strong>
           <ul>
