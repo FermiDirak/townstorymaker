@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Clip from '../../../components/Clip';
 import CopyButton from '../../../components/CopyButton';
-import { Chat, Prompt } from '../../../components/GuideParts';
+import { Chat, Prompt, WebOnly } from '../../../components/GuideParts';
 import styles from './MakeACharacter.module.css';
 
 const steps = [
@@ -121,7 +121,7 @@ export default function MakeACharacter() {
             <strong>Okay, now which one?</strong>
           </div>
         </div>
-        <label><input type="checkbox" />Stop squinting</label>
+        <WebOnly><label><input type="checkbox" />Stop squinting</label></WebOnly>
       </div>
       <p>Mix up the heights, the hats and the colors. Hair counts as a hat.</p>
 

@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: GuideProps): Promise<Metadata
   return {
     title: `${title} | TownStoryMaker`,
     description,
+    alternates: { types: { 'text/markdown': `/guides/${slug}.md` } },
     openGraph: { title, description, type: 'article', images: [`/guides/${slug}.jpg`] },
   };
 }

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Clip from '../../../components/Clip';
-import { Prompt, Sources } from '../../../components/GuideParts';
+import { Prompt, Sources, WebOnly } from '../../../components/GuideParts';
 import styles from './NoViews.module.css';
 
 interface Shape {
@@ -106,7 +106,7 @@ export default function NoViews() {
       <h2>Which one’s yours?</h2>
       <p>Every graph sinks a little. Look for the steepest bit.</p>
       <div className={styles.picker}>
-        <fieldset>
+        <WebOnly><fieldset>
           <legend className="hidden">Graph shapes</legend>
           {shapes.map((shape, index) => (
             <label key={shape.id} className={styles.shape}>
@@ -115,7 +115,7 @@ export default function NoViews() {
               <span>{shape.name}</span>
             </label>
           ))}
-        </fieldset>
+        </fieldset></WebOnly>
         <div aria-live="polite">
           {shapes.map((shape) => (
             <section key={shape.id} className={`${styles.answer} ${styles[shape.id]}`} aria-label={shape.name}>
@@ -123,7 +123,7 @@ export default function NoViews() {
               <div>
                 <div className={styles.heard}>
                   <Image src={`/guides/pics/reaction-${shape.face}.jpg`} alt="" width={400} height={400} sizes="84px" />
-                  <p>{shape.heard}</p>
+                  <p><span className="hidden">What they heard: </span>{shape.heard}</p>
                 </div>
                 <p>{shape.fix}</p>
                 {shape.message && <Prompt text={shape.message} />}

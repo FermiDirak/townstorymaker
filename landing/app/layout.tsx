@@ -21,6 +21,10 @@ export const viewport: Viewport = { themeColor: '#a5daf6' };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={nunito.variable}>
+      <head>
+        {/* A map of the site for AI agents. */}
+        <link rel="describedby" type="text/plain" href="/llms.txt" />
+      </head>
       <body>{children}</body>
     </html>
   );

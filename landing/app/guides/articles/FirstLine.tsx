@@ -56,13 +56,13 @@ export default function FirstLine() {
       <div className="versus">
         <figure className="chat">
           <figcaption>Keep it</figcaption>
-          <p className="bubble bubble-you">In this town, it’s illegal to touch the statue. I have its arm.</p>
-          <p className="bubble bubble-ai">why do you have its arm</p>
+          <p className="bubble bubble-you"><span className="hidden">You: </span>In this town, it’s illegal to touch the statue. I have its arm.</p>
+          <p className="bubble bubble-ai"><span className="hidden">Friend: </span>why do you have its arm</p>
         </figure>
         <figure className="chat">
           <figcaption>Fix it</figcaption>
-          <p className="bubble bubble-you">In this town, it’s illegal to ride a giraffe to work.</p>
-          <p className="bubble bubble-ai">lol ok</p>
+          <p className="bubble bubble-you"><span className="hidden">You: </span>In this town, it’s illegal to ride a giraffe to work.</p>
+          <p className="bubble bubble-ai"><span className="hidden">Friend: </span>lol ok</p>
         </figure>
       </div>
 
@@ -70,7 +70,7 @@ export default function FirstLine() {
       <p>The law, already happening. Never a black screen with words on it.</p>
       <div className={styles.shots} tabIndex={0} role="group" aria-label="First shots">
         <div>
-          <div className={styles.card}><b>The Town Where Nobody Sits</b><span>Part 1</span></div>
+          <div className={styles.card} role="img" aria-label="A black screen that says The Town Where Nobody Sits, Part 1"><b>The Town Where Nobody Sits</b><span>Part 1</span></div>
           <strong>Not a title card</strong>
           <span>That’s just hello again, but typed.</span>
         </div>

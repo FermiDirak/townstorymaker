@@ -14,6 +14,16 @@ Copy `.env.example` to `.env.local`, or set the same variables on your host, the
 - `NEXT_PUBLIC_CHECKOUT_URL`: where the buy buttons go. Until it's set, they say the shop isn't open yet.
 - `NEXT_PUBLIC_SITE_URL`: the site's address, for the preview image when the page is shared.
 
+## For AI agents
+
+`/llms.txt` is a map of the site. It takes the guides from `app/guides/guides.ts`, so a new guide shows up by itself.
+
+Every page has a Markdown version, at its own address plus `.md` (`/index.md` for the home page). Asking for the normal address with an `Accept: text/markdown` header works too.
+
+- **Home page:** both versions take their words from `app/home.ts`. If you add a section to `app/page.tsx`, add it to `app/index.md/route.ts` too.
+- **Guides:** `app/guides/toMarkdown.ts` turns the same components into Markdown, so there's nothing extra to write. Pictures become their alt text and a link. Wrap things like “tap one” in `WebOnly`, and what should replace them in `MarkdownOnly`.
+- **Anything new:** send it with `markdownResponse` from `app/markdown.ts`, add a rewrite in `next.config.ts`, name it in the page's `alternates`, and link to it from `app/llms.txt/route.ts`.
+
 ## The live town
 
 The town behind the first and last sections runs the app's own engine from `../client/src/engine`, so changes to the engine show up here too. The street comes from `videos/trailer/assets`, so changing the trailer's houses changes the page as well. When hosting, set this folder as the root but keep the files outside it available to the build.

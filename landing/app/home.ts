@@ -1,4 +1,4 @@
-/** The home page's words. */
+/** The home page's words, shared by the web page and its Markdown version, `index.md`. */
 
 export const headline = 'In this town, nobody edits videos.';
 export const lede = 'You write a short story. Your coding agent turns it into an “In this town” video. For Mac, paid once.';

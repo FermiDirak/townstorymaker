@@ -98,7 +98,7 @@ Prices, plans, age limits, setup steps and platform rules change, and a wrong on
 
 ## 6. Build it
 
-1. Find the guide's `slug`, title and summary in `landing/app/guides/guides.ts`. Add an entry if it's new.
+1. Find the guide's `slug`, title and summary in `landing/app/guides/guides.ts`. Add an entry if it's new. Its `about` says plainly what's in the guide, for AI agents choosing what to read.
 2. Write `landing/app/guides/articles/<Name>.tsx`: a default-exported component that returns a fragment. The page adds the title and summary, so start with a paragraph.
 3. Add it to `landing/app/guides/articles/index.ts`. That opens its card, which says "Coming soon" until then.
 
@@ -110,6 +110,8 @@ Use what's there:
 - App screens in `landing/public/guides/app/`. Check that they match the current app, and crop them so the words can be read on a phone.
 - `PRICE` from `landing/app/price.ts`. Never type our price.
 - `next/image` inside `<figure>`, with alt text. Each guide has a 640 × 480 picture at `landing/public/guides/<slug>.jpg`. Some are placeholders. Look at any picture before using it, and check that screenshots match the current app.
+
+AI agents read a Markdown version of each guide, made from the same component. Give every picture alt text that says what matters in it. If something only makes sense on the web page, such as “tap one” or “follow the colors”, wrap it in `WebOnly` and put what should replace it in `MarkdownOnly`. Then read the guide's address plus `.md` to check it.
 
 Only link to guides that are listed in `articles/index.ts`.
 

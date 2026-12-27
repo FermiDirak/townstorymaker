@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Clip from '../../../components/Clip';
 import CopyButton from '../../../components/CopyButton';
+import { MarkdownOnly, WebOnly } from '../../../components/GuideParts';
 import styles from './StoryIdeas.module.css';
 
 interface Idea {
@@ -100,15 +101,18 @@ function IdeaCard({ number, idea: { law, then, isBig, clip } }: { number: number
   const text = `In this town, ${law}`;
   const look = clip ? (clip.isWide ? styles.wide : styles.tall) : '';
   return (
-    <li className={`${styles.card} ${isBig ? styles.big : ''} ${look}`}>
-      {clip && <Clip {...clip} />}
-      <div className={styles.words}>
-        <span className={styles.number}>{number}</span>
-        {/* The small ones skip the words they all share. */}
-        <p className={styles.law}>{isBig ? text : law.replace(/[a-z]/, (letter) => letter.toUpperCase())}</p>
-        <p className={styles.then}>{then}</p>
-        <div className={styles.copy}><CopyButton text={`${text} ${then}`} label={`idea ${number}`} /></div>
-      </div>
+    <li value={number} className={`${styles.card} ${isBig ? styles.big : ''} ${look}`}>
+      <MarkdownOnly>{text} {then}</MarkdownOnly>
+      <WebOnly>
+        {clip && <Clip {...clip} />}
+        <div className={styles.words}>
+          <span className={styles.number}>{number}</span>
+          {/* The small ones skip the words they all share. */}
+          <p className={styles.law}>{isBig ? text : law.replace(/[a-z]/, (letter) => letter.toUpperCase())}</p>
+          <p className={styles.then}>{then}</p>
+          <div className={styles.copy}><CopyButton text={`${text} ${then}`} label={`idea ${number}`} /></div>
+        </div>
+      </WebOnly>
     </li>
   );
 }
@@ -118,7 +122,7 @@ export default function StoryIdeas() {
   return (
     <>
       <p className="lead">Take one. Change it, wreck it, make it yours.</p>
-      <p>They all start with “In this town”. We left it off the small ones so you don’t have to read it 50 times. <strong>Copy</strong> puts it back.</p>
+      <WebOnly><p>They all start with “In this town”. We left it off the small ones so you don’t have to read it 50 times. <strong>Copy</strong> puts it back.</p></WebOnly>
       <nav className={styles.jump} aria-label="Kinds of ideas">
         {groups.map(({ id, title }) => <a key={id} href={`#${id}`} className={styles[id]}>{title}</a>)}
       </nav>

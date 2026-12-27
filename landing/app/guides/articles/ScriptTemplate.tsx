@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Clip from '../../../components/Clip';
-import { Prompt } from '../../../components/GuideParts';
+import { MarkdownOnly, Prompt, WebOnly } from '../../../components/GuideParts';
 import styles from './ScriptTemplate.module.css';
 
 const template = `1. In this town, it’s illegal to [SOMETHING NORMAL].
@@ -86,7 +86,7 @@ export default function ScriptTemplate() {
         <ol>
           {story.map(({ part, line, extra }, index) => (
             <li key={part}>
-              <span className={styles.part}>{index + 1}. {part}</span>
+              <span className={styles.part}><WebOnly>{index + 1}. </WebOnly>{part}</span>
               <div className={styles.row}>
                 <p className={styles.line}>{line}</p>
                 {extra}
@@ -95,7 +95,7 @@ export default function ScriptTemplate() {
           ))}
         </ol>
       </div>
-      <p><strong>Follow the colors.</strong> The sandwich, the math and the mustache all look like throwaway jokes. Then they come back. Do that with yours.</p>
+      <p><strong><WebOnly>Follow the colors.</WebOnly><MarkdownOnly>Follow the bold words.</MarkdownOnly></strong> The sandwich, the math and the mustache all look like throwaway jokes. Then they come back. Do that with yours.</p>
       <p>Two lines matter most: <Link href="/guides/first-line">the first one</Link> and <Link href="/guides/twist-ending">the twist</Link>.</p>
 
       <h2>Rather be asked?</h2>
@@ -109,8 +109,8 @@ export default function ScriptTemplate() {
           <Clip name={clip} alt={alt} />
           <div>
             <h3>{title}</h3>
-            <p><del>{before}</del></p>
-            <p className={styles.after}>{after}</p>
+            <p><span className="hidden">Before: </span><del>{before}</del></p>
+            <p className={styles.after}><span className="hidden">After: </span>{after}</p>
             {note && <p>{note}</p>}
           </div>
         </section>

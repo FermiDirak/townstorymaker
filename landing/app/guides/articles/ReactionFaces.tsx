@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Chat, Prompt, Scenes } from '../../../components/GuideParts';
+import { Chat, MarkdownOnly, Prompt, Scenes, WebOnly } from '../../../components/GuideParts';
 import styles from './ReactionFaces.module.css';
 
 /** In story order: the lines tell one when they're tapped from first to last. */
@@ -34,7 +34,7 @@ export default function ReactionFaces() {
       <p className="lead">There are only ten faces. That’s plenty. The funny part is when you swap them.</p>
 
       <h2>Pick a face</h2>
-      <p>Tap them in order. It’s a very short tragedy.</p>
+      <p><WebOnly>Tap</WebOnly><MarkdownOnly>Read</MarkdownOnly> them in order. It’s a very short tragedy.</p>
       <fieldset className={styles.picker}>
         <legend className="hidden">The ten faces</legend>
         <div className={styles.faces}>
@@ -43,9 +43,9 @@ export default function ReactionFaces() {
               <input type="radio" name="face" value={name} defaultChecked={index === 0} />
               <span className={styles.picture}>
                 <Image src={`/guides/pics/reaction-${name}.jpg`} alt="" width={400} height={400} sizes="(max-width: 760px) 60vw, 300px" />
-                <span className={styles.says}>{says}</span>
+                <WebOnly><span className={styles.says}>{says}</span></WebOnly>
               </span>
-              <span className={styles.about}><strong>{name[0].toUpperCase() + name.slice(1)}</strong>{when}</span>
+              <span className={styles.about}><strong>{name[0].toUpperCase() + name.slice(1)}</strong>{when}<MarkdownOnly> He says: “{says}”</MarkdownOnly></span>
             </label>
           ))}
         </div>

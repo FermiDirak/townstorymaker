@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Clip from '../../../components/Clip';
-import { Prompt, Step } from '../../../components/GuideParts';
+import { MarkdownOnly, Prompt, Step, WebOnly } from '../../../components/GuideParts';
 import styles from './TwistEnding.module.css';
 
 const twists = [
@@ -89,7 +89,7 @@ export default function TwistEnding() {
       <p>The <Link href="/guides/script-template">script template</Link> shows where it all goes. The top line has <Link href="/guides/first-line">its own guide</Link>.</p>
 
       <h2>Five secrets a law can hide</h2>
-      <p>Read the law and the clue. Guess, then tap. The first one’s on us.</p>
+      <p>Read the law and the clue. <WebOnly>Guess, then tap. The first one’s on us.</WebOnly><MarkdownOnly>Guess, then read on.</MarkdownOnly></p>
       <div className={styles.guesses}>
         {twists.map(({ law, clue, type, truth }, index) => (
           <details key={type} className={styles.guess} open={index === 0}>

@@ -156,8 +156,8 @@ export default function MakeASeries() {
       <h2>Pretend nobody saw episode one</h2>
       <p>Because somebody didn’t. Don’t make them do homework.</p>
       <div className={styles.fix}>
-        <p><del>Remember Grandma’s dog? He’s back.</del></p>
-        <p><strong>Grandma’s dog is bigger than the bakery. Today, he got out.</strong></p>
+        <p><span className="hidden">Before: </span><del>Remember Grandma’s dog? He’s back.</del></p>
+        <p><span className="hidden">After: </span><strong>Grandma’s dog is bigger than the bakery. Today, he got out.</strong></p>
       </div>
       <p>Every episode gets its own law, problem and <Link href="/guides/twist-ending">twist</Link>. The shared secret is a bonus. Miss the checkers, and the hot tub still works.</p>
 

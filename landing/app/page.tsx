@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
 import Film from '../components/Film';
@@ -8,6 +9,10 @@ import Town from '../components/Town';
 import studio from '../public/stills/studio.jpg';
 import { headline, included, lede, questions, samples, steps } from './home';
 import { PRICE } from './price';
+
+export const metadata: Metadata = {
+  alternates: { types: { 'text/markdown': '/index.md' } },
+};
 
 export default function Page() {
   return (

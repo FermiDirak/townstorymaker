@@ -68,6 +68,16 @@ export function Scenes({ scenes }: { scenes: Scene[] }) {
   );
 }
 
+/** Something only the web page needs, such as “tap one”. Its Markdown version leaves it out. */
+export function WebOnly({ children }: { children: ReactNode }) {
+  return children;
+}
+
+/** Words that stand in for something the Markdown version can't show. The web page leaves them out. */
+export function MarkdownOnly(_: { children: ReactNode }) {
+  return null;
+}
+
 /** The pages behind a guide's facts, tucked away. */
 export function Sources({ checked, links }: { checked: string; links: [name: string, url: string][] }) {
   return (

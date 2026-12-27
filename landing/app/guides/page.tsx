@@ -5,11 +5,12 @@ import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
 import { PRICE } from '../price';
 import { articles } from './articles';
-import { guideGroups } from './guides';
+import { guideGroups, guidesIntro } from './guides';
 
 export const metadata: Metadata = {
   title: 'Guides: how to make “In this town” Roblox videos',
   description: 'Step-by-step help for making your own “In this town” videos: ideas, scripts, characters, shots and posting. No coding or editing needed.',
+  alternates: { types: { 'text/markdown': '/guides.md' } },
 };
 
 export default function Guides() {
@@ -20,7 +21,7 @@ export default function Guides() {
           <TopBar price={PRICE} />
           <div className="guides-title">
             <h1>Make your own <span>“In this town”</span> video.</h1>
-            <p>You don’t need to code, edit or animate. Begin with “Start here”, or jump to wherever you’re stuck.</p>
+            <p>{guidesIntro}</p>
             <nav className="guides-jump" aria-label="Guide topics">
               {guideGroups.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
             </nav>
