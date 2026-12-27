@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
 import { PRICE } from '../price';
 import { articles } from './articles';
@@ -49,10 +50,7 @@ export default function Guides() {
           <Link href="/#buy" className="buy">See what you get for {PRICE}</Link>
         </section>
       </main>
-      <footer>
-        <span>TownStoryMaker</span>
-        <span>It is illegal to finish a guide and not make a video.</span>
-      </footer>
+      <Footer />
     </>
   );
 }

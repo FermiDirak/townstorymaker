@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Clip from '../../../components/Clip';
 import Film from '../../../components/Film';
+import Footer from '../../../components/Footer';
 import TopBar from '../../../components/TopBar';
 import { PRICE } from '../../price';
 import { articles } from '../articles';
@@ -69,10 +70,7 @@ export default async function GuidePage({ params }: GuideProps) {
           <Link href="/#buy" className="buy">See what you get for {PRICE}</Link>
         </section>
       </main>
-      <footer>
-        <span>TownStoryMaker</span>
-        <span>It is illegal to finish a guide and not make a video.</span>
-      </footer>
+      <Footer />
     </>
   );
 }

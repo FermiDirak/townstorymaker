@@ -2,6 +2,7 @@ import Image from 'next/image';
 import BuyButton from '../components/BuyButton';
 import Film from '../components/Film';
 import Phone from '../components/Phone';
+import Footer from '../components/Footer';
 import TopBar from '../components/TopBar';
 import Town from '../components/Town';
 import studio from '../public/stills/studio.jpg';
@@ -120,10 +121,7 @@ export default function Page() {
         </Town>
       </main>
 
-      <footer>
-        <span>TownStoryMaker</span>
-        <span>It is illegal to ask the Mayor about the umbrella.</span>
-      </footer>
+      <Footer />
     </>
   );
 }
