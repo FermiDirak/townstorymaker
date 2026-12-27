@@ -39,6 +39,16 @@ const THUMBNAIL_SIZE = 288;
 const THUMBNAIL_TIME = 1;
 const NO_ASSETS: GalleryState = { assets: [], isLoading: true };
 
+/** Something like `wearHat(person, hat)` works on other things, so there's nothing to show on its own. */
+function isHelper(make: { length: number }): boolean {
+  return make.length > 1;
+}
+
+/** Only gives an asset the shot's tools if it needs them. Otherwise they'd replace its first option, such as a count. */
+function withTools(make: MakeAsset): MakeAsset {
+  return make.length === 0 ? () => (make as () => unknown)() : make;
+}
+
 export default class AssetGallery {
   private state = NO_ASSETS;
 
@@ -115,7 +125,7 @@ export default class AssetGallery {
     let makers: [string, MakeAsset][];
     try {
       makers = Object.entries(runCode(path, compiled.code))
-        .filter((entry): entry is [string, MakeAsset] => typeof entry[1] === 'function');
+        .filter((entry): entry is [string, MakeAsset] => typeof entry[1] === 'function' && !isHelper(entry[1]));
     } catch (error) {
       return [{ ...asset, error: describe(error) }];
     }
@@ -123,7 +133,7 @@ export default class AssetGallery {
     for (const [exportName, make] of makers) {
       const name = exportName === 'default' ? fileName : exportName;
       const photographed = await this.photograph({
-        ...asset, assetId: `${path}#${exportName}`, name, title: readableName(name), make,
+        ...asset, assetId: `${path}#${exportName}`, name, title: readableName(name), make: withTools(make),
       }, describe);
       if (photographed) assets.push(photographed);
     }

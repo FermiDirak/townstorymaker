@@ -37,7 +37,6 @@ export function well({ at = [0, 0, 0] }: Placement = {}) {
 ```
 
 - Give every group a `name`. Then `tsmaker check` can tell you what's hiding a face.
-- Make each function work without any options, so the user can see it in the Assets tab.
 - Sizes: an adult is 1.8 tall, a door 2.2, a table 1, a seat 0.55.
 - If someone holds it in one hand, put the handle at `[0, 0, 0]`.
 

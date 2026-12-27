@@ -90,7 +90,7 @@ Stay in this chat and keep improving it until they're happy. Read "When they ask
 | `direction.md` | You write this. Your one-page plan: the twist, cast, voices, places, key moments, music, and notes on what the user likes |
 | `episode.json` | Which shots play, in what order, over which words |
 | `shots/<id>.ts` | What each shot looks like |
-| `assets/` | Characters, places, objects, models and sounds. One file per thing, named after it. Look here before making something new. Export a function for each thing that works without any options, so the user can see it in the app's Assets tab |
+| `assets/` | Characters, places, objects, models and sounds. One file per thing, named after it. Look here before making something new. |
 | `voice/` | The recordings, one file for each line |
 | `references/` | The guides. Don't edit them |
 | `renders/` | Exported videos |
