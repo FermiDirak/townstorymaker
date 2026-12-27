@@ -85,6 +85,12 @@ export type ExportStatus =
   | { state: 'done'; fileName: string }
   | { state: 'failed'; message: string };
 
+export interface ExportedVideo {
+  fileName: string;
+  exportedAt: number;
+  bytes: number;
+}
+
 export type WorkerTask =
   | { type: 'look'; shotId: string | null; at: string | null; isStrip: boolean }
   | { type: 'align'; files: (string | null)[] }
@@ -117,7 +123,10 @@ export interface StudioBridge {
     chooseProject(): void;
     openRecentProject(folder: string): void;
     exportVideo(): void;
-    showExport(): void;
+    onExports(listener: (videos: ExportedVideo[]) => void): void;
+    watchExport(fileName: string): void;
+    showExport(fileName: string): void;
+    loadExportThumbnail(fileName: string): Promise<string | null>;
     showAssets(): void;
     showPreviewMenu(state: PreviewMenuState): Promise<PreviewAction | null>;
     saveScreenshot(screenshot: Screenshot): void;
@@ -158,7 +167,10 @@ export enum Channel {
   ChooseProject = 'viewer:chooseProject',
   OpenRecentProject = 'viewer:openRecentProject',
   ExportVideo = 'viewer:exportVideo',
+  Exports = 'viewer:exports',
+  WatchExport = 'viewer:watchExport',
   ShowExport = 'viewer:showExport',
+  LoadExportThumbnail = 'viewer:loadExportThumbnail',
   ShowAssets = 'viewer:showAssets',
   ShowPreviewMenu = 'viewer:showPreviewMenu',
   SaveScreenshot = 'viewer:saveScreenshot',

@@ -15,7 +15,7 @@ interface FinishStepProps {
   exportStatus: ExportStatus;
   onShowEditor: () => void;
   onExport: () => void;
-  onShowExport: () => void;
+  onShowExport: (fileName: string) => void;
 }
 
 /** Watching the video, asking for changes in the same chat, and saving it. */
@@ -64,7 +64,7 @@ export function FinishStep({
             isDisabled={isExporting}
             onPress={onExport}
           />
-          {exportStatus.state === 'done' && <Button label={`Show in ${FILE_BROWSER}`} onPress={onShowExport} />}
+          {exportStatus.state === 'done' && <Button label={`Show in ${FILE_BROWSER}`} onPress={() => onShowExport(exportStatus.fileName)} />}
         </View>
       </TickTask>
     </>

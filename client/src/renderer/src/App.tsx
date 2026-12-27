@@ -3,7 +3,9 @@ import {
 } from 'react';
 import { StyleSheet, View } from 'react-native';
 import describeBuild from '../../../../shared/describeBuild';
-import type { AssetLibrary, ExportStatus, RecentProject, Song } from '../../bridge/bridge';
+import type {
+  AssetLibrary, ExportStatus, ExportedVideo, RecentProject, Song,
+} from '../../bridge/bridge';
 import { FishStatus } from '../../bridge/fishVoice';
 import type AssetGallery from './assets/AssetGallery';
 import { Button, colors } from './design-system';
@@ -12,6 +14,7 @@ import { ShotStatus } from './episode/EpisodePlayer';
 import studioBridge from './studioBridge';
 import { AssetsPage } from './studio/AssetsPage';
 import { EditorPage } from './studio/EditorPage';
+import { ExportsMenu } from './studio/ExportsMenu';
 import { HomePage } from './studio/HomePage';
 import { InstructionsPage } from './studio/InstructionsPage';
 import { Message } from './studio/Message';
@@ -35,6 +38,7 @@ interface AppProps {
 export function App({ player, gallery }: AppProps) {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
+  const [exportedVideos, setExportedVideos] = useState<ExportedVideo[]>([]);
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const [library, setLibrary] = useState<AssetLibrary | null>(null);
   const [songs, setSongs] = useState<Song[] | null>(null);
@@ -71,6 +75,7 @@ export function App({ player, gallery }: AppProps) {
       showPage(StudioPage.Editor);
     });
     viewer.onExportStatus(setExportStatus);
+    viewer.onExports(setExportedVideos);
     viewer.onRecentProjects(setRecentProjects);
     music.onSongs(setSongs);
     viewer.start();
@@ -102,10 +107,14 @@ export function App({ player, gallery }: AppProps) {
     <View style={styles.window}>
       <WindowHeader
         title={stage?.episode.title ?? 'TownStorymaker Studio'}
-        exportStatus={exportStatus}
-        isExportable={shots.length > 0}
-        onExport={viewer.exportVideo}
-        onShowExport={viewer.showExport}
+        actions={folder !== null && (
+          <ExportsMenu
+            key={folder}
+            videos={exportedVideos}
+            exportStatus={exportStatus}
+            isExportable={shots.length > 0}
+          />
+        )}
       >
         {folder !== null && (
           <WindowTabs

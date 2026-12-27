@@ -37,7 +37,7 @@ interface InstructionsPageProps {
   onShowVoice: () => void;
   onShowMusic: () => void;
   onExport: () => void;
-  onShowExport: () => void;
+  onShowExport: (fileName: string) => void;
 }
 
 export function InstructionsPage({

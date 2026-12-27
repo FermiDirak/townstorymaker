@@ -1,47 +1,33 @@
 import { StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
-import type { ExportStatus } from '../../../bridge/bridge';
 import {
-  Button, IconName, Text, colors, size, space,
+  Text, colors, size, space,
 } from '../design-system';
 import IS_MAC from '../isMac';
 
 interface WindowHeaderProps {
   title: string;
-  exportStatus: ExportStatus;
-  isExportable: boolean;
-  onExport: () => void;
-  onShowExport: () => void;
+  /** Shown on the right. */
+  actions: ReactNode;
   children?: ReactNode;
 }
 
-export function WindowHeader({
-  title, exportStatus, isExportable, onExport, onShowExport, children,
-}: WindowHeaderProps) {
-  const isExporting = exportStatus.state === 'exporting';
+export function WindowHeader({ title, actions, children }: WindowHeaderProps) {
   return (
     <View id="window-header" style={styles.header}>
       <View style={[styles.side, styles.title]}>
         <Text color="muted" numberOfLines={1}>{title}</Text>
       </View>
       {children}
-      <View style={[styles.side, styles.actions]}>
-        {exportStatus.state === 'done' && <Button label="Show file" onPress={onShowExport} />}
-        {isExportable && (
-          <Button
-            label={isExporting ? `Exporting ${exportStatus.percent}%` : 'Export'}
-            icon={IconName.Export}
-            isDisabled={isExporting}
-            onPress={onExport}
-          />
-        )}
-      </View>
+      <View style={[styles.side, styles.actions]}>{actions}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
+    // Lets a popup in the header hang over the page below.
+    zIndex: 1,
     height: size.header,
     flexDirection: 'row',
     alignItems: 'center',

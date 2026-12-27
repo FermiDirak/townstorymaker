@@ -20,6 +20,7 @@ export enum IconName {
   Music = 'music',
   Microphone = 'microphone',
   Info = 'info',
+  Folder = 'folder',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -41,6 +42,7 @@ const PATHS: Record<IconName, string> = {
   [IconName.Music]: 'M6 12V3.5l7-1.5v8.5M6 12a1.8 1.8 0 1 1-3.6 0A1.8 1.8 0 0 1 6 12zM13 10.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0z',
   [IconName.Microphone]: 'M8 1.8a2 2 0 0 1 2 2V8a2 2 0 0 1-4 0V3.8a2 2 0 0 1 2-2zM3.5 7.8a4.5 4.5 0 0 0 9 0M8 12.3v2',
   [IconName.Info]: 'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0zM8 7.4v3.4M8 5v.1',
+  [IconName.Folder]: 'M2 12V4a1 1 0 0 1 1-1h3.2l1.6 1.8H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z',
   [IconName.Warning]: 'M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1',
 };
 

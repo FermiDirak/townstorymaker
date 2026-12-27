@@ -69,7 +69,7 @@ Stay in this chat and keep improving it until they're happy. Read "When they ask
 - Make the change, look at it, then take them to it with `tsmaker go <id>`. Use `tsmaker play` after a big change.
 - If the words change, update `script.md` and the shot's `says`, then record only that line again.
 - If something was missing, mention it once: `tsmaker show voice` takes them to where they set up better voices, and `tsmaker show music` to where they add songs.
-- When they're happy, tell them to click **Export** at the top right of the app. It saves the video and shows them the file. If you change anything after that, remind them to export again.
+- When they're happy, tell them to click **Exports** at the top right of the app, then **Export video**. It saves the video and shows them the file. If you change anything after that, remind them to export again.
 
 ## Rules
 

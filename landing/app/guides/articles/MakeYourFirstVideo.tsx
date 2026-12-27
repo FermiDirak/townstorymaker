@@ -65,7 +65,7 @@ export default function MakeYourFirstVideo() {
 
       <Step number={6} title="Export. Post. Act normal.">
         <Clip name="famous" alt="The whole town takes a bow on a stage" isWide />
-        <p>Click <strong>Export</strong> and you get a video that’s the right shape for TikTok, Reels and Shorts. AirDrop it to your phone.</p>
+        <p>Click <strong>Exports</strong>, then <strong>Export video</strong>, and you get a video that’s the right shape for TikTok, Reels and Shorts. AirDrop it to your phone.</p>
         <Tip>
           <strong>Two things that can bite you.</strong>
           <ul>

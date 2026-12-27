@@ -25,6 +25,8 @@ import MusicLibrary, { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
 import type RecentProjects from './RecentProjects';
 import type RenderWorker from './RenderWorker';
+import { EXPORTS, exportThumbnail, exportedVideos } from './exportedVideos';
+import freePath from './freePath';
 import loadLibrary from './loadLibrary';
 import loadSnapshot from './loadSnapshot';
 import loadThumbnail from './loadThumbnail';
@@ -45,7 +47,7 @@ const LINKS = [
   ...Object.values(guideLinks),
   NARRATOR_VOICE.url,
 ];
-const IGNORED_PATHS = ['renders', '.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
+const IGNORED_PATHS = ['.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
 
 function isInside(path: string, folder: string): boolean {
   return path === folder || path.startsWith(folder + sep);
@@ -94,6 +96,7 @@ export default class Viewer {
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
       this.sendRecentProjects();
       this.sendSongs();
+      this.sendExports();
       const shotId = this.position?.shotId;
       if (shotId) this.pendingRequest ??= { type: 'go', shotId };
       this.sendPendingRequest();
@@ -107,7 +110,9 @@ export default class Viewer {
       if (this.recentProjects.folders.includes(folder)) void attempt(() => this.open(folder));
     });
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
-    this.listen(Channel.ShowExport, () => this.showExport());
+    this.listen(Channel.WatchExport, (fileName: string) => void attempt(() => this.watchExport(fileName)));
+    this.listen(Channel.ShowExport, (fileName: string) => shell.showItemInFolder(this.exportedPath(fileName)));
+    this.answer(Channel.LoadExportThumbnail, (fileName: string) => exportThumbnail(this.exportedPath(fileName)));
     this.listen(Channel.ShowAssets, () => void attempt(() => this.showAssets()));
     this.answer(Channel.ShowPreviewMenu, (state: PreviewMenuState) => showPreviewMenu(this.window!, state));
     this.listen(Channel.SaveScreenshot, (screenshot: Screenshot) => void attempt(() => this.saveScreenshot(screenshot)));
@@ -178,13 +183,17 @@ export default class Viewer {
       this.folder = folder;
       createSharedAssets();
       this.watchers = [
-        this.watch(folder, () => this.reloadSoon()),
+        this.watch(folder, (path) => {
+          if (!path || !isInside(path, EXPORTS)) this.reloadSoon();
+          else if (!path.endsWith('.partial')) this.sendExports();
+        }),
         this.watch(sharedAssetsFolder(), (path) => {
           if (path && isInside(path, MUSIC)) this.sendSongs();
           this.reloadSoon();
         }),
       ];
       this.recentProjects.add(folder);
+      this.sendExports();
       await this.reload();
     }
     // An agent may have asked for this while the user is typing somewhere else, so leave their keyboard alone.
@@ -338,6 +347,20 @@ export default class Viewer {
     this.send(Channel.Songs, this.music.songs(this.assets));
   }
 
+  private sendExports(): void {
+    if (this.folder) this.send(Channel.Exports, exportedVideos(this.folder));
+  }
+
+  /** Only for files in the exports folder, wherever the name points. */
+  private exportedPath(fileName: string): string {
+    return join(this.folder!, EXPORTS, basename(fileName));
+  }
+
+  private async watchExport(fileName: string): Promise<void> {
+    const problem = await shell.openPath(this.exportedPath(fileName));
+    if (problem) throw new Error(problem);
+  }
+
   private addSongs(paths: string[]): void {
     try {
       this.music.add(paths);
@@ -398,8 +421,9 @@ export default class Viewer {
     report({ state: 'exporting', percent: 0 });
     try {
       const { renderPath } = Project.at(snapshot.folder);
-      const { path } = await this.worker.render(snapshot, renderPath, (percent) => report({ state: 'exporting', percent }));
+      const { path } = await this.worker.render(snapshot, freePath(renderPath), (percent) => report({ state: 'exporting', percent }));
       if (snapshot.folder === this.folder) this.exportPath = path;
+      this.sendExports();
       report({ state: 'done', fileName: basename(path) });
       shell.showItemInFolder(path);
     } catch (error) {
