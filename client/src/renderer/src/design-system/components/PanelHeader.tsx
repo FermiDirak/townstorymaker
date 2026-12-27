@@ -21,6 +21,8 @@ export function PanelHeader({ title, detail, children }: PanelHeaderProps) {
 
 const styles = StyleSheet.create({
   header: {
+    // Lets a popup in the header hang over the panel below.
+    zIndex: 1,
     height: size.panelHeader,
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,5 +1,5 @@
 import {
-  useEffect, useRef, useState, type ComponentRef,
+  useEffect, useRef, useState, type ComponentRef, type ReactNode,
 } from 'react';
 import {
   StyleSheet, View, type LayoutChangeEvent,
@@ -19,13 +19,15 @@ interface PreviewPanelProps {
   player: EpisodePlayer;
   state: PlayerState;
   stage: EpisodeStage;
+  /** Shown on the right of the header. */
+  tips: ReactNode;
   onShowInstructions: () => void;
 }
 
 const MAX_WIDTH = 1080;
 
 export function PreviewPanel({
-  player, state, stage, onShowInstructions,
+  player, state, stage, tips, onShowInstructions,
 }: PreviewPanelProps) {
   const screen = useRef<ComponentRef<typeof View>>(null);
   const [isShowingAppButtons, setIsShowingAppButtons] = useState(false);
@@ -49,7 +51,7 @@ export function PreviewPanel({
 
   return (
     <View style={styles.panel}>
-      <PanelHeader title={shot ? `Shot ${shotIndex + 1} of ${shots.length}` : 'Preview'} />
+      <PanelHeader title={shot ? `Shot ${shotIndex + 1} of ${shots.length}` : 'Preview'}>{tips}</PanelHeader>
       <View style={styles.well}>
         <View ref={screen} style={styles.frame} onLayout={resize}>
           {isShowingAppButtons && <AppButtons />}

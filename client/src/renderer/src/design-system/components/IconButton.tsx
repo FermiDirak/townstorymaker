@@ -10,14 +10,20 @@ interface IconButtonProps {
   onPress?: () => void;
   isProminent?: boolean;
   isActive?: boolean;
+  /** Bigger and yellow, for something the user should look at. */
+  isWarning?: boolean;
 }
 
 export function IconButton({
-  icon, label, onPress, isProminent = false, isActive = false,
+  icon, label, onPress, isProminent = false, isActive = false, isWarning = false,
 }: IconButtonProps) {
   const { isHovered, hoverHandlers } = useHover();
   let color: ColorName = isActive || isHovered ? 'strong' : 'muted';
   if (isProminent) color = 'onProminent';
+  if (isWarning) color = 'warning';
+  let iconSize = 16;
+  if (isProminent) iconSize = 18;
+  if (isWarning) iconSize = 28;
   return (
     <Pressable
       role="button"
@@ -28,10 +34,11 @@ export function IconButton({
         styles.button,
         isActive && styles.hovered,
         isProminent && styles.prominent,
+        isWarning && styles.warning,
         isHovered && (isProminent ? styles.prominentHovered : styles.hovered),
       ]}
     >
-      <Icon name={icon} color={color} size={isProminent ? 18 : 16} />
+      <Icon name={icon} color={color} size={iconSize} />
     </Pressable>
   );
 }
@@ -48,5 +55,6 @@ const styles = StyleSheet.create({
   prominent: {
     width: 36, height: 36, borderRadius: 18, backgroundColor: colors.prominent,
   },
+  warning: { width: 36, height: 36 },
   prominentHovered: { backgroundColor: colors.prominentHover },
 });

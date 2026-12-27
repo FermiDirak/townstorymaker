@@ -13,6 +13,7 @@ import { HomePage } from './studio/HomePage';
 import { InstructionsPage } from './studio/InstructionsPage';
 import { Message } from './studio/Message';
 import { MusicPage } from './studio/MusicPage';
+import { SoundTips } from './studio/SoundTips';
 import { StatusBar } from './studio/StatusBar';
 import { VoicePage } from './studio/VoicePage';
 import { WindowHeader } from './studio/WindowHeader';
@@ -114,8 +115,24 @@ export function App({ player, gallery }: AppProps) {
         />
       )}
       {folder !== null && page === StudioPage.Editor && (stage
-        ? <EditorPage player={player} state={state} stage={stage} onShowInstructions={showInstructions} />
-        : (
+        ? (
+          <EditorPage
+            player={player}
+            state={state}
+            stage={stage}
+            onShowInstructions={showInstructions}
+            tips={(
+              <SoundTips
+                key={folder}
+                stage={stage}
+                isFishMissing={isFishMissing}
+                hasSongs={Boolean(songs?.length)}
+                onShowVoice={() => showPage(StudioPage.Voice)}
+                onShowMusic={() => showPage(StudioPage.Music)}
+              />
+            )}
+          />
+        ) : (
           <Message title="Can't show this project" detail={error ?? ''} isError>
             <Button label="Open another project" onPress={viewer.chooseProject} />
           </Message>

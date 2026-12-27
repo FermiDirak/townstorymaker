@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type EpisodePlayer from '../episode/EpisodePlayer';
 import type { PlayerState } from '../episode/EpisodePlayer';
@@ -12,11 +12,12 @@ interface EditorPageProps {
   player: EpisodePlayer;
   state: PlayerState;
   stage: EpisodeStage;
+  tips: ReactNode;
   onShowInstructions: () => void;
 }
 
 export function EditorPage({
-  player, state, stage, onShowInstructions,
+  player, state, stage, tips, onShowInstructions,
 }: EditorPageProps) {
   usePlayerKeys(player);
   useEffect(() => () => player.pause(), [player]);
@@ -24,7 +25,13 @@ export function EditorPage({
   return (
     <>
       <View style={styles.panels}>
-        <PreviewPanel player={player} state={state} stage={stage} onShowInstructions={onShowInstructions} />
+        <PreviewPanel
+          player={player}
+          state={state}
+          stage={stage}
+          tips={tips}
+          onShowInstructions={onShowInstructions}
+        />
         <ScriptPanel player={player} state={state} stage={stage} />
       </View>
       {stage.episode.shots.length > 0 && (
