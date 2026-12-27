@@ -54,7 +54,7 @@ const people: Person[] = [
     name: 'The school janitor',
     look: 'Teal overalls, a mop, a gold crown.',
     odd: 'It was in the lost and found. Nobody came for it, so now he’s king.',
-    picture: 'cast-janitor',
+    picture: 'cast-crown',
     alt: 'A smug janitor in teal overalls and a gold crown, holding a mop',
   },
   {

@@ -34,8 +34,8 @@ const traps = [
   {
     picture: 'cast-librarian',
     alt: 'A librarian holding a megaphone',
-    title: 'A free voice',
-    text: 'Fish Audio’s free voices are for personal use. Pay, and pick one marked “Safe to use”.',
+    title: 'Fake fans',
+    text: 'Don’t buy views or followers. TikTok can kick you out of its rewards program, maybe for good.',
   },
   {
     picture: 'cast-brothers',
@@ -44,7 +44,7 @@ const traps = [
     text: 'YouTube won’t pay for one story with new names, or AI videos that feel mass-produced.',
   },
   {
-    picture: 'cast-janitor',
+    picture: 'cast-crown',
     alt: 'A janitor wearing a gold crown',
     title: 'Stuff that isn’t yours',
     text: 'Nice crown. Who made it? You need permission. The outfits in our clips don’t come with the app.',
@@ -123,7 +123,6 @@ export default function MakeMoney() {
           ['YouTube on songs in longer Shorts', 'https://support.google.com/youtube/answer/15424877?hl=en'],
           ['Instagram Gifts', 'https://help.instagram.com/738469380549477'],
           ['Instagram bonuses, by invitation', 'https://creators.instagram.com/bonuses'],
-          ['Fish Audio’s terms', 'https://fish.audio/terms/'],
           ['Roblox name and logo rules', 'https://en.help.roblox.com/hc/en-us/articles/115001708126-Roblox-Name-and-Logo-Guidelines'],
           ['US tax: who has to file', 'https://www.irs.gov/individuals/check-if-you-need-to-file-a-tax-return'],
         ]}

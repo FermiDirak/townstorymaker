@@ -55,10 +55,10 @@ const apps: { name: string; settings: Setting[] }[] = [
 ];
 
 const checks = [
-  'It’s under three minutes.',
-  'There’s no famous song in it.',
-  'My name, school and street aren’t in it.',
-  'I spelled “illegal” right.',
+  'Watch it on your phone with the sound on.',
+  'Read the words on screen. Fix any typos.',
+  'Make sure your caption doesn’t spoil the twist.',
+  'Look for your real name, school or street. Take them out.',
 ];
 
 export default function PostYourVideo() {
