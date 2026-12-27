@@ -6,7 +6,7 @@ const ROUNDING = RADIUS / 2;
 const CURVE_STEPS = 16;
 const FACE = { angle: 1.15, bottom: 0.035, top: 0.38 };
 
-/** The classic head: round, curving in at the top and chin by half its radius. */
+/** The head: round, curving in at the top and chin by half its radius. */
 export function headShape(material: THREE.Material): THREE.Mesh {
   const steps = Array.from({ length: CURVE_STEPS + 1 }, (_, step) => (step / CURVE_STEPS) * (Math.PI / 2));
   const inner = RADIUS - ROUNDING;

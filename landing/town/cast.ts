@@ -67,7 +67,7 @@ export type ResidentName = keyof typeof residents;
 
 export function resident(name: ResidentName, at: [number, number, number] = [0, 0, 0], turn = 0): Character {
   const { look, wears } = residents[name];
-  const person = new Character({ style: 'classic', ...look, name, at, turn });
+  const person = new Character({ ...look, name, at, turn });
   person.head.add(...wears());
   return person;
 }

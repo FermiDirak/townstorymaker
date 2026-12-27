@@ -19,7 +19,7 @@ function glasses() {
 
 export function alvarez(placement: Placement = {}) {
   const person = character({
-    name: 'Mrs. Alvarez', style: 'classic', skin: '#efc4a4', height: 1.65,
+    name: 'Mrs. Alvarez', skin: '#efc4a4', height: 1.65,
     shirtImage, pantsImage,
     wears: [{ shape: hairShape, image: hairImage }],
     ...placement,

@@ -19,7 +19,7 @@ function glasses() {
 
 export function grandma(placement: Placement = {}) {
   const person = character({
-    name: 'grandma', style: 'classic', skin: '#efc4a4', height: 1.6,
+    name: 'grandma', skin: '#efc4a4', height: 1.6,
     shirtImage, pantsImage,
     wears: [{ shape: hairShape, image: hairImage }],
     ...placement,

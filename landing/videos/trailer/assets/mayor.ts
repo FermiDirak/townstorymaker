@@ -12,7 +12,7 @@ import angry from 'sharedAssets/faces/grumpy.png';
 type Placement = { at?: [number, number, number]; turn?: number };
 
 const look = {
-  style: 'classic', skin: '#e9b896', height: 1.85, shirtImage, pantsImage,
+  skin: '#e9b896', height: 1.85, shirtImage, pantsImage,
   faceImages: { neutral, angry },
   wears: [
     { shape: hairShape, image: hairImage },

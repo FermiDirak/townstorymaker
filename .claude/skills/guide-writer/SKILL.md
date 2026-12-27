@@ -53,7 +53,7 @@ Its honest advantages: the same characters and town in every shot, one shot can 
 
 The sample videos use painted clothes, sculpted hair and extra faces that don't come with the app: a buyer's characters start as plain colored blocks unless they add their own files. Check `client/src/main/sharedAssets.ts` for whether that's changed, and don't promise that look.
 
-Every person in a guide picture still has to be in that look: round head, painted clothes, sculpted hair (`style: 'classic'`). Never show the plain `block` style, and never draw people as flat shapes in SVG or CSS. If no clip or picture fits, make a new one with the app's engine from the sample characters, and recolor their clothes for new people. Render at 9:16 and crop, because other shapes come out squashed.
+Every person in a guide picture still has to be in that look: round head, painted clothes, sculpted hair. Never draw people as flat shapes in SVG or CSS. If no clip or picture fits, make a new one with the app's engine from the sample characters, and recolor their clothes for new people. Render at 9:16 and crop, because other shapes come out squashed.
 
 Its honest limits: the agent costs extra or has limited free use, good voices are paid for separately, and it doesn't run on phones. Check the README for which computers it supports and whether there's a download yet.
 

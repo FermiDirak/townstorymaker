@@ -7,6 +7,6 @@ import pantsImage from 'sharedAssets/pants/dungareeLegs.png';
 type Placement = { at?: [number, number, number]; turn?: number };
 
 export const child = (placement: Placement = {}) => character({
-  name: 'child', style: 'classic', skin: '#7d4e33', height: 1.25,
+  name: 'child', skin: '#7d4e33', height: 1.25,
   shirtImage, pantsImage, wears: [{ shape: hairShape, image: hairImage }], ...placement,
 });

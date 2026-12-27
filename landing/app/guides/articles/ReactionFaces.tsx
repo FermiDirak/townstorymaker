@@ -105,8 +105,8 @@ export default function ReactionFaces() {
       <p>Getting close is half the joke. <Link href="/guides/viral-look">Here’s when to zoom in.</Link></p>
 
       <h2>Need an eleventh face?</h2>
-      <p>All ten come with our app. The square-headed characters you start with get simpler versions. Ask your agent for the “classic” style to get the ones on this page.</p>
-      <p>Want a weirder one? Draw it as a square picture with a see-through background. Your own faces only fit the rounder heads, so ask your agent to switch to those first.</p>
+      <p>All ten come with our app, and every character can use them.</p>
+      <p>Want a weirder one? Draw it as a square picture with a see-through background. Then give it to your agent.</p>
     </>
   );
 }

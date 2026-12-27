@@ -9,7 +9,7 @@ import shirtImage from 'sharedAssets/shirts/hoodieBlue.png';
 import pantsImage from 'sharedAssets/pants/jeans.png';
 
 type Placement = { at?: [number, number, number]; turn?: number };
-const look = { style: 'classic', skin: '#eab892', shirtImage, pantsImage } as const;
+const look = { skin: '#eab892', shirtImage, pantsImage } as const;
 
 export const narrator = (placement: Placement = {}) =>
   character({ name: 'narrator', ...look, wears: [{ shape: hairShape, image: hairImage }], ...placement });

@@ -72,7 +72,7 @@ const UPSET_TALK = [
   solid('M226 379Q256 350 286 379Q256 372 226 379Z', TONGUE),
 ];
 
-const FACES: Record<FaceName, Mark[]> = {
+export const FACES: Record<FaceName, Mark[]> = {
   neutral: [...TALL_EYES, line('M198 330q58 44 116 0', 10)],
   happy: [...DOT_EYES, ...LAUGH],
   sad: [...TALL_EYES, ...SAD_BROWS, line('M204 368q52-50 104 0', 11)],
@@ -165,8 +165,8 @@ export function isPicture(face: string): boolean {
   return face.startsWith('data:');
 }
 
-/** One flat, fixed picture per expression, like the faces on classic characters. `face` can also be a picture. */
-export default function classicFace(face: string, isTalking: boolean, images: FaceImages): THREE.Texture {
+/** One flat, fixed picture per expression. `face` can also be a picture. */
+export default function faceTexture(face: string, isTalking: boolean, images: FaceImages): THREE.Texture {
   const url = isPicture(face) ? face : images[face as FaceName];
   const talking = isTalking ? TALKING[face as FaceName] : undefined;
   const key = url && !talking ? url : `${face}/${Boolean(talking)}`;
@@ -178,5 +178,5 @@ export default function classicFace(face: string, isTalking: boolean, images: Fa
 }
 
 export function loadFaces(images: FaceImages): void {
-  (Object.keys(images) as FaceName[]).forEach((face) => classicFace(face, false, images));
+  (Object.keys(images) as FaceName[]).forEach((face) => faceTexture(face, false, images));
 }
