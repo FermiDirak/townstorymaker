@@ -7,8 +7,8 @@ export interface PopularSong {
 
 /** Sites that turn a YouTube link into a music file. */
 export const converterSites = [
+  { name: 'cnvmp3.top', url: 'https://cnvmp3.top/' },
   { name: 'savemp3.net', url: 'https://savemp3.net/' },
-  { name: 'youtube-mp4.com', url: 'https://youtube-mp4.com/youtube-to-mp3/' },
 ];
 
 /** Songs people often use in these kinds of shorts. */
