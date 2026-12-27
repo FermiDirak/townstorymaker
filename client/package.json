@@ -12,27 +12,31 @@
     "build": "bun run setup-electron && bun run typecheck && electron-vite build",
     "start": "bun run build && electron-vite preview --skipBuild",
     "setup-electron": "install-electron && bun scripts/nameMacApp.ts",
+    "package": "bun install --frozen-lockfile --cpu='*' --os=darwin && bun run build && electron-builder --mac --config electron-builder.config.ts --publish never",
+    "release": "bun scripts/release.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/nunito": "^5.3",
-    "@jridgewell/trace-mapping": "^0.3",
-    "esbuild": "^0.28",
-    "mediabunny": "^1.66",
-    "react": "^19.3",
-    "react-dom": "^19.3",
-    "react-native-web": "^0.22",
-    "three": "^0.188"
+    "electron-updater": "^6.8",
+    "esbuild": "^0.28"
   },
   "devDependencies": {
+    "@fontsource/nunito": "^5.3",
+    "@jridgewell/trace-mapping": "^0.3",
     "@types/node": "^24.19",
     "@types/react": "^19.3",
     "@types/react-dom": "^19.3",
     "@types/three": "^0.188",
     "@vitejs/plugin-react": "^6.4",
     "electron": "^45.8",
+    "electron-builder": "^26.18",
     "electron-vite": "^6.0",
+    "mediabunny": "^1.66",
+    "react": "^19.3",
+    "react-dom": "^19.3",
     "react-native": "^0.88",
+    "react-native-web": "^0.22",
+    "three": "^0.188",
     "typescript": "^6.0",
     "vite": "^8.4"
   }

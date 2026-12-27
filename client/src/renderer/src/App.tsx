@@ -21,6 +21,7 @@ import { Message } from './studio/Message';
 import { MusicPage } from './studio/MusicPage';
 import { SoundTips } from './studio/SoundTips';
 import { StatusBar } from './studio/StatusBar';
+import { UpdateButton } from './studio/UpdateButton';
 import { VoicePage } from './studio/VoicePage';
 import { WindowHeader } from './studio/WindowHeader';
 import { WindowTabs, type TabBadges } from './studio/WindowTabs';
@@ -118,14 +119,19 @@ export function App({ player, gallery }: AppProps) {
     <View style={styles.window}>
       <WindowHeader
         title={stage?.episode.title ?? 'TownStorymaker Studio'}
-        actions={folder !== null && (
-          <ExportsMenu
-            key={folder}
-            videos={exportedVideos}
-            exportStatus={exportStatus}
-            isExportable={shots.length > 0}
-            isAgentWorking={agentStep !== null}
-          />
+        actions={(
+          <>
+            <UpdateButton isExporting={exportStatus.state === 'exporting'} />
+            {folder !== null && (
+              <ExportsMenu
+                key={folder}
+                videos={exportedVideos}
+                exportStatus={exportStatus}
+                isExportable={shots.length > 0}
+                isAgentWorking={agentStep !== null}
+              />
+            )}
+          </>
         )}
       >
         {folder !== null && (

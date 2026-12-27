@@ -26,6 +26,8 @@ const studio: StudioBridge = {
     showPreviewMenu: (state) => ipcRenderer.invoke(Channel.ShowPreviewMenu, state),
     saveScreenshot: (screenshot) => ipcRenderer.send(Channel.SaveScreenshot, screenshot),
     openLink: (url) => ipcRenderer.send(Channel.OpenLink, url),
+    onUpdateReady: subscribe(Channel.UpdateReady),
+    restartToUpdate: () => ipcRenderer.send(Channel.RestartToUpdate),
   },
   music: {
     onSongs: subscribe(Channel.Songs),

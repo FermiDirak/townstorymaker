@@ -21,6 +21,7 @@ import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
 import AgentWork from './AgentWork';
+import type AppUpdater from './AppUpdater';
 import FishTool from './FishTool';
 import MusicLibrary, { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
@@ -39,7 +40,7 @@ import showPreviewMenu from './showPreviewMenu';
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 30;
-const QUIT_POLL_MS = 500;
+const BUSY_POLL_MS = 500;
 const LINKS = [
   ...agentApps.flatMap(({ url, tip }) => [url, ...(tip?.link ? [tip.link.url] : [])]),
   ...popularSongs.map(({ url }) => url),
@@ -95,7 +96,9 @@ export default class Viewer {
     private readonly assets: ProjectAssets,
     private readonly worker: RenderWorker,
     private readonly recentProjects: RecentProjects,
+    private readonly updater: AppUpdater,
   ) {
+    this.updater.onReady = () => this.sendUpdateReady();
     this.listen(Channel.ViewerStart, () => {
       this.isStarted = true;
       if (this.lastUpdate) this.send(Channel.Project, this.lastUpdate);
@@ -103,6 +106,7 @@ export default class Viewer {
       this.sendSongs();
       this.sendExports();
       this.sendAgentStatus();
+      this.sendUpdateReady();
       const shotId = this.position?.shotId;
       if (shotId) this.pendingRequest ??= { type: 'go', shotId };
       this.sendPendingRequest();
@@ -130,6 +134,7 @@ export default class Viewer {
     this.answer(Channel.CheckFish, () => this.fish.check());
     this.answer(Channel.InstallFish, () => this.fish.install());
     this.answer(Channel.SignInToFish, () => this.fish.signIn());
+    this.listen(Channel.RestartToUpdate, () => this.restartToUpdate());
     this.listen(Channel.OpenLink, (url: string) => {
       if (LINKS.includes(url)) void attempt(() => shell.openExternal(url));
     });
@@ -137,6 +142,10 @@ export default class Viewer {
 
   get isOpen(): boolean {
     return this.window !== null;
+  }
+
+  private get isBusy(): boolean {
+    return this.isExporting || this.worker.isBusy;
   }
 
   get isExportable(): boolean {
@@ -179,8 +188,14 @@ export default class Viewer {
   /** Finishes any export first, even one an agent started. Stays open if the window comes back. */
   private quitWhenDone(): void {
     if (this.window) return;
-    if (this.isExporting || this.worker.isBusy) setTimeout(() => this.quitWhenDone(), QUIT_POLL_MS);
+    if (this.isBusy) setTimeout(() => this.quitWhenDone(), BUSY_POLL_MS);
     else app.quit();
+  }
+
+  /** Finishes any export first, too. */
+  private restartToUpdate(): void {
+    if (this.isBusy) setTimeout(() => this.restartToUpdate(), BUSY_POLL_MS);
+    else this.updater.restart();
   }
 
   async open(folder: string): Promise<void> {
@@ -363,6 +378,10 @@ export default class Viewer {
 
   private sendAgentStatus(): void {
     this.send(Channel.AgentStatus, this.agentWork.status);
+  }
+
+  private sendUpdateReady(): void {
+    if (this.updater.isReady) this.send(Channel.UpdateReady, null);
   }
 
   /** Only for files in the exports folder, wherever the name points. */

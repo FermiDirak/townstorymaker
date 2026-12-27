@@ -140,6 +140,8 @@ export interface StudioBridge {
     showPreviewMenu(state: PreviewMenuState): Promise<PreviewAction | null>;
     saveScreenshot(screenshot: Screenshot): void;
     openLink(url: string): void;
+    onUpdateReady(listener: () => void): void;
+    restartToUpdate(): void;
   };
   music: {
     onSongs(listener: (songs: Song[]) => void): void;
@@ -184,6 +186,8 @@ export enum Channel {
   ShowAssets = 'viewer:showAssets',
   ShowPreviewMenu = 'viewer:showPreviewMenu',
   SaveScreenshot = 'viewer:saveScreenshot',
+  UpdateReady = 'viewer:updateReady',
+  RestartToUpdate = 'viewer:restartToUpdate',
   Songs = 'music:songs',
   AddSongs = 'music:add',
   ChooseSongs = 'music:choose',

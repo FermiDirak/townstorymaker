@@ -2,6 +2,7 @@ import { app, session } from 'electron';
 import { join } from 'node:path';
 import icon from '../../resources/icon.png?asset';
 import AppMenu from './AppMenu';
+import AppUpdater from './AppUpdater';
 import CommandServer from './CommandServer';
 import DevSession from './DevSession';
 import ProjectAssets from './ProjectAssets';
@@ -12,6 +13,7 @@ import Viewer from './Viewer';
 import attempt from './attempt';
 import addCommandLineTool from './commandLineTool';
 import devServerURL from './devServerURL';
+import moveToApplications from './moveToApplications';
 import { createSharedAssets } from './sharedAssets';
 
 const BACKGROUND_FLAG = '--background';
@@ -51,7 +53,8 @@ async function start(): Promise<void> {
   const assets = new ProjectAssets();
   const worker = new RenderWorker();
   const recentProjects = new RecentProjects(join(app.getPath('userData'), 'recent-projects.json'));
-  const viewer = new Viewer(assets, worker, recentProjects);
+  const updater = new AppUpdater();
+  const viewer = new Viewer(assets, worker, recentProjects, updater);
   const menu = new AppMenu(viewer, recentProjects);
   viewer.onChange = () => menu.update();
   menu.update();
@@ -74,6 +77,7 @@ async function start(): Promise<void> {
   } catch (error) {
     console.error("Can't add the tsmaker command.", error);
   }
+  updater.start();
   app.on('activate', () => viewer.show());
   app.on('second-instance', (_event, args) => {
     if (!devServerURL && !args.includes(BACKGROUND_FLAG)) viewer.show();
@@ -99,6 +103,7 @@ void isOnlyInstance().then(async (isOnly) => {
   }
   await app.whenReady();
   if (!app.isPackaged) app.dock?.setIcon(icon);
+  if (!process.argv.includes(BACKGROUND_FLAG) && await moveToApplications()) return;
   await start();
 });
 

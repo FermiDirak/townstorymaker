@@ -12,6 +12,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["electron.vite.config.ts", "scripts", "src", "../shared"],
+  "include": ["electron.vite.config.ts", "electron-builder.config.ts", "scripts", "src", "../shared"],
   "exclude": ["../shared/tests"]
 }
