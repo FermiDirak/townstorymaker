@@ -24,7 +24,7 @@ export default function Page() {
             <div className="hero-film"><Film name="trailer" title="The TownStoryMaker trailer" isEager /></div>
             <h1>{headline}</h1>
             <p className="lede">{lede}</p>
-            <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
+            <BuyButton />
           </section>
         </Town>
 
@@ -76,7 +76,7 @@ export default function Page() {
               <h2 id="buy-title">Now entering<br />your town</h2>
               <p className="price">{PRICE}</p>
               <p>{included}</p>
-              <BuyButton>{`Buy the download for ${PRICE}`}</BuyButton>
+              <BuyButton />
             </div>
             <div className="posts" aria-hidden="true" />
           </section>

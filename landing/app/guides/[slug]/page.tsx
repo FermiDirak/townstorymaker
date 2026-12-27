@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import BuyLabel from '../../../components/BuyLabel';
 import Clip from '../../../components/Clip';
 import Film from '../../../components/Film';
 import Footer from '../../../components/Footer';
@@ -68,7 +69,7 @@ export default async function GuidePage({ params }: GuideProps) {
         <section className="guides-app" aria-labelledby="guides-app">
           <h2 id="guides-app">Your town is waiting.</h2>
           <p>The street is built. The Mayor is angry. All that’s missing is one dumb law.</p>
-          <Link href="/#buy" className="buy">See what you get for {PRICE}</Link>
+          <Link href="/#buy" className="buy"><BuyLabel /></Link>
         </section>
       </main>
       <Footer />

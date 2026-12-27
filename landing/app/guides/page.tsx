@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import BuyLabel from '../../components/BuyLabel';
 import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
 import { PRICE } from '../price';
@@ -48,7 +49,7 @@ export default function Guides() {
         <section className="guides-app" aria-labelledby="guides-app">
           <h2 id="guides-app">Or skip ahead.</h2>
           <p>The street is built. The Mayor is angry. All that’s missing is one dumb law.</p>
-          <Link href="/#buy" className="buy">See what you get for {PRICE}</Link>
+          <Link href="/#buy" className="buy"><BuyLabel /></Link>
         </section>
       </main>
       <Footer />
