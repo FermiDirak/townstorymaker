@@ -12,7 +12,7 @@
     "build": "bun run setup-electron && bun run typecheck && electron-vite build",
     "start": "bun run build && electron-vite preview --skipBuild",
     "setup-electron": "install-electron && bun scripts/nameMacApp.ts",
-    "package": "bun install --frozen-lockfile --cpu='*' --os=darwin && bun run build && electron-builder --mac --config electron-builder.config.ts --publish never",
+    "package": "bun install --frozen-lockfile --cpu='*' --os=darwin --os=win32 && bun run build && electron-builder --mac --win --config electron-builder.config.ts --publish never",
     "release": "bun scripts/release.ts",
     "typecheck": "tsc --noEmit"
   },

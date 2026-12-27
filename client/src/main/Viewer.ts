@@ -171,8 +171,8 @@ export default class Viewer {
       minHeight: 600,
       title: 'TownStorymaker Studio',
       backgroundColor: '#23272e',
-      titleBarStyle: 'hiddenInset',
-      trafficLightPosition: { x: 16, y: 18 },
+      // On a Mac, the window's buttons sit inside our own header. Windows keeps its normal title bar.
+      ...(process.platform === 'darwin' && { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 18 } }),
     });
     this.window = window;
     window.once('ready-to-show', () => window.show());

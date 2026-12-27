@@ -8,7 +8,7 @@ const CLIENT = join(import.meta.dirname, '..');
 const DIST = join(CLIENT, 'dist');
 const APP = join(DIST, 'mac-universal', `${productName}.app`);
 const FILE = `TownStorymaker-Studio-${version}`;
-const LATEST = 'latest-mac.yml';
+const LATEST = { mac: 'latest-mac.yml', windows: 'latest.yml' };
 const MAX_UPLOAD_BYTES = 300_000_000;
 
 function setting(name: string): string {
@@ -22,7 +22,7 @@ function run(command: string, ...args: string[]): void {
 }
 
 async function publishedVersion(): Promise<string | null> {
-  const response = await fetch(`${UPDATES_URL}/${LATEST}?now=${Date.now()}`);
+  const response = await fetch(`${UPDATES_URL}/${LATEST.mac}?now=${Date.now()}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Can't check the published version: ${UPDATES_URL} answered ${response.status}.`);
   return /^version: (.+)$/m.exec(await response.text())![1];
@@ -53,17 +53,22 @@ async function release(): Promise<void> {
   checkIsCommitted();
   await checkIsNew();
 
-  run('bun', 'run', 'package', '-c.forceCodeSigning=true');
+  run('bun', 'run', 'package', '-c.mac.forceCodeSigning=true');
   // Without Apple's approval, the app won't open on other people's Macs.
   run('xcrun', 'stapler', 'validate', APP);
-  if (!readFileSync(join(DIST, LATEST), 'utf8').includes(`version: ${version}\n`)) throw new Error(`${LATEST} is for another version.`);
+  Object.values(LATEST).forEach((latest) => {
+    if (!readFileSync(join(DIST, latest), 'utf8').includes(`version: ${version}\n`)) throw new Error(`${latest} is for another version.`);
+  });
 
-  // The website gives this one to new buyers, so its name stays the same.
+  // The website gives these to new buyers, so their names stay the same.
   upload(downloads, 'TownStorymaker-Studio.dmg', 'application/x-apple-diskimage', join(DIST, `${FILE}.dmg`));
+  upload(downloads, 'TownStorymaker-Studio.exe', 'application/vnd.microsoft.portable-executable', join(DIST, `${FILE}.exe`));
   upload(updates, `${FILE}.zip`, 'application/zip');
   upload(updates, `${FILE}.zip.blockmap`, 'application/octet-stream');
-  // Apps start updating as soon as this one is up, so it goes last.
-  upload(updates, LATEST, 'text/yaml');
+  upload(updates, `${FILE}.exe`, 'application/vnd.microsoft.portable-executable');
+  upload(updates, `${FILE}.exe.blockmap`, 'application/octet-stream');
+  // Apps start updating as soon as these are up, so they go last.
+  Object.values(LATEST).forEach((latest) => upload(updates, latest, 'text/yaml'));
   console.log(`\nVersion ${version} is out, for new buyers too.`);
 }
 

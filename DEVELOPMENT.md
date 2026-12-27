@@ -36,11 +36,11 @@ Restart it after you change dependencies or `electron.vite.config.ts`.
 
 The tests cover `cli/` and `shared/`.
 
-## Releasing the Mac app
+## Releasing the app
 
 The app checks `https://updates.townstorymaker.com` when it opens and every four hours. It downloads a new version in the background, then installs it when the app quits or when the user presses **Restart to update**.
 
-`bun run package` in `client/` builds the app into `client/dist/`. Releasing also needs access to the project's accounts. Set up once:
+`bun run package` in `client/`, on a Mac, builds the Mac and Windows apps into `client/dist/`. The Windows one isn't signed, so Windows warns people before they open it. Releasing also needs access to the project's accounts. Set up once:
 
 1. Add a **Developer ID Application** certificate in Xcode, under Settings > Accounts > Manage Certificates.
 2. Run `xcrun notarytool store-credentials townstorymaker` to save the Apple sign-in in the keychain.
@@ -50,7 +50,7 @@ The app checks `https://updates.townstorymaker.com` when it opens and every four
 For each version:
 
 1. Raise `version` in `client/package.json`, and commit.
-2. Run `bun run release` in `client/`. It builds, signs, gets Apple's approval, then uploads the update, and the `.dmg` that the website gives new buyers.
+2. Run `bun run release` in `client/`. It builds, signs, gets Apple's approval, then uploads the updates, and the `.dmg` and `.exe` that the website gives new buyers.
 
 ## How it fits together
 
