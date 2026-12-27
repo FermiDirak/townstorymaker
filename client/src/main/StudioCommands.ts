@@ -23,6 +23,7 @@ export default class StudioCommands {
   ) {}
 
   readonly handle: RequestHandler = async (request, onProgress) => {
+    if ('folder' in request && request.folder === this.viewer.folder) this.viewer.agentWork.commandRan();
     switch (request.command) {
       case 'open':
         await this.viewer.open(request.folder);

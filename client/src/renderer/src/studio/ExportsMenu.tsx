@@ -62,11 +62,12 @@ interface ExportsMenuProps {
   videos: ExportedVideo[];
   exportStatus: ExportStatus;
   isExportable: boolean;
+  isAgentWorking: boolean;
 }
 
 /** The project's exported videos, and the button that makes a new one. Opens by itself when one is finished. */
 export function ExportsMenu({
-  videos, exportStatus, isExportable,
+  videos, exportStatus, isExportable, isAgentWorking,
 }: ExportsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const percent = exportStatus.state === 'exporting' ? exportStatus.percent : null;
@@ -102,6 +103,7 @@ export function ExportsMenu({
         )}
       {exportStatus.state === 'failed' && <Text color="danger">{exportStatus.message}</Text>}
       <View style={styles.actions}>
+        {isAgentWorking && isExportable && <Text color="muted" style={styles.note}>Your agent is still working on this video.</Text>}
         <Button
           label={progress ?? 'Export video'}
           icon={IconName.Export}
@@ -137,5 +139,8 @@ const styles = StyleSheet.create({
   },
   picture: { width: '100%', height: '100%' },
   details: { flex: 1, minWidth: 0, gap: 2 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end' },
+  actions: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.md,
+  },
+  note: { flex: 1 },
 });

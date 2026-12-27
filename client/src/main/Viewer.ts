@@ -20,6 +20,7 @@ import type { AppPage } from '../../../shared/protocol';
 import errorMessage from '../../../shared/errorMessage';
 import starterFiles from '../../../shared/starter/starterFiles';
 import attempt from './attempt';
+import AgentWork from './AgentWork';
 import FishTool from './FishTool';
 import MusicLibrary, { AUDIO_TYPES } from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
@@ -47,6 +48,8 @@ const LINKS = [
   ...Object.values(guideLinks),
   NARRATOR_VOICE.url,
 ];
+/** What the video is made from. The agent also keeps notes, and changing those isn't working on the video. */
+const VIDEO_PATHS = ['shots', 'assets', 'voice', 'episode.json'];
 const IGNORED_PATHS = ['.git', 'node_modules', join('.tsmaker', 'looks'), join('.tsmaker', 'voice')];
 
 function isInside(path: string, folder: string): boolean {
@@ -67,6 +70,8 @@ export default class Viewer {
   private window: BrowserWindow | null = null;
 
   private isStarted = false;
+
+  readonly agentWork = new AgentWork(() => this.sendAgentStatus());
 
   private readonly music = new MusicLibrary();
 
@@ -97,6 +102,7 @@ export default class Viewer {
       this.sendRecentProjects();
       this.sendSongs();
       this.sendExports();
+      this.sendAgentStatus();
       const shotId = this.position?.shotId;
       if (shotId) this.pendingRequest ??= { type: 'go', shotId };
       this.sendPendingRequest();
@@ -184,6 +190,7 @@ export default class Viewer {
       createSharedAssets();
       this.watchers = [
         this.watch(folder, (path) => {
+          if (path && VIDEO_PATHS.some((part) => isInside(path, part))) this.agentWork.fileChanged();
           if (!path || !isInside(path, EXPORTS)) this.reloadSoon();
           else if (!path.endsWith('.partial')) this.sendExports();
         }),
@@ -265,11 +272,13 @@ export default class Viewer {
   async go(shotId: string): Promise<void> {
     this.request({ type: 'go', shotId });
     await this.settle(() => this.position?.shotId === shotId);
+    this.agentWork.videoShown();
   }
 
   async play(): Promise<void> {
     this.request({ type: 'play' });
     await this.settle(() => this.pendingRequest === null);
+    this.agentWork.videoShown();
   }
 
   async showPage(page: AppPage): Promise<void> {
@@ -313,6 +322,7 @@ export default class Viewer {
     this.lastUpdate = null;
     this.pendingRequest = null;
     this.exportPath = null;
+    this.agentWork.reset();
     this.send(Channel.ExportStatus, { state: 'idle' });
   }
 
@@ -349,6 +359,10 @@ export default class Viewer {
 
   private sendExports(): void {
     if (this.folder) this.send(Channel.Exports, exportedVideos(this.folder));
+  }
+
+  private sendAgentStatus(): void {
+    this.send(Channel.AgentStatus, this.agentWork.status);
   }
 
   /** Only for files in the exports folder, wherever the name points. */

@@ -3,8 +3,8 @@ import {
 } from 'react';
 import { StyleSheet, View } from 'react-native';
 import describeBuild from '../../../../shared/describeBuild';
-import type {
-  AssetLibrary, ExportStatus, ExportedVideo, RecentProject, Song,
+import {
+  AgentStatus, type AssetLibrary, type ExportStatus, type ExportedVideo, type RecentProject, type Song,
 } from '../../bridge/bridge';
 import { FishStatus } from '../../bridge/fishVoice';
 import type AssetGallery from './assets/AssetGallery';
@@ -30,6 +30,12 @@ import useStudioPage, { StudioPage } from './studio/useStudioPage';
 
 const { viewer, music } = studioBridge;
 
+const AGENT_STEPS: Record<AgentStatus, string | null> = {
+  [AgentStatus.Idle]: null,
+  [AgentStatus.Polishing]: 'Polishing your video',
+  [AgentStatus.Changing]: 'Making changes',
+};
+
 interface AppProps {
   player: EpisodePlayer;
   gallery: AssetGallery;
@@ -38,6 +44,7 @@ interface AppProps {
 export function App({ player, gallery }: AppProps) {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [exportStatus, setExportStatus] = useState<ExportStatus>({ state: 'idle' });
+  const [agentStatus, setAgentStatus] = useState(AgentStatus.Idle);
   const [exportedVideos, setExportedVideos] = useState<ExportedVideo[]>([]);
   const [recentProjects, setRecentProjects] = useState<RecentProject[] | null>(null);
   const [library, setLibrary] = useState<AssetLibrary | null>(null);
@@ -49,6 +56,8 @@ export function App({ player, gallery }: AppProps) {
     () => (stage && library ? describeBuild(buildProgress(stage, library)) : null),
     [stage, library],
   );
+  // Once every shot is built, there's nothing left to count. But the agent might not be done.
+  const agentStep = buildStep ?? (shots.length > 0 ? AGENT_STEPS[agentStatus] : null);
   const previews = Object.values(state.previews);
   const {
     page, openStep, isVideoNew, showPage, showStep,
@@ -75,6 +84,7 @@ export function App({ player, gallery }: AppProps) {
       showPage(StudioPage.Editor);
     });
     viewer.onExportStatus(setExportStatus);
+    viewer.onAgentStatus(setAgentStatus);
     viewer.onExports(setExportedVideos);
     viewer.onRecentProjects(setRecentProjects);
     music.onSongs(setSongs);
@@ -113,6 +123,7 @@ export function App({ player, gallery }: AppProps) {
             videos={exportedVideos}
             exportStatus={exportStatus}
             isExportable={shots.length > 0}
+            isAgentWorking={agentStep !== null}
           />
         )}
       >
@@ -190,7 +201,7 @@ export function App({ player, gallery }: AppProps) {
       {folder !== null && page === StudioPage.Voice && (
         <VoicePage fish={fish} isStarted={shots.length > 0} onShowInstructions={showInstructions} />
       )}
-      {(shots.length > 0 || buildStep !== null) && <StatusBar previews={previews} problems={problems} buildStep={buildStep} />}
+      {(shots.length > 0 || agentStep !== null) && <StatusBar previews={previews} problems={problems} agentStep={agentStep} />}
     </View>
   );
 }

@@ -11,6 +11,7 @@ const studio: StudioBridge = {
     onProject: subscribe(Channel.Project),
     onRequest: subscribe(Channel.Request),
     onExportStatus: subscribe(Channel.ExportStatus),
+    onAgentStatus: subscribe(Channel.AgentStatus),
     reportPosition: (position) => ipcRenderer.send(Channel.Position, position),
     onRecentProjects: subscribe(Channel.RecentProjects),
     createProject: () => ipcRenderer.send(Channel.CreateProject),

@@ -41,7 +41,7 @@ Once they've told you to make the video, do all of these without stopping for ap
 | **6. Shots.** Write them one at a time. Look at each with `tsmaker look <id>`, open the picture, and fix what's wrong before the next one | |
 | **7. Music.** Choose one or two songs from `tsmaker music`. If there are none, go on without | |
 | **8. Review.** Look at the whole video and fix the weakest shots. Run `tsmaker check` and fix every error. Warnings can be deliberate, such as a face hidden until a reveal | The rest of `quality-review.md` |
-| **9. Show it.** Run `tsmaker play`, which opens the video in the app and plays it. Tell the user it's ready, mention any line that was hard to show, and ask what they'd like to change | |
+| **9. Show it.** Run `tsmaker play`, which opens the video in the app and plays it. Until you do, the app says you're still working on it. Tell the user it's ready, mention any line that was hard to show, and ask what they'd like to change | |
 
 Two more for when you need them: `extending.md` if the story needs something that isn't built in, and `troubleshooting.md` if a command fails or a shot looks wrong.
 

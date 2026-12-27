@@ -7,23 +7,23 @@ import { ShotStatus, type ShotPreview } from '../episode/EpisodePlayer';
 interface StatusBarProps {
   previews: ShotPreview[];
   problems: string[];
-  /** What the agent is working on, or null once every shot is built. */
-  buildStep: string | null;
+  /** What the agent is working on, or null when it has nothing left to do. */
+  agentStep: string | null;
 }
 
-export function StatusBar({ previews, problems, buildStep }: StatusBarProps) {
+export function StatusBar({ previews, problems, agentStep }: StatusBarProps) {
   const brokenCount = previews.filter(({ status }) => status === ShotStatus.Broken).length;
   const messages = [...problems];
   if (brokenCount > 0) {
     messages.push(`${brokenCount} ${brokenCount === 1 ? 'shot has an error' : 'shots have errors'}`);
   }
-  if (messages.length === 0 && buildStep === null) return null;
+  if (messages.length === 0 && agentStep === null) return null;
   return (
     <View style={styles.bar}>
-      {buildStep !== null && (
+      {agentStep !== null && (
         <View role="status" style={styles.build}>
           <ActivityIndicator size={12} color={colors.accent} />
-          <Text color="strong" numberOfLines={1}>{buildStep}</Text>
+          <Text color="strong" numberOfLines={1}>{agentStep}</Text>
         </View>
       )}
       {messages.length > 0 && (

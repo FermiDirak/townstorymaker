@@ -79,6 +79,14 @@ export type ViewerRequest =
   | { type: 'play' }
   | { type: 'show'; page: AppPage };
 
+/** What the agent is doing once every shot is built. */
+export enum AgentStatus {
+  Idle = 'idle',
+  /** It hasn't shown the user the video yet. */
+  Polishing = 'polishing',
+  Changing = 'changing',
+}
+
 export type ExportStatus =
   | { state: 'idle' }
   | { state: 'exporting'; percent: number }
@@ -117,6 +125,7 @@ export interface StudioBridge {
     onProject(listener: (update: ProjectUpdate | null) => void): void;
     onRequest(listener: (request: ViewerRequest) => void): void;
     onExportStatus(listener: (status: ExportStatus) => void): void;
+    onAgentStatus(listener: (status: AgentStatus) => void): void;
     reportPosition(position: ViewerPosition): void;
     onRecentProjects(listener: (projects: RecentProject[]) => void): void;
     createProject(): void;
@@ -161,6 +170,7 @@ export enum Channel {
   Project = 'viewer:project',
   Request = 'viewer:request',
   ExportStatus = 'viewer:exportStatus',
+  AgentStatus = 'viewer:agentStatus',
   Position = 'viewer:position',
   RecentProjects = 'viewer:recentProjects',
   CreateProject = 'viewer:createProject',
