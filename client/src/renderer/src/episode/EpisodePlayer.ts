@@ -1,6 +1,6 @@
 import { spokenForm } from '../../../../../shared/Script';
 import errorMessage from '../../../../../shared/errorMessage';
-import type { ProjectUpdate } from '../../../bridge/bridge';
+import type { ProjectUpdate, Screenshot } from '../../../bridge/bridge';
 import FrameRenderer from '../../../engine/FrameRenderer';
 import studioBridge from '../studioBridge';
 import EpisodeAudio, { type TimedSound } from './EpisodeAudio';
@@ -31,6 +31,8 @@ export interface PlayerState {
   isPlaying: boolean;
 }
 
+const SCREENSHOT_WIDTH = 1080;
+const SCREENSHOT_HEIGHT = 1920;
 const THUMBNAIL_WIDTH = 156;
 const THUMBNAIL_HEIGHT = 278;
 const MAX_CACHED_PREVIEWS = 300;
@@ -198,6 +200,28 @@ export default class EpisodePlayer {
   resizeScreen(width: number, height: number): void {
     this.screen.resize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
     void this.draw();
+  }
+
+  get currentTime(): number {
+    return this.time;
+  }
+
+  /** One frame of the video, as big as the exported one. */
+  async takeScreenshot(time: number): Promise<Screenshot> {
+    const { timeline } = this.state.stage!;
+    const shotIndex = timeline.shotIndexAt(time);
+    const shot = timeline.shots[shotIndex];
+    const scene = await this.state.stage!.scene(shot.shotId);
+    const renderer = new FrameRenderer(SCREENSHOT_WIDTH, SCREENSHOT_HEIGHT);
+    try {
+      renderer.draw(scene, time - shot.start);
+      const png = await new Promise<Blob>((resolve) => {
+        renderer.canvas.toBlob((blob) => resolve(blob!), 'image/png');
+      });
+      return { png: new Uint8Array(await png.arrayBuffer()), shotNumber: shotIndex + 1 };
+    } finally {
+      renderer.dispose();
+    }
   }
 
   private get currentShot() {

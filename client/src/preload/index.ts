@@ -19,6 +19,8 @@ const studio: StudioBridge = {
     exportVideo: () => ipcRenderer.send(Channel.ExportVideo),
     showExport: () => ipcRenderer.send(Channel.ShowExport),
     showAssets: () => ipcRenderer.send(Channel.ShowAssets),
+    showPreviewMenu: (state) => ipcRenderer.invoke(Channel.ShowPreviewMenu, state),
+    saveScreenshot: (screenshot) => ipcRenderer.send(Channel.SaveScreenshot, screenshot),
     openLink: (url) => ipcRenderer.send(Channel.OpenLink, url),
   },
   music: {

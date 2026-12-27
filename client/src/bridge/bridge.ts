@@ -57,6 +57,22 @@ export interface ViewerPosition {
   word: string | null;
 }
 
+export interface PreviewMenuState {
+  isScreenshotReady: boolean;
+  isShowingTikTok: boolean;
+}
+
+/** Something picked from the video's right-click menu. */
+export enum PreviewAction {
+  SaveScreenshot = 'saveScreenshot',
+  ToggleTikTok = 'toggleTikTok',
+}
+
+export interface Screenshot {
+  png: Uint8Array;
+  shotNumber: number;
+}
+
 /** Something an agent asked the window to do. */
 export type ViewerRequest =
   | { type: 'go'; shotId: string }
@@ -103,6 +119,8 @@ export interface StudioBridge {
     exportVideo(): void;
     showExport(): void;
     showAssets(): void;
+    showPreviewMenu(state: PreviewMenuState): Promise<PreviewAction | null>;
+    saveScreenshot(screenshot: Screenshot): void;
     openLink(url: string): void;
   };
   music: {
@@ -142,6 +160,8 @@ export enum Channel {
   ExportVideo = 'viewer:exportVideo',
   ShowExport = 'viewer:showExport',
   ShowAssets = 'viewer:showAssets',
+  ShowPreviewMenu = 'viewer:showPreviewMenu',
+  SaveScreenshot = 'viewer:saveScreenshot',
   Songs = 'music:songs',
   AddSongs = 'music:add',
   ChooseSongs = 'music:choose',

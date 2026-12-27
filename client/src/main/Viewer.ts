@@ -8,7 +8,8 @@ import {
   basename, dirname, join, sep,
 } from 'node:path';
 import {
-  Channel, type ExportStatus, type ProjectUpdate, type RecentProject, type ViewerPosition, type ViewerRequest,
+  Channel, type ExportStatus, type PreviewMenuState, type ProjectUpdate, type RecentProject, type Screenshot,
+  type ViewerPosition, type ViewerRequest,
 } from '../bridge/bridge';
 import { agentApps } from '../bridge/agentApps';
 import { NARRATOR_VOICE, fishLinks } from '../bridge/fishVoice';
@@ -28,7 +29,9 @@ import loadLibrary from './loadLibrary';
 import loadSnapshot from './loadSnapshot';
 import loadThumbnail from './loadThumbnail';
 import openWindow from './openWindow';
+import saveScreenshot from './saveScreenshot';
 import { MUSIC, createSharedAssets, sharedAssetsFolder } from './sharedAssets';
+import showPreviewMenu from './showPreviewMenu';
 
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
@@ -106,6 +109,8 @@ export default class Viewer {
     this.listen(Channel.ExportVideo, () => void this.exportVideo());
     this.listen(Channel.ShowExport, () => this.showExport());
     this.listen(Channel.ShowAssets, () => void attempt(() => this.showAssets()));
+    this.answer(Channel.ShowPreviewMenu, (state: PreviewMenuState) => showPreviewMenu(this.window!, state));
+    this.listen(Channel.SaveScreenshot, (screenshot: Screenshot) => void attempt(() => this.saveScreenshot(screenshot)));
     this.listen(Channel.AddSongs, (paths: string[]) => void attempt(() => this.addSongs(paths)));
     this.listen(Channel.ChooseSongs, () => void attempt(() => this.chooseSongs()));
     this.listen(Channel.DeleteSong, (fileName: string) => void attempt(() => this.deleteSong(fileName)));
@@ -363,6 +368,10 @@ export default class Viewer {
     if (response !== 0) return;
     await this.music.delete(fileName);
     this.sendSongs();
+  }
+
+  private async saveScreenshot(screenshot: Screenshot): Promise<void> {
+    if (this.folder) shell.showItemInFolder(await saveScreenshot(Project.at(this.folder), screenshot));
   }
 
   private request(request: ViewerRequest): void {

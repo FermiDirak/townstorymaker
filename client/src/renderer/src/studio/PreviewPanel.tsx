@@ -4,15 +4,17 @@ import {
 import {
   StyleSheet, View, type LayoutChangeEvent,
 } from 'react-native';
+import { PreviewAction } from '../../../bridge/bridge';
 import {
   Button, IconButton, IconName, PanelHeader, Text, TextVariant, colors, radius, space,
 } from '../design-system';
 import type EpisodePlayer from '../episode/EpisodePlayer';
 import { ShotStatus, type PlayerState } from '../episode/EpisodePlayer';
 import type EpisodeStage from '../episode/EpisodeStage';
-import { AppButtons } from './AppButtons';
+import studioBridge from '../studioBridge';
 import { Message } from './Message';
 import { Scrubber } from './Scrubber';
+import { TikTokOverlay } from './TikTokOverlay';
 import { formatTime } from './formatTime';
 
 interface PreviewPanelProps {
@@ -31,7 +33,7 @@ export function PreviewPanel({
   player, state, stage, tips, buildStep, onShowInstructions,
 }: PreviewPanelProps) {
   const screen = useRef<ComponentRef<typeof View>>(null);
-  const [isShowingAppButtons, setIsShowingAppButtons] = useState(false);
+  const [isShowingTikTok, setIsShowingTikTok] = useState(false);
   const {
     shotIndex, seconds, isPlaying, previews,
   } = state;
@@ -45,6 +47,24 @@ export function PreviewPanel({
     (screen.current as unknown as HTMLElement).prepend(canvas);
   }, [player]);
 
+  const isScreenshotReady = preview?.status === ShotStatus.Ready;
+
+  useEffect(() => {
+    const showMenu = async (event: MouseEvent) => {
+      event.preventDefault();
+      // The video may keep playing while the menu is open.
+      const time = player.currentTime;
+      const action = await studioBridge.viewer.showPreviewMenu({ isScreenshotReady, isShowingTikTok });
+      if (action === PreviewAction.ToggleTikTok) setIsShowingTikTok(!isShowingTikTok);
+      if (action === PreviewAction.SaveScreenshot) {
+        studioBridge.viewer.saveScreenshot(await player.takeScreenshot(time));
+      }
+    };
+    const element = screen.current as unknown as HTMLElement;
+    element.addEventListener('contextmenu', showMenu);
+    return () => element.removeEventListener('contextmenu', showMenu);
+  }, [player, isScreenshotReady, isShowingTikTok]);
+
   const resize = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
     const width = Math.min(MAX_WIDTH, layout.width * window.devicePixelRatio);
     player.resizeScreen(width, (width * layout.height) / layout.width);
@@ -55,7 +75,7 @@ export function PreviewPanel({
       <PanelHeader title={shot ? `Shot ${shotIndex + 1} of ${shots.length}` : 'Preview'}>{tips}</PanelHeader>
       <View style={styles.well}>
         <View ref={screen} style={styles.frame} onLayout={resize}>
-          {isShowingAppButtons && <AppButtons />}
+          {isShowingTikTok && <TikTokOverlay />}
           {!shot && (
             <View style={styles.cover}>
               <Message title="Your video plays here" detail="Instructions shows you how to make it.">
@@ -94,9 +114,9 @@ export function PreviewPanel({
         <View style={[styles.side, styles.options]}>
           <IconButton
             icon={IconName.SafeArea}
-            label="Show where apps put their buttons"
-            isActive={isShowingAppButtons}
-            onPress={() => setIsShowingAppButtons(!isShowingAppButtons)}
+            label="Show TikTok UI"
+            isActive={isShowingTikTok}
+            onPress={() => setIsShowingTikTok(!isShowingTikTok)}
           />
         </View>
       </View>
