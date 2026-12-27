@@ -17,6 +17,8 @@ interface AccordionItem<T extends string> {
 interface AccordionProps<T extends string> {
   items: AccordionItem<T>[];
   openId: T | null;
+  /** Steps that show a check instead of their number. */
+  doneIds: T[];
   /** A step the user just finished. Confetti flies out of its number. */
   finishedId?: T | null;
   onOpen: (id: T | null) => void;
@@ -27,12 +29,13 @@ interface AccordionHeaderProps {
   title: string;
   detail: string;
   isOpen: boolean;
+  isDone: boolean;
   isFinished: boolean;
   onPress: () => void;
 }
 
 function AccordionHeader({
-  number, title, detail, isOpen, isFinished, onPress,
+  number, title, detail, isOpen, isDone, isFinished, onPress,
 }: AccordionHeaderProps) {
   const { isHovered, hoverHandlers } = useHover();
   const circle = useRef<ViewInstance>(null);
@@ -46,14 +49,16 @@ function AccordionHeader({
   return (
     <Pressable
       role="button"
-      aria-label={title}
+      aria-label={isDone ? `${title}, done` : title}
       aria-expanded={isOpen}
       onPress={onPress}
       {...hoverHandlers}
       style={[styles.header, isHovered && styles.hovered]}
     >
-      <View ref={circle} style={[styles.number, isOpen && styles.openNumber]}>
-        <Text color={isOpen ? 'onAccent' : 'muted'}>{number}</Text>
+      <View ref={circle} style={[styles.number, isOpen && styles.openNumber, isDone && styles.doneNumber]}>
+        {isDone
+          ? <Icon name={IconName.Check} color="onSuccess" size={14} />
+          : <Text color={isOpen ? 'onAccent' : 'muted'}>{number}</Text>}
       </View>
       <View style={styles.heading}>
         <Text variant={TextVariant.Script} color="strong">{title}</Text>
@@ -66,7 +71,7 @@ function AccordionHeader({
 
 /** Numbered steps, with one open at a time. */
 export function Accordion<T extends string>({
-  items, openId, finishedId = null, onOpen,
+  items, openId, doneIds, finishedId = null, onOpen,
 }: AccordionProps<T>) {
   return (
     <View style={styles.items}>
@@ -81,6 +86,7 @@ export function Accordion<T extends string>({
               title={title}
               detail={detail}
               isOpen={isOpen}
+              isDone={doneIds.includes(id)}
               isFinished={id === finishedId}
               onPress={() => onOpen(isOpen ? null : id)}
             />
@@ -105,6 +111,7 @@ const styles = StyleSheet.create({
     width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.card,
   },
   openNumber: { backgroundColor: colors.accent },
+  doneNumber: { backgroundColor: colors.done },
   heading: { flex: 1, minWidth: 0 },
   content: {
     gap: space.xxl, padding: space.xl, paddingTop: space.lg, paddingBottom: space.xxl, paddingLeft: space.xl + 24 + space.md,

@@ -11,28 +11,29 @@ import { OpenProjectTask } from './OpenProjectTask';
 import { PromptTabs } from './PromptTabs';
 import { TickTask } from './TickTask';
 import { ideasPrompt, scriptFixes, scriptPrompt } from './prompts';
+import { Task } from './useTicks';
 
 interface ScriptStepProps {
   folder: string;
   app: AgentApp;
   onChooseApp: (app: AgentApp) => void;
+  onSkip: () => void;
   onNext: () => void;
 }
 
 /** Writing the script. This is where the chat that makes the whole video starts. */
 export function ScriptStep({
-  folder, app, onChooseApp, onNext,
+  folder, app, onChooseApp, onSkip, onNext,
 }: ScriptStepProps) {
   return (
     <>
       <OpenProjectTask folder={folder} app={app} onChooseApp={onChooseApp} />
       <View style={styles.skip}>
         <Text variant={TextVariant.Reading} color="strong" style={styles.skipText}>Already have a script?</Text>
-        <Button label="Skip to the video" onPress={onNext} />
+        <Button label="Skip to the video" onPress={onSkip} />
       </View>
       <TickTask
-        folder={folder}
-        id="ideas"
+        task={Task.Ideas}
         title="Get some ideas"
         detail="Send this to your agent. It comes up with five ideas for you. Don’t like them? Say “more”."
       >
@@ -43,16 +44,14 @@ export function ScriptStep({
         </Text>
       </TickTask>
       <TickTask
-        folder={folder}
-        id="script"
+        task={Task.Script}
         title="Found one you like? Get the script"
         detail="Send this in the same chat. If you haven’t said which idea you want, your agent asks for its number. Then it writes the whole thing."
       >
         <CopyBox text={scriptPrompt} />
       </TickTask>
       <TickTask
-        folder={folder}
-        id="chat"
+        task={Task.Chat}
         title="Chat until you love it"
         detail="Every version ends with three ways to make it better, so you can just reply with a number. Or ask for anything you want, like “add a dog”. If something feels off, find it here:"
       >

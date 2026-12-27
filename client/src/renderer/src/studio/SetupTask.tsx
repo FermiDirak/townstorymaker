@@ -4,24 +4,16 @@ import {
   Text, TextColorContext, TextVariant, radius, space,
 } from '../design-system';
 import { TickRow } from './TickRow';
-import useTick from './useTick';
-
-export enum SetupItem {
-  Agent = 'agent',
-  Music = 'music',
-  Voices = 'voices',
-}
+import { useTick, type Task } from './useTicks';
 
 interface SetupTaskProps {
-  item: SetupItem;
+  task: Task;
   title: string;
   detail: string;
   picture: string;
   /** What happens without it, for optional tasks. */
   skipText?: string;
-  /** Whether the app found it already set up. This ticks the box until the user changes it. */
-  isDetected?: boolean;
-  /** Shown once it's set up. */
+  /** Shown once the app finds it set up. */
   doneText?: string;
   /** A button under the text. */
   action?: ReactNode;
@@ -29,18 +21,18 @@ interface SetupTaskProps {
   children?: ReactNode;
 }
 
-/** Setup is the same for every project, so its ticks are remembered for the whole app. */
+/** Something to get ready before the first video, with a picture. */
 export function SetupTask({
-  item, title, detail, picture, skipText, isDetected = false, doneText, action, children,
+  task, title, detail, picture, skipText, doneText, action, children,
 }: SetupTaskProps) {
-  const { isTicked, toggle } = useTick(`setup.${item}`, isDetected);
+  const { isTicked, toggle } = useTick(task);
   return (
     <View role="group" style={styles.task}>
       <View style={styles.top}>
         <View style={styles.main}>
           <TickRow title={title} detail={detail} isTicked={isTicked} onToggle={toggle}>
             {skipText && <Text color="subtle" style={styles.skipText}>{skipText}</Text>}
-            {isDetected && doneText && <Text variant={TextVariant.Reading} color="strong" style={styles.doneText}>{doneText}</Text>}
+            {doneText && <Text variant={TextVariant.Reading} color="strong" style={styles.doneText}>{doneText}</Text>}
           </TickRow>
           {action && <View style={styles.action}>{action}</View>}
         </View>

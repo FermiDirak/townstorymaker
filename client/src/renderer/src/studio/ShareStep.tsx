@@ -10,6 +10,7 @@ import { Link } from './Link';
 import { TickTask } from './TickTask';
 import FILE_BROWSER from './fileBrowser';
 import { captionPrompt } from './prompts';
+import { Task } from './useTicks';
 
 const GOOGLE_DRIVE = 'Put the video in Google Drive, then download it on your phone.';
 const waysToPhone = IS_MAC ? [
@@ -20,24 +21,18 @@ const waysToPhone = IS_MAC ? [
 ];
 
 interface ShareStepProps {
-  folder: string;
-  isExported: boolean;
   exportStatus: ExportStatus;
   onExport: () => void;
   onShowExport: (fileName: string) => void;
 }
 
 /** Saving the video, and getting it onto TikTok, Shorts and Reels. */
-export function ShareStep({
-  folder, isExported, exportStatus, onExport, onShowExport,
-}: ShareStepProps) {
+export function ShareStep({ exportStatus, onExport, onShowExport }: ShareStepProps) {
   const isExporting = exportStatus.state === 'exporting';
   return (
     <>
       <TickTask
-        folder={folder}
-        id="export"
-        isDetected={isExported}
+        task={Task.Export}
         title="Export your video"
         detail={`This saves it as a video file that’s the right shape for TikTok, Shorts and Reels, then shows it to you in ${FILE_BROWSER}. All your exports are under Exports, at the top right. Changed something afterwards? Export it again.`}
       >
@@ -54,8 +49,7 @@ export function ShareStep({
         </View>
       </TickTask>
       <TickTask
-        folder={folder}
-        id="phone"
+        task={Task.Phone}
         title="Get it on your phone"
         detail="You’ll post it from the TikTok, YouTube and Instagram apps there."
       >
@@ -69,16 +63,14 @@ export function ShareStep({
         </View>
       </TickTask>
       <TickTask
-        folder={folder}
-        id="caption"
+        task={Task.Caption}
         title="Get a caption"
         detail="Send this in the same chat. Your agent writes a few, and you pick one."
       >
         <CopyBox text={captionPrompt} />
       </TickTask>
       <TickTask
-        folder={folder}
-        id="post"
+        task={Task.Post}
         title="Post it"
         detail="Post it on TikTok, YouTube Shorts and Instagram Reels. Make sure it’s set to public, because all three can start you on private if you’re under 18. If you are, ask a parent first."
       >

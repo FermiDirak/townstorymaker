@@ -8,28 +8,26 @@ import { NextStep } from './NextStep';
 import { PromptTabs } from './PromptTabs';
 import { TickTask } from './TickTask';
 import { videoFixes } from './prompts';
+import { Task } from './useTicks';
 
 interface PolishStepProps {
-  folder: string;
   onShowEditor: () => void;
   onNext: () => void;
 }
 
 /** Watching the video, and asking for changes in the same chat. */
-export function PolishStep({ folder, onShowEditor, onNext }: PolishStepProps) {
+export function PolishStep({ onShowEditor, onNext }: PolishStepProps) {
   return (
     <>
       <TickTask
-        folder={folder}
-        id="watch"
+        task={Task.Watch}
         title="Watch it with the sound on"
         detail="Wait until your agent says it’s ready, then watch the whole thing. Listen closely, because your agent can’t hear the voices or the music."
       >
         <View style={styles.buttons}><Button label="Watch it in the Editor" onPress={onShowEditor} /></View>
       </TickTask>
       <TickTask
-        folder={folder}
-        id="change"
+        task={Task.Change}
         title="Ask for changes until you love it"
         detail="Pause the video on the part you mean, then tell your agent in the same chat. It can see where you paused, so you can just say “make this part funnier”. Not sure how to say it? Find it here:"
       >

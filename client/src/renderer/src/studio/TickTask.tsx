@@ -2,24 +2,20 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { TextColorContext, space } from '../design-system';
 import { TickRow } from './TickRow';
-import useTick from './useTick';
+import { useTick, type Task } from './useTicks';
 
 interface TickTaskProps {
-  /** Ticks are remembered for each project, because every video starts over. */
-  folder: string;
-  id: string;
+  task: Task;
   title: string;
   detail: string;
-  /** Whether the app can tell it's done. This ticks the box until the user changes it. */
-  isDetected?: boolean;
   children?: ReactNode;
 }
 
 /** One thing to do for this video, with a checkbox to keep track. */
 export function TickTask({
-  folder, id, title, detail, isDetected = false, children,
+  task, title, detail, children,
 }: TickTaskProps) {
-  const { isTicked, toggle } = useTick(`tick.${id}.${folder}`, isDetected);
+  const { isTicked, toggle } = useTick(task);
   return (
     <View role="group" style={styles.task}>
       <TickRow title={title} detail={detail} isTicked={isTicked} onToggle={toggle} />
