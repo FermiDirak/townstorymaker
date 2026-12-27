@@ -6,7 +6,7 @@ Run `tsmaker check` first. It names the shot and often the line.
 
 | Message | What to do |
 |---|---|
-| `tsmaker: command not found` | Use `~/.tsmaker/bin/tsmaker` instead, or `%USERPROFILE%\.tsmaker\bin\tsmaker.cmd` on Windows. If that's missing too, ask the user to open the app once, which adds it |
+| `tsmaker: command not found` | Use `~/.tsmaker/bin/tsmaker` instead, or `& "$env:USERPROFILE\.tsmaker\bin\tsmaker.cmd"` in PowerShell on Windows. If that's missing too, ask the user to open the app once, which adds it |
 | `No episode.json in ...` | Run the command from inside the project folder, or add `--project <folder>` |
 | `Nothing covers "..." before this shot` | Some of the script is missing. Add those words to a shot's `says` |
 | `Its words "..." aren't next in script.md` | The shots are in the wrong order, or `says` doesn't match the script. Fix `says`, not the script |

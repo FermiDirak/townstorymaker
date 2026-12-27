@@ -57,7 +57,7 @@ Two rules hold it together:
 
 ## Good to know
 
-- **Agents don't need `add-command`.** Each time the app starts, it puts its own copy of `tsmaker` in `~/.tsmaker/bin`.
+- **Agents don't need `add-command`.** Each time the app starts, it puts its own copy of `tsmaker` in `~/.tsmaker/bin`. `add-command` doesn't work on Windows, so use that copy there.
 - **New guides only reach new projects.** Existing projects keep the copies they started with.
 - **Shot code is sandboxed.** It can't reach your files or the internet. `voice.command` in `episode.json` isn't: it runs on your computer, so read it before you run `tsmaker voice` in someone else's project.
 - **Word timing is an estimate.** It comes from the pauses in the audio and the length of each word, not speech recognition.

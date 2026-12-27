@@ -84,7 +84,7 @@ Stay in this chat and keep improving it until they're happy. Read "When they ask
 
 Run them from this folder. If you can't, add `--project <folder>` to the end of any command about this video. There's nothing to install or build.
 
-- **If `tsmaker` isn't found,** use `~/.tsmaker/bin/tsmaker` instead, or `%USERPROFILE%\.tsmaker\bin\tsmaker.cmd` on Windows. The app puts it there.
+- **If `tsmaker` isn't found,** use `~/.tsmaker/bin/tsmaker` instead, or `& "$env:USERPROFILE\.tsmaker\bin\tsmaker.cmd"` in PowerShell on Windows. The app puts it there.
 - **If a command is blocked or can't reach the app,** your sandbox is probably the reason, because `tsmaker` talks to the app outside this folder. Ask for permission to run it outside the sandbox.
 
 | Command | Use it to |

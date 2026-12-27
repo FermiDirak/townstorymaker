@@ -37,7 +37,7 @@ When more than one person speaks in a shot, list the lines instead:
 
 ## Recording with Fish
 
-Use Fish Audio's command-line tool, `fa`. Run `fa auth status` to see if the user is signed in, or `fa auth key-info` if they use an API key. If `fa` isn't found, try `~/.local/bin/fa`, or `%USERPROFILE%\.local\bin\fa.exe` on Windows. If the user wants to set it up, `tsmaker show voice` takes them to the button that does it. Don't ask them to use a terminal. Never ask for their key, print it, or save it in a file.
+Use Fish Audio's command-line tool, `fa`. Run `fa auth status` to see if the user is signed in, or `fa auth key-info` if they use an API key. If `fa` isn't found, try `~/.local/bin/fa`, or `& "$env:USERPROFILE\.local\bin\fa.exe"` in PowerShell on Windows. If the user wants to set it up, `tsmaker show voice` takes them to the button that does it. Don't ask them to use a terminal. Never ask for their key, print it, or save it in a file.
 
 Every recording costs the user a little credit, so record only words they've approved. Do one line first to check that it works, then the rest. Later, redo only the lines that change.
 
