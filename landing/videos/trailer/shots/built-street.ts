@@ -1,5 +1,5 @@
 import { box, defineShot } from 'townstorymaker';
-import { agent } from '../assets/agent';
+import { agent, ease } from '../assets/agent';
 import { hedge, leafyTree } from '../assets/greenery';
 import { pop } from '../assets/pop';
 import { streetLantern } from '../assets/streetLantern';
@@ -21,6 +21,10 @@ export default defineShot(({ scene, camera, cue, onFrame, mood, sound }) => {
   onFrame((time) => {
     things.forEach((thing, index) => pop(thing, time, first + index * 0.13));
     robot.position.y = Math.abs(Math.sin(time * 9)) * 0.12;
+    // Conducts the street into place, one arm per beat.
+    const up = ease(time, first - 0.25);
+    const beat = Math.sin(time * 9) * 28;
+    robot.move({ left: { out: 12 + up * (108 + beat), bend: 18 }, right: { out: 12 + up * (108 - beat), bend: 18 }, tilt: beat * 0.2 * up, isHappy: time > first });
   });
   camera.place([0, 2.4, 11.5], [0, 1.6, 0], { fov: 32 }).pushIn(0.1);
 });
