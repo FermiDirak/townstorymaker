@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import Project from '../../../shared/Project';
+import readText from '../../../shared/readText';
 import type { ProjectSnapshot } from '../bridge/bridge';
 import MusicLibrary from './MusicLibrary';
 import type ProjectAssets from './ProjectAssets';
@@ -16,8 +16,8 @@ export default async function loadSnapshot(folder: string, assets: ProjectAssets
   return {
     folder,
     assetURL: assets.urlFor(folder),
-    episodeText: readFileSync(project.path('episode.json'), 'utf8'),
-    scriptText: readFileSync(project.path('script.md'), 'utf8'),
+    episodeText: readText(project.path('episode.json')),
+    scriptText: readText(project.path('script.md')),
     voice,
     songs: new MusicLibrary().songs(assets),
     shots: Object.fromEntries(compiled),

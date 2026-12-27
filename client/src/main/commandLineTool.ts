@@ -2,30 +2,10 @@ import { app } from 'electron';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { studioHome } from '../../../shared/protocol';
+import { shellScript, windowsScript } from './commandScripts';
 import replaceFile from './replaceFile';
 
 const IS_WINDOWS = process.platform === 'win32';
-
-function shellScript(settings: [string, string][], command: string[]): string {
-  const quote = (text: string) => `'${text.replace(/'/g, "'\\''")}'`;
-  return [
-    '#!/bin/sh',
-    ...settings.map(([name, value]) => `export ${name}=${quote(value)}`),
-    `exec ${command.map(quote).join(' ')} "$@"`,
-    '',
-  ].join('\n');
-}
-
-function windowsScript(settings: [string, string][], command: string[]): string {
-  const escape = (text: string) => text.replace(/%/g, '%%');
-  return [
-    '@echo off',
-    'setlocal',
-    ...settings.map(([name, value]) => `set "${name}=${escape(value)}"`),
-    `${command.map((part) => `"${escape(part)}"`).join(' ')} %*`,
-    '',
-  ].join('\r\n');
-}
 
 /**
  * Puts the tsmaker command in ~/.tsmaker/bin, so agents can use it without the user installing anything.
@@ -47,5 +27,5 @@ export default function addCommandLineTool(): void {
   const script = join(folder, 'tsmaker');
   replaceFile(script, shellScript(settings, command));
   chmodSync(script, 0o755);
-  if (IS_WINDOWS) replaceFile(`${script}.cmd`, windowsScript(settings, command));
+  if (IS_WINDOWS) replaceFile(`${script}.cmd`, windowsScript(folder, settings, command));
 }

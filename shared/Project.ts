@@ -7,6 +7,7 @@ import Episode from './Episode';
 import Script from './Script';
 import { NO_VOICE, type Voice, type VoiceClip } from './Voice';
 import errorMessage from './errorMessage';
+import readText from './readText';
 
 const MANIFEST = 'episode.json';
 const VOICE_FILE = '.tsmaker/voice.json';
@@ -15,6 +16,11 @@ const VOICE_FILE = '.tsmaker/voice.json';
 interface SavedVoice {
   clips: Voice['clips'];
   lines?: (VoiceClip & { hash: string })[];
+}
+
+/** Windows treats `c:` and `C:` as the same drive, so the app and the command have to write it the same way. */
+function sameDrive(folder: string): string {
+  return folder.replace(/^[a-z]:/, (drive) => drive.toUpperCase());
 }
 
 export default class Project {
@@ -67,7 +73,7 @@ export default class Project {
   get script(): Script {
     const path = this.path('script.md');
     if (!existsSync(path)) throw new Error(`No script.md in ${this.folder}.`);
-    return Script.parse(readFileSync(path, 'utf8'));
+    return Script.parse(readText(path));
   }
 
   get voice(): Voice {
@@ -95,7 +101,7 @@ export default class Project {
   private static load(folder: string): Project {
     const path = join(folder, MANIFEST);
     try {
-      return new Project(folder, Episode.parse(readFileSync(path, 'utf8')));
+      return new Project(sameDrive(folder), Episode.parse(readText(path)));
     } catch (error) {
       throw new Error(`Can't read ${path}: ${errorMessage(error)}`);
     }
