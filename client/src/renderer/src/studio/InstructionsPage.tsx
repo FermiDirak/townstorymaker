@@ -8,10 +8,11 @@ import {
 } from '../design-system';
 import { Accordion } from './Accordion';
 import { AgentSetup, AgentTabs } from './AgentTabs';
-import { FinishStep } from './FinishStep';
 import { NextStep } from './NextStep';
+import { PolishStep } from './PolishStep';
 import { ScriptStep } from './ScriptStep';
 import { SetupItem, SetupTask } from './SetupTask';
+import { ShareStep } from './ShareStep';
 import { VideoStep } from './VideoStep';
 import agentPicture from './pictures/agent.jpg';
 import musicPicture from './pictures/music.jpg';
@@ -22,7 +23,8 @@ export enum InstructionStep {
   SetUp = 'setUp',
   Script = 'script',
   Video = 'video',
-  Finish = 'finish',
+  Polish = 'polish',
+  Share = 'share',
 }
 
 interface InstructionsPageProps {
@@ -30,6 +32,7 @@ interface InstructionsPageProps {
   songs: Song[];
   isFishReady: boolean;
   isStarted: boolean;
+  isExported: boolean;
   exportStatus: ExportStatus;
   openStep: InstructionStep | null;
   onOpenStep: (step: InstructionStep | null) => void;
@@ -41,7 +44,7 @@ interface InstructionsPageProps {
 }
 
 export function InstructionsPage({
-  folder, songs, isFishReady, isStarted, exportStatus, openStep, onOpenStep, onShowEditor, onShowVoice, onShowMusic, onExport, onShowExport,
+  folder, songs, isFishReady, isStarted, isExported, exportStatus, openStep, onOpenStep, onShowEditor, onShowVoice, onShowMusic, onExport, onShowExport,
 }: InstructionsPageProps) {
   const { app, chooseApp } = useAgentApp();
   const page = useRef<ScrollViewInstance>(null);
@@ -50,6 +53,10 @@ export function InstructionsPage({
     // Steps are long. Without this, the next one would open somewhere in its middle.
     page.current?.scrollTo({ y: 0, animated: false });
   };
+
+  const notStarted = (
+    <Text variant={TextVariant.Reading} color="muted">This opens up once your agent starts on the video.</Text>
+  );
 
   return (
     <ScrollView ref={page} style={styles.page} contentContainerStyle={styles.content}>
@@ -120,18 +127,26 @@ export function InstructionsPage({
             content: <VideoStep folder={folder} />,
           },
           {
-            id: InstructionStep.Finish,
-            title: 'Polish and export',
-            detail: 'Watch it, ask for changes, then save it to post.',
+            id: InstructionStep.Polish,
+            title: 'Polish',
+            detail: 'Watch it, and ask for changes until you love it.',
+            content: isStarted
+              ? <PolishStep folder={folder} onShowEditor={onShowEditor} onNext={() => showStep(InstructionStep.Share)} />
+              : notStarted,
+          },
+          {
+            id: InstructionStep.Share,
+            title: 'Export and share it',
+            detail: 'Save your video, then post it for everyone to see.',
             content: isStarted ? (
-              <FinishStep
+              <ShareStep
                 folder={folder}
+                isExported={isExported}
                 exportStatus={exportStatus}
-                onShowEditor={onShowEditor}
                 onExport={onExport}
                 onShowExport={onShowExport}
               />
-            ) : <Text variant={TextVariant.Reading} color="muted">This opens up once your agent starts on the video.</Text>,
+            ) : notStarted,
           },
         ]}
       />

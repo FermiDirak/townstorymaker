@@ -177,6 +177,7 @@ export function App({ player, gallery }: AppProps) {
           songs={songs ?? []}
           isFishReady={fish.status === FishStatus.Ready}
           isStarted={shots.length > 0}
+          isExported={exportedVideos.length > 0}
           openStep={openStep}
           onOpenStep={showStep}
           onShowEditor={() => showPage(StudioPage.Editor)}

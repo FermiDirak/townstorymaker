@@ -108,6 +108,11 @@ Don't stop to ask me about each step. If a line is hard to show, find a good way
 ${HOW_TO_HELP}`;
 }
 
+/** The caption follows our guide to posting: the law, who it ruined, and no spoilers. */
+export const captionPrompt = `Write a caption for posting this video. Say the law, then who it got in trouble, in one or two short sentences. Don't give away the twist, and make it sound like a kid wrote it.
+
+Give me three to pick from. For each one, add a YouTube title under 100 characters.`;
+
 export function changeAssetPrompt(folder: string, name: string, path: string): string {
   return `${introduction(folder)}
 

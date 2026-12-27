@@ -1,28 +1,22 @@
 import { StyleSheet, View } from 'react-native';
-import type { ExportStatus } from '../../../bridge/bridge';
 import { guideLinks } from '../../../bridge/guides';
 import {
-  Button, IconName, Text, TextVariant, space,
+  Button, Text, TextVariant,
 } from '../design-system';
 import { Link } from './Link';
+import { NextStep } from './NextStep';
 import { PromptTabs } from './PromptTabs';
 import { TickTask } from './TickTask';
-import FILE_BROWSER from './fileBrowser';
 import { videoFixes } from './prompts';
 
-interface FinishStepProps {
+interface PolishStepProps {
   folder: string;
-  exportStatus: ExportStatus;
   onShowEditor: () => void;
-  onExport: () => void;
-  onShowExport: (fileName: string) => void;
+  onNext: () => void;
 }
 
-/** Watching the video, asking for changes in the same chat, and saving it. */
-export function FinishStep({
-  folder, exportStatus, onShowEditor, onExport, onShowExport,
-}: FinishStepProps) {
-  const isExporting = exportStatus.state === 'exporting';
+/** Watching the video, and asking for changes in the same chat. */
+export function PolishStep({ folder, onShowEditor, onNext }: PolishStepProps) {
   return (
     <>
       <TickTask
@@ -50,28 +44,16 @@ export function FinishStep({
           .
         </Text>
       </TickTask>
-      <TickTask
-        folder={folder}
-        id="export"
-        title="Export your video"
-        detail={`This saves it as a video file that’s the right shape for TikTok, Reels and Shorts, then shows it to you in ${FILE_BROWSER}. Changed something afterwards? Export it again.`}
-      >
-        <View style={styles.buttons}>
-          <Button
-            label={isExporting ? `Exporting ${exportStatus.percent}%` : 'Export'}
-            icon={IconName.Export}
-            isPrimary={!isExporting}
-            percent={isExporting ? exportStatus.percent : null}
-            isDisabled={isExporting}
-            onPress={onExport}
-          />
-          {exportStatus.state === 'done' && <Button label={`Show in ${FILE_BROWSER}`} onPress={() => onShowExport(exportStatus.fileName)} />}
-        </View>
-      </TickTask>
+      <NextStep
+        title="Next: export and share it"
+        detail="Love it? Save it as a video, then show everyone."
+        buttonLabel="I love my video"
+        onPress={onNext}
+      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  buttons: { flexDirection: 'row', gap: space.sm },
+  buttons: { flexDirection: 'row' },
 });

@@ -10,4 +10,8 @@ export const guideLinks = {
   fixAShot: `${GUIDES_URL}/fix-a-shot`,
   reactionFaces: `${GUIDES_URL}/reaction-faces`,
   viralLook: `${GUIDES_URL}/viral-look`,
+  postYourVideo: `${GUIDES_URL}/post-your-video`,
+  noViews: `${GUIDES_URL}/no-views`,
+  makeMoney: `${GUIDES_URL}/make-money`,
+  makeASeries: `${GUIDES_URL}/make-a-series`,
 };

@@ -37,7 +37,7 @@ export default function useStudioPage({
     };
   }
   if (isStarted && !current.isStarted) {
-    current = { ...current, isStarted: true, openStep: InstructionStep.Finish };
+    current = { ...current, isStarted: true, openStep: InstructionStep.Polish };
   }
   if (current.page === StudioPage.Editor && isWatchable && !current.isVideoSeen) {
     current = { ...current, isVideoSeen: true };

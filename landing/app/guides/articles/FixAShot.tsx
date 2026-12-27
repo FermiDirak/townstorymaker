@@ -158,7 +158,7 @@ export default function FixAShot() {
       <h2 id="off" className={styles.target}>It’s just… off</h2>
       <p>You don’t have to know why. Make the agent find out.</p>
       <Prompt text={'Look at my whole video as if you’ve never seen it before. Pick the five weakest shots: anything confusing, empty, stiff, too dark, or too much like the shot before it.\n\nFix those five and leave the rest alone. Don’t change any of the words.\n\nThen tell me what was wrong with each one, and play me the video.'} />
-      <p>In the app, there’s one like it in the last step of the <strong>Instructions</strong> tab, called <strong>Second opinion</strong>.</p>
+      <p>In the app, there’s one like it in the <strong>Polish</strong> step of the <strong>Instructions</strong> tab, called <strong>Second opinion</strong>.</p>
     </>
   );
 }
