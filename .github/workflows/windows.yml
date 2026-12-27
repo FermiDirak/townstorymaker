@@ -1,0 +1,68 @@
+name: Windows
+
+# Builds the installer, installs it and makes a video with it on a real Windows computer.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, windows]
+    paths: ['client/**', 'cli/**', 'shared/**', '.github/workflows/windows.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Test the code
+        shell: bash
+        run: |
+          (cd cli && bun install --frozen-lockfile && bun run typecheck && bun run test)
+      - name: Build the installer
+        shell: bash
+        working-directory: client
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          bunx electron-builder --win --config electron-builder.config.ts --publish never
+      - name: Install it
+        shell: pwsh
+        working-directory: client
+        run: |
+          $installer = Get-Item dist/TownStorymaker-Studio-*.exe | Select-Object -First 1
+          Start-Process $installer -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'TownStorymaker Studio.exe' | Select-Object -First 1
+          if (-not $app) { throw 'It did not install.' }
+          "APP=$($app.FullName)" >> $env:GITHUB_ENV
+      - name: Make a video with it
+        shell: bash
+        working-directory: client
+        run: |
+          set -o pipefail
+          bun scripts/testApp.ts "$APP" ../results 2>&1 | tee ../test.log
+      - name: Report
+        if: always()
+        shell: pwsh
+        run: |
+          function Note($title, $text) { "::notice title=$title::" + ($text -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A') }
+          Note 'Computer' ((Get-CimInstance Win32_VideoController | Out-String).Substring(0, 300) + (Get-CimInstance Win32_OperatingSystem).Caption)
+          Note 'Installed at' "$env:APP"
+          if (Test-Path test.log) { $log = Get-Content test.log -Raw; Note 'Test' $log.Substring([Math]::Max(0, $log.Length - 3500)) }
+          $picture = Get-ChildItem results -Recurse -Filter everyone.png -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($picture) {
+            Add-Type -AssemblyName System.Drawing
+            $small = New-Object System.Drawing.Bitmap ([System.Drawing.Image]::FromFile($picture.FullName)), 27, 48
+            $rows = 0..47 | ForEach-Object { $y = $_; (0..26 | ForEach-Object { $c = $small.GetPixel($_, $y); '{0:x}{1:x}{2:x}' -f ($c.R -shr 4), ($c.G -shr 4), ($c.B -shr 4) }) -join '' }
+            Note 'Picture' ($rows -join "`n")
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: |
+            results
+            test.log
+            client/dist/*.exe
