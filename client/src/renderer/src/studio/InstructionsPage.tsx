@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   ScrollView, StyleSheet, View, type ScrollViewInstance,
 } from 'react-native';
@@ -48,8 +48,10 @@ export function InstructionsPage({
 }: InstructionsPageProps) {
   const { app, chooseApp } = useAgentApp();
   const page = useRef<ScrollViewInstance>(null);
-  const showStep = (step: InstructionStep | null) => {
+  const [finishedStep, setFinishedStep] = useState<InstructionStep | null>(null);
+  const showStep = (step: InstructionStep | null, finished: InstructionStep | null = null) => {
     onOpenStep(step);
+    setFinishedStep(finished);
     // Steps are long. Without this, the next one would open somewhere in its middle.
     page.current?.scrollTo({ y: 0, animated: false });
   };
@@ -66,7 +68,8 @@ export function InstructionsPage({
       </View>
       <Accordion
         openId={openStep}
-        onOpen={showStep}
+        finishedId={finishedStep}
+        onOpen={(step) => showStep(step)}
         items={[
           {
             id: InstructionStep.SetUp,
@@ -131,7 +134,7 @@ export function InstructionsPage({
             title: 'Polish',
             detail: 'Watch it, and ask for changes until you love it.',
             content: isStarted
-              ? <PolishStep folder={folder} onShowEditor={onShowEditor} onNext={() => showStep(InstructionStep.Share)} />
+              ? <PolishStep folder={folder} onShowEditor={onShowEditor} onNext={() => showStep(InstructionStep.Share, InstructionStep.Polish)} />
               : notStarted,
           },
           {

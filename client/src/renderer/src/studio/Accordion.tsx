@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  Pressable, StyleSheet, View, type ViewInstance,
+} from 'react-native';
 import {
   Icon, IconName, Text, TextVariant, colors, radius, space, useHover,
 } from '../design-system';
+import throwConfetti from './throwConfetti';
 
 interface AccordionItem<T extends string> {
   id: T;
@@ -14,6 +17,8 @@ interface AccordionItem<T extends string> {
 interface AccordionProps<T extends string> {
   items: AccordionItem<T>[];
   openId: T | null;
+  /** A step the user just finished. Confetti flies out of its number. */
+  finishedId?: T | null;
   onOpen: (id: T | null) => void;
 }
 
@@ -22,13 +27,22 @@ interface AccordionHeaderProps {
   title: string;
   detail: string;
   isOpen: boolean;
+  isFinished: boolean;
   onPress: () => void;
 }
 
 function AccordionHeader({
-  number, title, detail, isOpen, onPress,
+  number, title, detail, isOpen, isFinished, onPress,
 }: AccordionHeaderProps) {
   const { isHovered, hoverHandlers } = useHover();
+  const circle = useRef<ViewInstance>(null);
+
+  // By now the step has closed, so its number is where it'll stay.
+  useEffect(() => {
+    // On the web, a View is an HTML element.
+    if (isFinished && circle.current) throwConfetti(circle.current as unknown as HTMLElement);
+  }, [isFinished]);
+
   return (
     <Pressable
       role="button"
@@ -38,7 +52,7 @@ function AccordionHeader({
       {...hoverHandlers}
       style={[styles.header, isHovered && styles.hovered]}
     >
-      <View style={[styles.number, isOpen && styles.openNumber]}>
+      <View ref={circle} style={[styles.number, isOpen && styles.openNumber]}>
         <Text color={isOpen ? 'onAccent' : 'muted'}>{number}</Text>
       </View>
       <View style={styles.heading}>
@@ -51,7 +65,9 @@ function AccordionHeader({
 }
 
 /** Numbered steps, with one open at a time. */
-export function Accordion<T extends string>({ items, openId, onOpen }: AccordionProps<T>) {
+export function Accordion<T extends string>({
+  items, openId, finishedId = null, onOpen,
+}: AccordionProps<T>) {
   return (
     <View style={styles.items}>
       {items.map(({
@@ -65,6 +81,7 @@ export function Accordion<T extends string>({ items, openId, onOpen }: Accordion
               title={title}
               detail={detail}
               isOpen={isOpen}
+              isFinished={id === finishedId}
               onPress={() => onOpen(isOpen ? null : id)}
             />
             {isOpen && <View style={styles.content}>{content}</View>}
