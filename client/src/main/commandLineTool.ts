@@ -1,7 +1,7 @@
 import { app } from 'electron';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { studioHome } from '../../../shared/protocol';
+import { pipeName, studioHome } from '../../../shared/protocol';
 import { shellScript, windowsScript } from './commandScripts';
 import replaceFile from './replaceFile';
 
@@ -18,6 +18,7 @@ export default function addCommandLineTool(): void {
     ['ELECTRON_RUN_AS_NODE', '1'],
     ['TSMAKER_APP', process.execPath],
   ];
+  if (IS_WINDOWS) settings.push(['TSMAKER_PIPE', pipeName()]);
   if (!app.isPackaged) settings.push(['TSMAKER_APP_FOLDER', app.getAppPath()]);
   if (TSMAKER_HOME) settings.push(['TSMAKER_HOME', TSMAKER_HOME]);
   const command = [process.execPath, join(import.meta.dirname, 'tsmaker.js')];

@@ -1,3 +1,4 @@
+import { registerAacEncoder } from '@mediabunny/aac-encoder';
 import {
   AudioBufferSource, CanvasSource, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk,
 } from 'mediabunny';
@@ -11,6 +12,9 @@ const HEIGHT = 1920;
 const FRAMES_PER_SECOND = 30;
 const VIDEO_BITRATE = 12_000_000;
 const AUDIO_BITRATE = 192_000;
+
+// Some versions of Windows can't make this kind of sound, so the app brings its own encoder.
+registerAacEncoder();
 
 interface ExportCallbacks {
   onProgress(percent: number): void;
@@ -29,6 +33,8 @@ export default async function exportVideo(stage: EpisodeStage, sounds: TimedSoun
   });
   const video = new CanvasSource(renderer.canvas, {
     codec: 'avc', bitrate: VIDEO_BITRATE, keyFrameInterval: 2,
+    // Every computer's graphics driver has its own bugs. The encoder that comes with the app is the same everywhere.
+    hardwareAcceleration: 'prefer-software',
   });
   const sound = new AudioBufferSource({ codec: 'aac', bitrate: AUDIO_BITRATE });
   output.addVideoTrack(video, { frameRate: FRAMES_PER_SECOND });

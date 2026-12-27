@@ -1,4 +1,5 @@
-import { homedir, userInfo } from 'node:os';
+import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 /** The places in the app that an agent can take the user to. */
@@ -27,7 +28,15 @@ export function studioHome(): string {
   return process.env.TSMAKER_HOME ?? join(homedir(), '.tsmaker');
 }
 
+/**
+ * Where the app listens on Windows. An agent's sandbox can run as another Windows user, who'd work out
+ * a different name, so the command gets this from the app.
+ */
+export function pipeName(): string {
+  return process.env.TSMAKER_PIPE ?? `tsmaker-${createHash('sha256').update(studioHome()).digest('hex').slice(0, 16)}`;
+}
+
 export function socketPath(): string {
-  if (process.platform === 'win32') return `\\\\.\\pipe\\tsmaker-${userInfo().username}`;
+  if (process.platform === 'win32') return `\\\\.\\pipe\\${pipeName()}`;
   return join(studioHome(), 'app.sock');
 }

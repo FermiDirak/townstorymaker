@@ -9,7 +9,8 @@ export interface AppResult {
   isSuccess: boolean;
 }
 
-const START_TIMEOUT_MS = 20_000;
+/** The first start on a slow computer takes a while, because its antivirus checks every file. */
+const START_TIMEOUT_MS = 45_000;
 const RETRY_MS = 150;
 
 function connect(): Promise<Socket> {
@@ -18,6 +19,16 @@ function connect(): Promise<Socket> {
     socket.once('connect', () => resolvePromise(socket));
     socket.once('error', reject);
   });
+}
+
+/** Returns null if the app isn't running. */
+async function connectIfRunning(): Promise<Socket | null> {
+  try {
+    return await connect();
+  } catch (error) {
+    if (!['EPERM', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? '')) return null;
+    throw new Error("Your sandbox won't let tsmaker reach TownStorymaker Studio. Ask for permission to run this command outside the sandbox.");
+  }
 }
 
 function delay(milliseconds: number): Promise<void> {
@@ -50,16 +61,16 @@ export default class StudioApp {
   }
 
   private static async reach(): Promise<Socket> {
-    const running = await connect().catch(() => null);
+    const running = await connectIfRunning();
     if (running) return running;
     StudioApp.launch();
     const deadline = Date.now() + START_TIMEOUT_MS;
     while (Date.now() < deadline) {
       await delay(RETRY_MS);
-      const socket = await connect().catch(() => null);
+      const socket = await connectIfRunning();
       if (socket) return socket;
     }
-    throw new Error("TownStorymaker Studio didn't start. Open the app yourself, then try again.");
+    throw new Error("TownStorymaker Studio didn't start. If you're in a sandbox, ask for permission to run this command outside it. If that isn't it, ask the user to open the app, then try again.");
   }
 
   private static launch(): void {

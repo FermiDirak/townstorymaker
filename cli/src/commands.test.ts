@@ -138,7 +138,7 @@ test('voice runs the configured command only for paragraphs that changed', async
 
 test('voice reports what the command said when it fails', async () => {
   writeEpisode({
-    version: 1, title: 'No Sitting', shots: [], voice: { command: 'echo no key >&2; exit 3; {input} {output}' },
+    version: 1, title: 'No Sitting', shots: [], voice: { command: process.platform === 'win32' ? 'echo no key>&2& exit 3& {input} {output}' : 'echo no key >&2; exit 3; {input} {output}' },
   });
   writeFileSync(join(root, 'script.md'), 'One.');
   expect(await run(root, 'voice')).toBe('The voice command failed (exit 3).\nno key');

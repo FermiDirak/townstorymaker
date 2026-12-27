@@ -1,6 +1,6 @@
 name: Windows
 
-# Builds the installer, installs it and makes a video with it on a real Windows computer.
+# Installs the app on a real Windows computer, then uses it the way people and agents do.
 on:
   workflow_dispatch:
   push:
@@ -11,58 +11,147 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  code:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-      - name: Test the code
-        shell: bash
-        run: |
-          (cd cli && bun install --frozen-lockfile && bun run typecheck && bun run test)
-      - name: Build the installer
-        shell: bash
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
         working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build two versions
+        shell: bash
         run: |
           bun install --frozen-lockfile
           bun run build
-          bunx electron-builder --win --config electron-builder.config.ts --publish never
-      - name: Install it
-        shell: pwsh
-        working-directory: client
+          pack() { bunx electron-builder --win --config electron-builder.config.ts --publish never "$@"; }
+          pack
+          pack -c.extraMetadata.version=99.0.0 -c.directories.output=dist-next
+
+      - name: Scan for viruses
         run: |
-          $installer = Get-Item dist/TownStorymaker-Studio-*.exe | Select-Object -First 1
-          Start-Process $installer -ArgumentList '/S' -Wait
+          $scanner = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe", "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+          & $scanner -SignatureUpdate | Out-Null
+          foreach ($path in (Get-Item dist/*.exe).FullName, (Resolve-Path dist/win-unpacked).Path) {
+            $result = & $scanner -Scan -ScanType 3 -File $path -DisableRemediation | Out-String
+            Write-Output $result
+            if ($LASTEXITCODE -eq 2 -and $result -match 'Threat') { throw "Windows Defender doesn't like $path." }
+          }
+          "::notice title=Virus scan::$(($result -split "`n" | Where-Object { $_.Trim() }) -join '%0A')"
+
+      - name: Install
+        run: |
+          Start-Process (Get-Item dist/TownStorymaker-Studio-*.exe) -ArgumentList '/S' -Wait
           $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'TownStorymaker Studio.exe' | Select-Object -First 1
           if (-not $app) { throw 'It did not install.' }
+          $shortcuts = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop" -Recurse -Filter 'TownStorymaker*.lnk'
+          if ($shortcuts.Count -lt 2) { throw 'It needs a Start menu and a desktop shortcut.' }
           "APP=$($app.FullName)" >> $env:GITHUB_ENV
-      - name: Make a video with it
+          "::notice title=Installed::$($app.FullName)%0A$($shortcuts.FullName -join '%0A')"
+
+      - name: Make a video
         shell: bash
-        working-directory: client
         run: |
           set -o pipefail
           bun scripts/testApp.ts "$APP" ../results 2>&1 | tee ../test.log
+
+      - name: Open the window, and use the command from every shell
+        run: |
+          $project = Get-Item '../results/José*'
+          Start-Process $env:APP
+          $tool = "$env:USERPROFILE\.tsmaker\bin\tsmaker"
+          foreach ($try in 1..120) { if (Test-Path "$tool.cmd") { break }; Start-Sleep -Milliseconds 500 }
+          Push-Location $project
+          & "$tool.cmd" open; if ($LASTEXITCODE) { throw 'PowerShell' }
+          & "$tool.cmd" play; if ($LASTEXITCODE) { throw 'play' }
+          & "$env:ProgramFiles\Git\bin\bash.exe" -lc '~/.tsmaker/bin/tsmaker where'; if ($LASTEXITCODE) { throw 'Git Bash' }
+          cmd /c "$tool.cmd" list faces; if ($LASTEXITCODE) { throw 'cmd' }
+          Pop-Location
+          Start-Sleep 3
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $screen = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($screen).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $screen.Save("$PWD/../results/window.png")
+
+      - name: Update
+        run: |
+          function Version { (Get-Content "$(Split-Path $env:APP)\resources\app\package.json" -Raw | ConvertFrom-Json).version }
+          function CloseApp {
+            Get-Process 'TownStorymaker Studio' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+            foreach ($try in 1..60) { if (-not (Get-Process 'TownStorymaker Studio' -ErrorAction SilentlyContinue)) { return }; Start-Sleep 1 }
+            throw 'The app stayed open.'
+          }
+          CloseApp
+          $before = Version
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8123', '--directory', 'dist-next' -PassThru -WindowStyle Hidden
+          Set-Content "$(Split-Path $env:APP)\resources\app-update.yml" "provider: generic`nurl: http://127.0.0.1:8123`nupdaterCacheDirName: tsmaker-test-updater"
+          Start-Process $env:APP -RedirectStandardOutput ../update.log -RedirectStandardError ../update-errors.log
+          foreach ($try in 1..90) { if ((Get-Content ../update.log -Raw) -match 'has been downloaded') { break }; Start-Sleep 1 }
+          Start-Sleep 3
+          CloseApp
+          foreach ($try in 1..90) { if ((Version) -eq '99.0.0') { break }; Start-Sleep 1 }
+          Stop-Process $server
+          $after = try { Version } catch { 'missing' }
+          "::notice title=Update::$before to $after"
+          if ($after -ne '99.0.0') { Get-Content ../update.log, ../update-errors.log; throw 'It did not update.' }
+
+      - name: Uninstall
+        run: |
+          Start-Sleep 5
+          $folder = Split-Path $env:APP
+          Start-Process (Get-Item "$folder\Uninstall*.exe") -ArgumentList '/S' -Wait
+          foreach ($try in 1..60) { if (-not (Test-Path $env:APP)) { break }; Start-Sleep 1 }
+          if (Test-Path $env:APP) { throw 'It did not uninstall.' }
+
       - name: Report
         if: always()
-        shell: pwsh
+        working-directory: .
         run: |
           function Note($title, $text) { "::notice title=$title::" + ($text -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A') }
-          Note 'Computer' ((Get-CimInstance Win32_VideoController | Out-String).Substring(0, 300) + (Get-CimInstance Win32_OperatingSystem).Caption)
-          Note 'Installed at' "$env:APP"
-          if (Test-Path test.log) { $log = Get-Content test.log -Raw; Note 'Test' $log.Substring([Math]::Max(0, $log.Length - 3500)) }
-          $picture = Get-ChildItem results -Recurse -Filter everyone.png -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($picture) {
-            Add-Type -AssemblyName System.Drawing
-            $small = New-Object System.Drawing.Bitmap ([System.Drawing.Image]::FromFile($picture.FullName)), 27, 48
-            $rows = 0..47 | ForEach-Object { $y = $_; (0..26 | ForEach-Object { $c = $small.GetPixel($_, $y); '{0:x}{1:x}{2:x}' -f ($c.R -shr 4), ($c.G -shr 4), ($c.B -shr 4) }) -join '' }
-            Note 'Picture' ($rows -join "`n")
+          foreach ($file in 'test.log', 'update.log', 'update-errors.log') { if (Test-Path $file) { $log = "$(Get-Content $file -Raw)"; Note $file $log.Substring([Math]::Max(0, $log.Length - 3000)) } }
+
+      - name: Pictures
+        if: always()
+        working-directory: .
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $encoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
+          $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 45L
+          foreach ($name in 'window.png', 'everyone.png') {
+            $file = Get-ChildItem results -Recurse -Force -Filter $name -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $file) { continue }
+            $image = [System.Drawing.Image]::FromFile($file.FullName)
+            $scale = $(if ($name -eq 'window.png') { 640 } else { 230 }) / $image.Width
+            $small = New-Object System.Drawing.Bitmap $image, ([int]($image.Width * $scale)), ([int]($image.Height * $scale))
+            $stream = New-Object System.IO.MemoryStream
+            $small.Save($stream, $encoder, $quality)
+            $text = [Convert]::ToBase64String($stream.ToArray())
+            for ($i = 0; $i * 3900 -lt $text.Length; $i++) { "::notice title=picture $name $i::" + $text.Substring($i * 3900, [Math]::Min(3900, $text.Length - $i * 3900)) }
           }
-      - uses: actions/upload-artifact@v4
+
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: results
+          name: windows
           path: |
             results
-            test.log
+            *.log
             client/dist/*.exe

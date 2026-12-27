@@ -16,6 +16,8 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   'media-src blob:',
   'connect-src tsmaker: data: blob:',
+  // The sound encoder runs in one of these.
+  'worker-src blob:',
 ].join('; ');
 
 const contentSecurityPolicy: Plugin = {

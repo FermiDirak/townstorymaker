@@ -22,7 +22,7 @@ Run `tsmaker check` first. It names the shot and often the line.
 | `The script or a recording changed after the voice was made` | Run `tsmaker voice` again |
 | `script.md has no story yet` | Save the approved story there first |
 | `There are no shots to play yet` | Add shots to `episode.json` before `tsmaker play` |
-| `TownStorymaker Studio didn't start`, or `operation not permitted` | Your own app may be blocking the command. Ask for permission to run it outside the sandbox. If that isn't it, ask the user to open TownStorymaker Studio, then try again |
+| `Your sandbox won't let tsmaker reach ...`, `TownStorymaker Studio didn't start`, or `operation not permitted` | Your own app may be blocking the command. Ask for permission to run it outside the sandbox. If that isn't it, ask the user to open TownStorymaker Studio, then try again |
 
 ## Faces
 
