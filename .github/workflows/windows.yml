@@ -79,7 +79,7 @@ jobs:
             Write-Output $result
             if ($result -match 'found [1-9]\d* threat') { throw "Windows Defender doesn't like $path." }
           }
-          "::notice title=Virus scan::$(($result -split "`n" | Where-Object { $_.Trim() }) -join '%0A')"
+          "::notice title=Virus scan::$((($result -replace "`r", '') -split "`n" | Where-Object { $_.Trim() }) -join '%0A')"
 
       - name: Install
         run: |
@@ -123,18 +123,17 @@ jobs:
           Push-Location (Get-Item '../results/José*')
           $tool = "$env:USERPROFILE\.tsmaker\bin\tsmaker.cmd"
           foreach ($mode in 'mxc', 'unelevated', 'elevated') {
-            $job = Start-Job -ArgumentList $mode, $tool, $PWD { param($mode, $tool, $folder) Set-Location $folder; codex -c "windows.sandbox=`"$mode`"" sandbox windows -- cmd /c $tool where 2>&1 | Out-String; "Exit code $LASTEXITCODE" }
+            $job = Start-Job -ArgumentList $mode, $tool, $PWD { param($mode, $tool, $folder) Set-Location $folder; codex -c "windows.sandbox=`"$mode`"" sandbox -- cmd /c $tool where 2>&1 | Out-String; "Exit code $LASTEXITCODE" }
             $done = Wait-Job $job -Timeout 100
             $text = "$(Receive-Job $job 2>&1 | Out-String)" + $(if (-not $done) { ' (timed out)' })
             "::notice title=Sandbox ${mode}::" + ($text.Trim() -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
           }
-          "::notice title=Sandbox help::" + ((codex sandbox --help 2>&1 | Out-String) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
           Pop-Location
           exit 0
 
       - name: Update
         run: |
-          function Version { (Get-Content "$(Split-Path $env:APP)\resources\app\package.json" -Raw | ConvertFrom-Json).version }
+          function Version { try { (Get-Content "$(Split-Path $env:APP)\resources\app\package.json" -Raw -ErrorAction Stop | ConvertFrom-Json).version } catch { 'missing' } }
           function CloseApp {
             Get-Process 'TownStorymaker Studio' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle | ForEach-Object { $_.CloseMainWindow() | Out-Null }
             foreach ($try in 1..60) { if (-not (Get-Process 'TownStorymaker Studio' -ErrorAction SilentlyContinue)) { return }; Start-Sleep 1 }
@@ -151,7 +150,7 @@ jobs:
           CloseApp
           foreach ($try in 1..90) { if ((Version) -eq '99.0.0') { break }; Start-Sleep 1 }
           Stop-Process $server
-          $after = try { Version } catch { 'missing' }
+          $after = Version
           "::notice title=Update::$before to $after"
           if ($after -ne '99.0.0') { Get-Content ../update.log, ../update-errors.log; throw 'It did not update.' }
 

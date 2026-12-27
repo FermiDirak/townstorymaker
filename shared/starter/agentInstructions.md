@@ -117,6 +117,6 @@ Run them from this folder. If you can't, add `--project <folder>` to the end of 
 | `tsmaker list` | See the names of poses, faces, objects, moods and sounds |
 | `tsmaker music` | See the songs you can use |
 | `tsmaker voice` | Voice any lines without a recording, and time every word. Run it after you add or change recordings |
-| `tsmaker render` | Export the video yourself, if the user asks you to. Tell them where the file is |
+| `tsmaker render` | Export the video yourself, if the user asks you to. Tell them where the file is. It can take ten minutes or more on a slow computer, so give the command a long time limit |
 
 Use shot IDs rather than numbers, because numbers change when shots are added.

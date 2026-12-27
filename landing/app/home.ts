@@ -35,6 +35,10 @@ export const questions = [
     answer: 'A Mac with macOS 13 or later, or a PC with Windows 10 or 11. One purchase covers both. You also need an AI agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
   },
   {
+    question: 'Will it work on my Windows PC?',
+    answer: 'On most of them. Windows warns you about new apps like ours, and we show you how to get past that. The exception is a PC with Smart App Control turned on, which can block it. To check yours, open Windows Security, then App & browser control.',
+  },
+  {
     question: 'Do I need to know how to code or edit?',
     answer: 'No. Your agent writes the code behind each shot. You write the story and tell it what to change.',
   },

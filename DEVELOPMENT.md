@@ -52,6 +52,27 @@ For each version:
 1. Raise `version` in `client/package.json`, and commit.
 2. Run `bun run release` in `client/`. It builds, signs, gets Apple's approval, then uploads the updates, and the `.dmg` and `.exe` that the website gives new buyers.
 
+## Windows
+
+Every change is tested on a real Windows computer by [`windows.yml`](.github/workflows/windows.yml). It installs the app, makes a video with it, opens the window, runs `tsmaker` from PowerShell, Git Bash, cmd and ChatGPT's sandbox, updates to a newer version, and uninstalls. Look at it before each release.
+
+What can go wrong, and what we do about it:
+
+| Risk | What we do | Still open |
+|---|---|---|
+| **The installer isn't signed.** Windows shows "Windows protected your PC", and Smart App Control, on some Windows 11 computers, blocks the app with no way around it | The download page explains both | Sign it. [Azure Artifact Signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) costs about $10 a month. Sign every `.exe` and `.dll`, not just the installer. The first warning only goes away as people download it, but signed versions keep the trust that earlier ones earned |
+| **Antivirus** deletes the app or `esbuild.exe` | The test scans the installer with Windows Defender. The download page says what to do | Other antivirus apps aren't tested. Signing helps here too |
+| **An agent's sandbox blocks `tsmaker`** | The command says so right away, and tells the agent to ask for permission. The app gives the command its address, so it works from another Windows account | Try a whole video with ChatGPT and Claude on a real PC |
+| **Video export.** Graphics drivers have bugs, and some versions of Windows can't make AAC sound | The app uses its own encoders for both, the same ones as on a Mac | |
+| **Slow computers** | Playback skips frames, then uses a smaller picture. It works without a graphics card | Exporting without one takes about seven times as long as the video |
+| **Old graphics drivers** draw something wrong | The test looks at a shot drawn without a graphics card | Try PCs with Intel, AMD and Nvidia graphics |
+| **The free voice** sounds different from a Mac's | The Voice tab suggests Fish Audio | |
+| **Names with spaces or accents** in folders | The test uses one | |
+| **A video that's open in a player** can't be replaced | The new one is saved beside it, as `name-2.mp4` | |
+| **Windows on Arm** | It runs the same app, more slowly | Not tested |
+
+Buyers see the short version in [`WindowsHelp.tsx`](landing/components/WindowsHelp.tsx). Keep them in step.
+
 ## How it fits together
 
 ```
