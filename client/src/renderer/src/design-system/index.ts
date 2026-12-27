@@ -4,6 +4,7 @@ export { Button } from './components/Button';
 export { Icon, IconName } from './components/Icon';
 export { IconButton } from './components/IconButton';
 export { PanelHeader } from './components/PanelHeader';
+export { Popover } from './components/Popover';
 export { Text, TextColorContext, TextVariant } from './components/Text';
 export { colors, type ColorName } from './theme';
 export {
