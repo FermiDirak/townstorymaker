@@ -24,7 +24,37 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
 
+  # Releases are built on a Mac, so this is too.
+  installer:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - name: Build two versions
+        run: |
+          bun install --frozen-lockfile --cpu='*' --os=darwin --os=win32
+          bun run build
+          pack() { bunx electron-builder --win --config electron-builder.config.ts --publish never "$@" 2>&1 | tee -a ../build.log; }
+          set -o pipefail
+          pack
+          pack -c.extraMetadata.version=99.0.0 -c.directories.output=dist-next
+      - name: Report
+        if: failure()
+        run: echo "::error title=Build::$(tail -c 3000 ../build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installers
+          path: |
+            client/dist*/*.exe
+            client/dist*/*.blockmap
+            client/dist*/latest.yml
+
   app:
+    needs: installer
     runs-on: windows-latest
     timeout-minutes: 30
     defaults:
@@ -34,21 +64,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-
-      - name: Build two versions
-        shell: bash
-        run: |
-          bun install --frozen-lockfile
-          bun run build
-          pack() { bunx electron-builder --win --config electron-builder.config.ts --publish never "$@"; }
-          pack
-          pack -c.extraMetadata.version=99.0.0 -c.directories.output=dist-next
+      - uses: actions/download-artifact@v6
+        with:
+          name: installers
+          path: client
 
       - name: Scan for viruses
         run: |
           $scanner = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe", "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
           & $scanner -SignatureUpdate | Out-Null
-          foreach ($path in (Get-Item dist/*.exe).FullName, (Resolve-Path dist/win-unpacked).Path) {
+          foreach ($path in (Get-Item dist/*.exe).FullName) {
             $result = & $scanner -Scan -ScanType 3 -File $path -DisableRemediation | Out-String
             Write-Output $result
             if ($LASTEXITCODE -eq 2 -and $result -match 'Threat') { throw "Windows Defender doesn't like $path." }
@@ -147,7 +172,7 @@ jobs:
             for ($i = 0; $i * 3900 -lt $text.Length; $i++) { "::notice title=picture $name $i::" + $text.Substring($i * 3900, [Math]::Min(3900, $text.Length - $i * 3900)) }
           }
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: windows

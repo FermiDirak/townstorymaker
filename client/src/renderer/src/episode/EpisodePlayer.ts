@@ -36,6 +36,9 @@ const SCREENSHOT_HEIGHT = 1920;
 const THUMBNAIL_WIDTH = 156;
 const THUMBNAIL_HEIGHT = 278;
 const MAX_CACHED_PREVIEWS = 300;
+/** Below about 18 frames a second, playback uses a smaller picture, down to half the size. */
+const SLOW_FRAME_MS = 55;
+const MIN_PLAYING_SCALE = 0.5;
 const LOADING: ShotPreview = {
   status: ShotStatus.Loading, thumbnailURL: null, error: null, sounds: [],
 };
@@ -67,6 +70,11 @@ export default class EpisodePlayer {
   private source: AudioBufferSourceNode | null = null;
 
   private time = 0;
+
+  private size = { width: 540, height: 960 };
+
+  /** Smaller on slow computers, only while the video plays. */
+  private playingScale = 1;
 
   private playStart = { audioTime: 0, episodeTime: 0 };
 
@@ -160,7 +168,12 @@ export default class EpisodePlayer {
   pause(): void {
     this.playCount += 1;
     this.stopSound();
+    const wasPlaying = this.state.isPlaying;
     this.update({ isPlaying: false });
+    if (wasPlaying && this.playingScale < 1) {
+      this.resize();
+      void this.draw();
+    }
   }
 
   async play(): Promise<void> {
@@ -181,8 +194,18 @@ export default class EpisodePlayer {
       this.source.start(0, this.time);
     }
     this.playStart = { audioTime: this.audioContext.currentTime, episodeTime: this.time };
-    const tick = () => {
+    this.resize();
+    let lastFrame: number | null = null;
+    let averageMs = 0;
+    const tick = (now: number) => {
       if (play !== this.playCount) return;
+      averageMs = lastFrame === null ? 0 : averageMs * 0.9 + (now - lastFrame) * 0.1;
+      lastFrame = now;
+      if (averageMs > SLOW_FRAME_MS && this.playingScale > MIN_PLAYING_SCALE) {
+        this.playingScale = Math.max(MIN_PLAYING_SCALE, this.playingScale - 0.25);
+        averageMs = 0;
+        this.resize();
+      }
       const elapsed = this.audioContext.currentTime - this.playStart.audioTime;
       const time = this.playStart.episodeTime + elapsed;
       if (time >= stage.timeline.duration) {
@@ -198,7 +221,8 @@ export default class EpisodePlayer {
   }
 
   resizeScreen(width: number, height: number): void {
-    this.screen.resize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+    this.size = { width, height };
+    this.resize();
     void this.draw();
   }
 
@@ -222,6 +246,11 @@ export default class EpisodePlayer {
     } finally {
       renderer.dispose();
     }
+  }
+
+  private resize(): void {
+    const scale = this.state.isPlaying ? this.playingScale : 1;
+    this.screen.resize(Math.max(1, Math.round(this.size.width * scale)), Math.max(1, Math.round(this.size.height * scale)));
   }
 
   private get currentShot() {
