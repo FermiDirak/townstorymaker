@@ -210,6 +210,10 @@ h1 {
 .guides-app p { max-width: 32em; margin: 18px auto 28px; font-size: 1.25rem; }
 .guides-app .buy { background: var(--white); }
 
+.download { margin-top: 30px; }
+.download .buy { padding-inline: 28px; }
+.download-steps { padding-bottom: var(--section); }
+
 /* Films */
 .film { position: relative; width: 100%; height: 100%; }
 .film video { width: 100%; height: 100%; object-fit: cover; }

@@ -13,6 +13,20 @@ Copy `.env.example` to `.env.local`, or set the same variables on your host, the
 
 - `NEXT_PUBLIC_CHECKOUT_URL`: where the buy buttons go. Until it's set, they say the shop isn't open yet.
 - `NEXT_PUBLIC_SITE_URL`: the site's address, for the preview image when the page is shared.
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and the `DOWNLOADS_` ones: what the shop needs. They're secret, so never give them a name that starts with `NEXT_PUBLIC_`.
+
+## The shop
+
+The buy buttons open a [Stripe Payment Link](https://docs.stripe.com/payment-links). After paying, buyers land on `/download`, which checks the order with Stripe and gives them a link to the app that works for ten minutes. Each order allows five downloads, and a refund turns them off. The count is saved on the order in Stripe, so there's no database.
+
+Stripe also calls `/stripe` after each payment, and the site emails the buyer a link to their download page with [Resend](https://resend.com).
+
+The payment link needs:
+
+- **After payment:** send buyers to `https://townstorymaker.com/download?session={CHECKOUT_SESSION_ID}`.
+- **Metadata:** `app` set to `townstorymaker-studio`. The page ignores orders without it.
+
+The webhook in Stripe needs to call `https://townstorymaker.com/stripe` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
 
 ## For AI agents
 

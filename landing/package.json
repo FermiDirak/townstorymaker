@@ -11,9 +11,11 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "stripe": "^23.4.0",
     "three": "^0.188"
   },
   "devDependencies": {
