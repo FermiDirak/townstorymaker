@@ -60,7 +60,8 @@ export function FinishStep({
           <Button
             label={isExporting ? `Exporting ${exportStatus.percent}%` : 'Export'}
             icon={IconName.Export}
-            isPrimary
+            isPrimary={!isExporting}
+            percent={isExporting ? exportStatus.percent : null}
             isDisabled={isExporting}
             onPress={onExport}
           />

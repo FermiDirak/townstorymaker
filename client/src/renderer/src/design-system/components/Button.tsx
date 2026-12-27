@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '../theme';
 import { radius, size, space } from '../tokens';
 import { useHover } from '../useHover';
@@ -14,10 +14,12 @@ interface ButtonProps {
   isPrimary?: boolean;
   /** For the one button that moves the whole page forward. */
   isLarge?: boolean;
+  /** From 0 to 100, while it's working. Fills the button from left to right. */
+  percent?: number | null;
 }
 
 export function Button({
-  label, description, icon, onPress, isDisabled = false, isPrimary = false, isLarge = false,
+  label, description, icon, onPress, isDisabled = false, isPrimary = false, isLarge = false, percent = null,
 }: ButtonProps) {
   const { isHovered, hoverHandlers } = useHover();
   return (
@@ -34,6 +36,7 @@ export function Button({
         isHovered && !isDisabled && (isPrimary ? styles.primaryHovered : styles.hovered),
       ]}
     >
+      {percent !== null && <View role="progressbar" aria-valuenow={percent} style={[styles.progress, { width: `${percent}%` }]} />}
       {icon && <Icon name={icon} color="onButton" />}
       {/* Stays readable on the button when the text around it turns another color. */}
       <TextColorContext.Provider value={null}>
@@ -50,8 +53,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: space.md,
+    overflow: 'hidden',
     borderRadius: radius.small,
     backgroundColor: colors.button,
+  },
+  progress: {
+    position: 'absolute',
+    // Behind the icon and the label.
+    zIndex: -1,
+    left: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: colors.accent,
   },
   large: { height: size.controlLarge, paddingHorizontal: space.xl },
   hovered: { backgroundColor: colors.buttonHover },

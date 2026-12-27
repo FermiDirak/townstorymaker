@@ -69,9 +69,10 @@ export function ExportsMenu({
   videos, exportStatus, isExportable,
 }: ExportsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const isExporting = exportStatus.state === 'exporting';
+  const percent = exportStatus.state === 'exporting' ? exportStatus.percent : null;
+  const isExporting = percent !== null;
   const newFileName = exportStatus.state === 'done' ? exportStatus.fileName : null;
-  const progress = isExporting ? `Exporting ${exportStatus.percent}%` : null;
+  const progress = isExporting ? `Exporting ${percent}%` : null;
 
   useEffect(() => { if (newFileName !== null) setIsOpen(true); }, [newFileName]);
 
@@ -84,6 +85,7 @@ export function ExportsMenu({
         <Button
           label={progress ?? 'Exports'}
           icon={IconName.Export}
+          percent={percent}
           onPress={() => setIsOpen(!isOpen)}
         />
       )}
@@ -103,7 +105,8 @@ export function ExportsMenu({
         <Button
           label={progress ?? 'Export video'}
           icon={IconName.Export}
-          isPrimary
+          isPrimary={!isExporting}
+          percent={percent}
           isDisabled={isExporting || !isExportable}
           onPress={viewer.exportVideo}
         />
