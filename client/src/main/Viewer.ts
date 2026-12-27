@@ -33,6 +33,7 @@ import { MUSIC, createSharedAssets, sharedAssetsFolder } from './sharedAssets';
 const RELOAD_DELAY_MS = 150;
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 30;
+const QUIT_POLL_MS = 500;
 const LINKS = [
   ...agentApps.flatMap(({ url, tip }) => [url, ...(tip?.link ? [tip.link.url] : [])]),
   ...popularSongs.map(({ url }) => url),
@@ -155,8 +156,15 @@ export default class Viewer {
       this.window = null;
       this.isStarted = false;
       this.position = null;
-      if (process.platform !== 'darwin') app.quit();
+      if (process.platform !== 'darwin') this.quitWhenDone();
     });
+  }
+
+  /** Finishes any export first, even one an agent started. Stays open if the window comes back. */
+  private quitWhenDone(): void {
+    if (this.window) return;
+    if (this.isExporting || this.worker.isBusy) setTimeout(() => this.quitWhenDone(), QUIT_POLL_MS);
+    else app.quit();
   }
 
   async open(folder: string): Promise<void> {
@@ -380,11 +388,11 @@ export default class Viewer {
     this.onChange();
     report({ state: 'exporting', percent: 0 });
     try {
-      const outputPath = Project.at(snapshot.folder).renderPath;
-      await this.worker.render(snapshot, outputPath, (percent) => report({ state: 'exporting', percent }));
-      if (snapshot.folder === this.folder) this.exportPath = outputPath;
-      report({ state: 'done', fileName: basename(outputPath) });
-      shell.showItemInFolder(outputPath);
+      const { renderPath } = Project.at(snapshot.folder);
+      const { path } = await this.worker.render(snapshot, renderPath, (percent) => report({ state: 'exporting', percent }));
+      if (snapshot.folder === this.folder) this.exportPath = path;
+      report({ state: 'done', fileName: basename(path) });
+      shell.showItemInFolder(path);
     } catch (error) {
       report({ state: 'failed', message: errorMessage(error) });
     } finally {

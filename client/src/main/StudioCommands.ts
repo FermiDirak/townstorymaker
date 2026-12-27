@@ -60,9 +60,9 @@ export default class StudioCommands {
       }
       case 'render': {
         const snapshot = await loadSnapshot(request.folder, this.assets);
-        const { seconds, isVoiced } = await this.worker.render(snapshot, request.outputPath, (percent) => onProgress(`Rendering ${percent}%`));
+        const { path, seconds, isVoiced } = await this.worker.render(snapshot, request.outputPath, (percent) => onProgress(`Rendering ${percent}%`));
         const note = isVoiced ? [] : ["It isn't fully voiced yet. Run \"tsmaker voice\" to add the narration."];
-        return success(request.outputPath, `${seconds.toFixed(1)} seconds, 1080 x 1920, 30 fps.`, ...note);
+        return success(path, `${seconds.toFixed(1)} seconds, 1080 x 1920, 30 fps.`, ...note);
       }
       default:
         throw new Error("The app doesn't know this command. Update TownStorymaker Studio.");

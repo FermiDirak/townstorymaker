@@ -2,13 +2,12 @@ import {
   ipcMain, type BrowserWindow, type IpcMainEvent, type IpcMainInvokeEvent,
 } from 'electron';
 import { mkdirSync } from 'node:fs';
-import {
-  open, rename, rm, type FileHandle,
-} from 'node:fs/promises';
+import { open, rm, type FileHandle } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import {
   Channel, type ProjectSnapshot, type WorkerJob, type WorkerReply, type WorkerResult, type WorkerTask,
 } from '../bridge/bridge';
+import moveIntoPlace from './moveIntoPlace';
 import openWindow from './openWindow';
 
 type ResultOf<T extends WorkerTask['type']> = Extract<WorkerResult, { type: T }>;
@@ -57,18 +56,18 @@ export default class RenderWorker {
     return this.enqueue(() => this.start(snapshot, task)) as Promise<ResultOf<T>>;
   }
 
+  /** Saves the video, and returns where. That's beside `outputPath` if something else is using that file. */
   render(
     snapshot: ProjectSnapshot, outputPath: string, onProgress: (percent: number) => void,
-  ): Promise<ResultOf<'render'>> {
+  ): Promise<ResultOf<'render'> & { path: string }> {
     return this.enqueue(async () => {
       const partialPath = `${outputPath}.partial`;
       mkdirSync(dirname(outputPath), { recursive: true });
       const file = await open(partialPath, 'w');
       try {
-        const result = await this.start(snapshot, { type: 'render' }, { file, onProgress });
+        const result = await this.start(snapshot, { type: 'render' }, { file, onProgress }) as ResultOf<'render'>;
         await file.close();
-        await rename(partialPath, outputPath);
-        return result as ResultOf<'render'>;
+        return { ...result, path: await moveIntoPlace(partialPath, outputPath) };
       } catch (error) {
         await file.close();
         await rm(partialPath, { force: true });
