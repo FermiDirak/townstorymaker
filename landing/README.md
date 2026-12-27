@@ -26,7 +26,7 @@ Visitors download everything in `public/`, and this repo is public, so don't put
 
 ## Videos
 
-`public/videos/` holds each video with a poster image of the same name. Replace a file to change what plays. Titles are in `app/page.tsx`. `public/stills/studio.jpg` is a screenshot of the app.
+`public/videos/` holds each video with a poster image of the same name. Replace a file to change what plays. Titles are in `app/home.ts`. `public/stills/studio.jpg` is a screenshot of the app.
 
 `videos/` holds the TownStoryMaker project for each video. Their hair, clothes and faces come from the app's shared assets (File > Show Shared Assets), which aren't in git because some of them are Roblox catalog art.
 

@@ -1,0 +1,49 @@
+/** The home page's words. */
+
+export const headline = 'In this town, nobody edits videos.';
+export const lede = 'You write a short story. Your coding agent turns it into an “In this town” video. For Mac, paid once.';
+export const included = 'The Studio app for Mac, the command-line tool your agent uses, and a starter town with its cast.';
+
+export const samples = [
+  { name: 'no-sitting', title: 'No Sitting', rule: 'It’s illegal to sit down.' },
+  { name: 'no-umbrellas', title: 'No Umbrellas', rule: 'If it rains, you get wet.' },
+  { name: 'no-left-turns', title: 'No Left Turns', rule: 'Everything is on the left.' },
+];
+
+export const steps = [
+  {
+    title: 'Write the story',
+    text: 'One ridiculous rule, a few short paragraphs, plain words. If you’re stuck, your agent can pitch five ideas. It never changes a line you wrote.',
+  },
+  {
+    title: 'Your agent builds the town',
+    text: 'It plans the cast and places, you approve the plan, and it builds every shot in 3D. Cuts and captions follow the voice, word by word.',
+  },
+  {
+    title: 'Ask for changes',
+    text: 'Watch it in the app and say what’s wrong. “Shot 12, hold longer” is a complete instruction.',
+  },
+  {
+    title: 'Export and post',
+    text: 'You get a 1080 × 1920 MP4 at 30 frames a second, ready for TikTok, Reels and Shorts. The videos you make are yours.',
+  },
+];
+
+export const questions = [
+  {
+    question: 'What do I need?',
+    answer: 'A Mac, and a coding agent such as Claude Code or Codex. The agent isn’t included, and its maker may charge you separately for it.',
+  },
+  {
+    question: 'Do I need to know how to code or edit?',
+    answer: 'No. Your agent writes the code behind each shot. You write the story and tell it what to change.',
+  },
+  {
+    question: 'Whose voice is it?',
+    answer: 'Whichever you like. Record your own, connect a text-to-speech service, or start with the voice built into your Mac.',
+  },
+  {
+    question: 'Can I add my own characters and music?',
+    answer: 'Yes. Ask your agent for new characters and props, load 3D models from Blender as .glb files, and add any music you have the rights to use.',
+  },
+];
