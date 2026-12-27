@@ -8,9 +8,10 @@
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "install-electron && electron-vite dev --watch",
-    "build": "install-electron && bun run typecheck && electron-vite build",
+    "dev": "bun run setup-electron && electron-vite dev --watch",
+    "build": "bun run setup-electron && bun run typecheck && electron-vite build",
     "start": "bun run build && electron-vite preview --skipBuild",
+    "setup-electron": "install-electron && bun scripts/nameMacApp.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
