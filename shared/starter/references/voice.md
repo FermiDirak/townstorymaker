@@ -49,7 +49,7 @@ fa tts --file line.txt --model drama-3 --voice eb4bcc6dbb634e9eaee239c94266935e 
 - **Characters:** find one with `fa voice list --query "old woman" --language en --json`, and pick one that suits them. The user can swap it after they've heard it. Keep the same voice for a character through the whole video.
 - **Acting:** with `drama-3`, put a direction in square brackets before the words, such as `[hushed, frightened] Put that back.` Sounds and pauses work too: `[shaky breath]`, `[short pause]`. For a few words only, use tags such as `<whisper>…</whisper>` or `<emphasis>…</emphasis>`.
 - **New takes:** `fa` won't replace a file. Save the new take under a new name, such as `voice/illegal-2.mp3`, and point `episode.json` to it. The old take stays in case the user wants it back.
-- **No credit:** `fa` stops with exit code 4. Use `--model s3-pro-free` instead, which costs nothing and is fine for a draft, so the video still gets finished. When you show it, tell the user they can add credit at https://fish.audio/app/developers/billing/ for the better voices.
+- **No credit, or the user wants free:** use `--model s3-pro-free`, which costs $0. Without credit, `fa` stops with exit code 4 on the other models, so switch to this one and finish the video. Fish's terms only allow commercial use with paid models, so when you show it, tell the user to record it again with a paid one before they earn money from the video. They can add credit at https://fish.audio/app/developers/billing/ for the better voices.
 - **Levels:** the app makes every line equally loud, so don't adjust the volume yourself.
 
 Write each person's voice ID, and any direction worth reusing, under "Voices" in `direction.md`. Then a line you redo next week still sounds like the same person.
