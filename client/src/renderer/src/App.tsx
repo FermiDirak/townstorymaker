@@ -58,6 +58,7 @@ export function App({ player, gallery }: AppProps) {
   );
   // Once every shot is built, there's nothing left to count. But the agent might not be done.
   const agentStep = buildStep ?? (shots.length > 0 ? AGENT_STEPS[agentStatus] : null);
+  const isBuilding = buildStep !== null || agentStatus === AgentStatus.Polishing;
   const previews = Object.values(state.previews);
   const {
     page, openStep, isVideoNew, showPage, showStep,
@@ -151,7 +152,8 @@ export function App({ player, gallery }: AppProps) {
             stage={stage}
             buildStep={buildStep}
             onShowInstructions={showInstructions}
-            tips={(
+            // The agent adds the voices and music as it goes, so suggesting them any earlier is confusing.
+            tips={!isBuilding && (
               <SoundTips
                 key={folder}
                 stage={stage}
