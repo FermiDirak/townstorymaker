@@ -4,6 +4,7 @@ import TopBar from '../../components/TopBar';
 import WindowsHelp from '../../components/WindowsHelp';
 import { System } from '../../shop/downloadLink';
 import { Purchase, checkPurchase } from '../../shop/purchases';
+import { EMAIL } from '../contact';
 import { PRICE } from '../price';
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ const messages: Record<Exclude<Purchase, Purchase.Ready>, { title: string; text:
   },
   [Purchase.UsedUp]: {
     title: 'This download is used up.',
-    text: 'It’s been downloaded as many times as one order allows.',
+    text: `It’s been downloaded as many times as one order allows. If you need it again, email ${EMAIL}.`,
   },
   [Purchase.NotFound]: {
     title: 'We can’t find that order.',

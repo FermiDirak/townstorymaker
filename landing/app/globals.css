@@ -131,6 +131,7 @@ h1 {
 .clip { display: block; width: 100%; height: auto; }
 .article { max-width: calc(720px + var(--gutter) * 2); margin: 0 auto; padding: clamp(36px, 4vw, 56px) var(--gutter) 0; font-weight: 500; line-height: 1.65; }
 .article > * + * { margin-top: 20px; }
+.policy { padding-bottom: 72px; }
 .article h2 { margin-top: 52px; font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.12; }
 .article h3 { margin-top: 32px; }
 .article h2 + *, .article h3 + * { margin-top: 12px; }
@@ -304,6 +305,9 @@ footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px;
   padding: 26px var(--gutter); background: var(--ink); color: #c9ccd3; font-size: 1rem;
 }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+footer a { color: inherit; }
+footer a:hover { color: var(--white); }
 
 @media (max-width: 940px) {
   .studio ol { grid-template-columns: 1fr 1fr; }
