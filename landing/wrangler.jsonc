@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "townstorymaker",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "townstorymaker" }],
+  // The private bucket with the app. release.ts in client/ fills it.
+  "r2_buckets": [{ "binding": "DOWNLOADS", "bucket_name": "townstorymaker-downloads" }],
+  // Secrets stay as they are when the site is deployed.
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "workers_dev": true
+}

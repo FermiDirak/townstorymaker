@@ -5,6 +5,8 @@ import type { RouteHas } from 'next/dist/lib/load-custom-routes';
 const asksForMarkdown: RouteHas[] = [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }];
 
 const config: NextConfig = {
+  // The pictures are already small, and resizing them on the server costs money.
+  images: { unoptimized: true },
   // The live town uses the app's own engine from ../client, with this folder's copy of three.
   turbopack: {
     root: join(import.meta.dirname, '..'),

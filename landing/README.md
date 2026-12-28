@@ -7,17 +7,24 @@ bun install
 bun run dev
 ```
 
-## Before publishing
+## Publishing
 
-Copy `.env.example` to `.env.local`, or set the same variables on your host, then build:
+The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/), through [OpenNext](https://opennext.js.org/cloudflare). Every push to `main` publishes it. If the build fails, the old version stays up.
 
-- `NEXT_PUBLIC_CHECKOUT_URL`: where the buy buttons go. Until it's set, they say the shop isn't open yet.
-- `NEXT_PUBLIC_SITE_URL`: the site's address, for the preview image when the page is shared.
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and the `DOWNLOADS_` ones: what the shop needs. They're secret, so never give them a name that starts with `NEXT_PUBLIC_`.
+- `bun run preview` runs it on your computer the way Cloudflare does. `bun run dev` can't download the app, but everything else works.
+- `bun run deploy` publishes it by hand. Run `bunx wrangler login` once first.
+- `bunx wrangler rollback` goes back to the version before.
+
+Settings:
+
+- **Public ones** are in `.env.production`. `NEXT_PUBLIC_SITE_URL` is the site's address. `NEXT_PUBLIC_CHECKOUT_URL` is where the buy buttons go, and until it's set, they say the shop isn't open yet.
+- **Secret ones** are in Cloudflare: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and `DOWNLOADS_SECRET`. Set one with `bunx wrangler secret put <name>`. `.env.example` says what each is for. For `bun run preview`, put them in `.dev.vars`.
+
+What Cloudflare runs is `worker.ts`, and `wrangler.jsonc` connects it to the storage with the app. To stay on the cheapest plan, pictures aren't resized on the server, and ready-made pages are stored as plain files. A file in `public/` can't be over 25 MB.
 
 ## The shop
 
-The buy buttons open a [Stripe Payment Link](https://docs.stripe.com/payment-links). After paying, buyers land on `/download`, which checks the order with Stripe and gives them a link to the app that works for ten minutes. Each order allows five downloads, and a refund turns them off. The count is saved on the order in Stripe, so there's no database.
+The buy buttons open a [Stripe Payment Link](https://docs.stripe.com/payment-links). After paying, buyers land on `/download`, which checks the order with Stripe and gives them a link to the app that works for ten minutes. The app itself is in a private R2 bucket. Each order allows five downloads, and a refund turns them off. The count is saved on the order in Stripe, so there's no database.
 
 Stripe also calls `/stripe` after each payment, and the site emails the buyer a link to their download page with [Resend](https://resend.com).
 
@@ -40,7 +47,7 @@ Every page has a Markdown version, at its own address plus `.md` (`/index.md` fo
 
 ## The live town
 
-The town behind the first and last sections runs the app's own engine from `../client/src/engine`, so changes to the engine show up here too. The street comes from `videos/trailer/assets`, so changing the trailer's houses changes the page as well. When hosting, set this folder as the root but keep the files outside it available to the build.
+The town behind the first and last sections runs the app's own engine from `../client/src/engine`, so changes to the engine show up here too. The street comes from `videos/trailer/assets`, so changing the trailer's houses changes the page as well.
 
 - `town/cast.ts`: the people, and what they say when clicked.
 - `town/hair.ts`, `town/faces.ts`: hair, beards and reaction faces made for this page.

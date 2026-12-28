@@ -45,6 +45,8 @@
     "app",
     "components",
     "next.config.ts",
+    "open-next.config.ts",
+    "worker.ts",
     "shop",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
