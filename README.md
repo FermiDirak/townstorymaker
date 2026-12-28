@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://townstorymaker.vercel.app">Website</a> ·
-  <a href="https://townstorymaker.vercel.app/guides">Guides</a> ·
+  <a href="https://townstorymaker.com/#buy"><strong>Get the app</strong></a> ·
+  <a href="https://townstorymaker.com">Website</a> ·
+  <a href="https://townstorymaker.com/guides">Guides</a> ·
   <a href="https://github.com/FermiDirak/townstorymaker/issues">Report a bug</a>
 </p>
 
@@ -25,16 +26,20 @@ You pick the idea. Your own agent, such as Gemini, ChatGPT or Claude, writes the
 **Made with TownStorymaker.** Click one to watch it:
 
 <p align="center">
-  <a href="https://townstorymaker.vercel.app/videos/no-sitting.mp4"><img width="30%" src="landing/public/videos/no-sitting.jpg" alt="Watch No Sitting"></a>
-  <a href="https://townstorymaker.vercel.app/videos/no-umbrellas.mp4"><img width="30%" src="landing/public/videos/no-umbrellas.jpg" alt="Watch No Umbrellas"></a>
-  <a href="https://townstorymaker.vercel.app/videos/no-left-turns.mp4"><img width="30%" src="landing/public/videos/no-left-turns.jpg" alt="Watch No Left Turns"></a>
+  <a href="https://townstorymaker.com/videos/no-sitting.mp4"><img width="30%" src="landing/public/videos/no-sitting.jpg" alt="Watch No Sitting"></a>
+  <a href="https://townstorymaker.com/videos/no-umbrellas.mp4"><img width="30%" src="landing/public/videos/no-umbrellas.jpg" alt="Watch No Umbrellas"></a>
+  <a href="https://townstorymaker.com/videos/no-left-turns.mp4"><img width="30%" src="landing/public/videos/no-left-turns.jpg" alt="Watch No Left Turns"></a>
 </p>
 
 The painted clothes and sculpted hair in these pictures were added separately. The characters that come with the app are simpler.
 
 ## Install
 
-There's no download yet. For now, you can [build it from source](DEVELOPMENT.md) for free. It's only been tested on a Mac.
+**[Get TownStorymaker for Mac and Windows](https://townstorymaker.com/#buy)** for $19.99. You pay once, it works on both, and it updates itself. If it isn't for you, you can get a [refund](https://townstorymaker.com/refunds) within 14 days.
+
+Windows may warn you that it doesn't know the app yet, and some PCs block it. [Check yours first](https://townstorymaker.com/#questions).
+
+You can also [build it from source](DEVELOPMENT.md) for free. That's only been tested on a Mac.
 
 You also need an AI agent that can work with files on your computer. It's a separate app, and its maker may charge for it.
 
@@ -72,9 +77,9 @@ You also need an AI agent that can work with files on your computer. It's a sepa
 
 ## Useful links
 
-- [How to make your first video](https://townstorymaker.vercel.app/guides/make-your-first-video)
-- [What you need, and what it costs](https://townstorymaker.vercel.app/guides/what-you-need)
-- [50 story ideas](https://townstorymaker.vercel.app/guides/story-ideas)
+- [How to make your first video](https://townstorymaker.com/guides/make-your-first-video)
+- [What you need, and what it costs](https://townstorymaker.com/guides/what-you-need)
+- [50 story ideas](https://townstorymaker.com/guides/story-ideas)
 - [Bug reports](https://github.com/FermiDirak/townstorymaker/issues)
 
 ## Credits
