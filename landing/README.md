@@ -9,10 +9,15 @@ bun run dev
 
 ## Publishing
 
-The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/), through [OpenNext](https://opennext.js.org/cloudflare). Every push to `main` publishes it. If the build fails, the old version stays up.
+The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/), through [OpenNext](https://opennext.js.org/cloudflare). Pushing to GitHub doesn't publish it. To publish what's in this folder:
+
+```sh
+bun run deploy
+```
+
+Run `bunx wrangler login` once first. If the build fails, the old version stays up.
 
 - `bun run preview` runs it on your computer the way Cloudflare does. `bun run dev` can't download the app, but everything else works.
-- `bun run deploy` publishes it by hand. Run `bunx wrangler login` once first.
 - `bunx wrangler rollback` goes back to the version before.
 
 Settings:
