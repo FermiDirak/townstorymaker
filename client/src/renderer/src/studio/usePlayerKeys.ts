@@ -5,6 +5,8 @@ export default function usePlayerKeys(player: EpisodePlayer): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // They're for whatever is open on top of the player.
+      if (document.querySelector('dialog')) return;
       const actions: Record<string, () => void> = {
         ' ': () => player.toggle(),
         ArrowLeft: () => player.step(-1),

@@ -11,8 +11,13 @@ body { overflow: hidden; background: #23272e; user-select: none; -webkit-font-sm
 :is(input, textarea):focus-visible { outline: none; }
 #window-header { -webkit-app-region: drag; }
 /* Lets a click on the header close what's open under it. */
-#window-header:has([role='dialog']) { -webkit-app-region: no-drag; }
+#window-header:has([role='dialog'], dialog) { -webkit-app-region: no-drag; }
 #window-header :is(button, [role='tab']) { -webkit-app-region: no-drag; }
+dialog {
+  width: 400px; padding: 0; border: 1px solid #4f5666; border-radius: 12px; background: #23272e; color: inherit;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 @keyframes glow {
   from { stroke: #b0935c; }
   to { stroke: #ffdc96; }

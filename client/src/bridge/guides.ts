@@ -1,4 +1,6 @@
-const GUIDES_URL = 'https://townstorymaker.vercel.app/guides';
+import { WEBSITE_URL } from './support';
+
+const GUIDES_URL = `${WEBSITE_URL}/guides`;
 
 /** Pages on our website that go deeper than the Instructions tab. */
 export const guideLinks = {

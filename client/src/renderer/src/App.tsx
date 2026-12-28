@@ -15,6 +15,7 @@ import studioBridge from './studioBridge';
 import { AssetsPage } from './studio/AssetsPage';
 import { EditorPage } from './studio/EditorPage';
 import { ExportsMenu } from './studio/ExportsMenu';
+import { HelpButton } from './studio/HelpButton';
 import { HomePage } from './studio/HomePage';
 import { InstructionsPage } from './studio/InstructionsPage';
 import { Message } from './studio/Message';
@@ -131,6 +132,7 @@ export function App({ player, gallery }: AppProps) {
                 isAgentWorking={agentStep !== null}
               />
             )}
+            <HelpButton />
           </>
         )}
       >

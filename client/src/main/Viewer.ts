@@ -14,6 +14,7 @@ import {
 import { agentApps } from '../bridge/agentApps';
 import { NARRATOR_VOICE, fishLinks } from '../bridge/fishVoice';
 import { guideLinks } from '../bridge/guides';
+import { SUPPORT_LINK, WEBSITE_URL } from '../bridge/support';
 import { converterSites, popularSongs } from '../bridge/popularSongs';
 import Project from '../../../shared/Project';
 import type { AppPage } from '../../../shared/protocol';
@@ -48,6 +49,8 @@ const LINKS = [
   ...Object.values(fishLinks),
   ...Object.values(guideLinks),
   NARRATOR_VOICE.url,
+  SUPPORT_LINK,
+  WEBSITE_URL,
 ];
 /** What the video is made from. The agent also keeps notes, and changing those isn't working on the video. */
 const VIDEO_PATHS = ['shots', 'assets', 'voice', 'episode.json'];
