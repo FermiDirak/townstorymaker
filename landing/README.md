@@ -22,7 +22,7 @@ Run `bunx wrangler login` once first. If the build fails, the old version stays 
 
 Settings:
 
-- **Public ones** are in `.env.production`. `NEXT_PUBLIC_SITE_URL` is the site's address. `NEXT_PUBLIC_CHECKOUT_URL` is where the buy buttons go, and until it's set, they say the shop isn't open yet.
+- **Public ones** are in `.env.production`. `NEXT_PUBLIC_SITE_URL` is the site's address. `NEXT_PUBLIC_CHECKOUT_URL` is where the buy buttons go, and until it's set, they say the shop isn't open yet. `.env.development` has it for the site on your computer, so keep the two the same.
 - **Secret ones** are in Cloudflare: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and `DOWNLOADS_SECRET`. Set one with `bunx wrangler secret put <name>`. `.env.example` says what each is for. For `bun run preview`, put them in `.dev.vars`.
 
 What Cloudflare runs is `worker.ts`, and `wrangler.jsonc` connects it to the storage with the app. To stay on the cheapest plan, pictures aren't resized on the server, and ready-made pages are stored as plain files. A file in `public/` can't be over 25 MB.
@@ -42,13 +42,14 @@ The webhook in Stripe needs to call `https://townstorymaker.com/stripe` for `che
 
 ## For AI agents
 
-`/llms.txt` is a map of the site. It takes the guides from `app/guides/guides.ts`, so a new guide shows up by itself.
+`/llms.txt` is a map of the site. It takes the guides from `app/guides/guides.ts`, so a new guide shows up by itself. `/llm.txt` and `/.well-known/llms.txt` lead there too, and so do the footer and `/robots.txt`.
 
 Every page has a Markdown version, at its own address plus `.md` (`/index.md` for the home page). Asking for the normal address with an `Accept: text/markdown` header works too.
 
-- **Home page:** both versions take their words from `app/home.ts`. If you add a section to `app/page.tsx`, add it to `app/index.md/route.ts` too.
+- **Home page:** both versions take their words from `app/home.ts` and `app/needs.ts`. If you add a section to `app/page.tsx`, add it to `app/index.md/route.ts` too.
 - **Guides:** `app/guides/toMarkdown.ts` turns the same components into Markdown, so there's nothing extra to write. Pictures become their alt text and a link. Wrap things like “tap one” in `WebOnly`, and what should replace them in `MarkdownOnly`.
-- **Anything new:** send it with `markdownResponse` from `app/markdown.ts`, add a rewrite in `next.config.ts`, name it in the page's `alternates`, and link to it from `app/llms.txt/route.ts`.
+- **Terms, refunds and privacy:** the Markdown is written from the web page.
+- **Anything new:** send it with `markdownResponse` from `app/markdown.ts`, add a rewrite in `next.config.ts`, name it in the page's `alternates`, link to it from `app/llms.txt/route.ts`, and list it in `app/sitemap.ts`.
 
 ## The live town
 

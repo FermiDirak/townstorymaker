@@ -4,7 +4,10 @@ import PolicyPage from '../../components/PolicyPage';
 import { GITHUB_URL } from '../../components/TopBar';
 import { PRICE } from '../price';
 
-export const metadata: Metadata = { title: 'Terms: TownStoryMaker' };
+export const metadata: Metadata = {
+  title: 'Terms: TownStoryMaker',
+  alternates: { types: { 'text/markdown': '/terms.md' } },
+};
 
 export default function Terms() {
   return (

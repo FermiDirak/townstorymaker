@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import PolicyPage from '../../components/PolicyPage';
 
-export const metadata: Metadata = { title: 'Refunds: TownStoryMaker' };
+export const metadata: Metadata = {
+  title: 'Refunds: TownStoryMaker',
+  alternates: { types: { 'text/markdown': '/refunds.md' } },
+};
 
 export default function Refunds() {
   return (

@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import PolicyPage from '../../components/PolicyPage';
 
-export const metadata: Metadata = { title: 'Privacy: TownStoryMaker' };
+export const metadata: Metadata = {
+  title: 'Privacy: TownStoryMaker',
+  alternates: { types: { 'text/markdown': '/privacy.md' } },
+};
 
 export default function Privacy() {
   return (
     <PolicyPage title="Privacy" updated="December 27, 2026">
       <p className="lead">Your videos stay on your computer. We don’t run ads, track you, or sell your information.</p>
       <h2>When you visit this site</h2>
-      <p>We don’t use tracking cookies or analytics. Vercel, which hosts the site, sees basics such as your IP address, like any web host does.</p>
+      <p>We don’t use tracking cookies or analytics. Cloudflare, which hosts the site, sees basics such as your IP address, like any web host does.</p>
       <h2>When you buy the app</h2>
       <ul>
         <li><strong>Stripe and Link</strong> take your payment. We can see your name, email, country and what you bought. We never see your full card number.</li>

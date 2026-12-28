@@ -12,8 +12,14 @@ const config: NextConfig = {
     root: join(import.meta.dirname, '..'),
     resolveAlias: { three: './node_modules/three', 'three/addons/*': './node_modules/three/examples/jsm/*' },
   },
-  // This guide's old address.
   redirects: async () => [
+    // Other places AI agents look for the map of the site.
+    { source: '/llm.txt', destination: '/llms.txt', permanent: true },
+    { source: '/.well-known/llms.txt', destination: '/llms.txt', permanent: true },
+    // There was a buy page for a day.
+    { source: '/buy', destination: '/#buy', permanent: false },
+    { source: '/buy.md', destination: '/index.md', permanent: false },
+    // This guide's old address.
     { source: '/guides/first-coding-agent', destination: '/guides/first-ai-agent', permanent: true },
     { source: '/guides/first-coding-agent.md', destination: '/guides/first-ai-agent.md', permanent: true },
   ],
@@ -21,6 +27,8 @@ const config: NextConfig = {
   rewrites: async () => ({
     beforeFiles: [
       { source: '/', has: asksForMarkdown, destination: '/index.md' },
+      { source: '/:page(terms|refunds|privacy)', has: asksForMarkdown, destination: '/md/:page' },
+      { source: '/:page(terms|refunds|privacy)\\.md', destination: '/md/:page' },
       { source: '/guides', has: asksForMarkdown, destination: '/guides.md' },
       { source: '/guides/:slug([a-z0-9-]+)', has: asksForMarkdown, destination: '/guides/md/:slug' },
       { source: '/guides/:slug([a-z0-9-]+)\\.md', destination: '/guides/md/:slug' },
