@@ -55,7 +55,7 @@ export default function FirstAiAgent() {
 
       <h2>Now ask for something bigger</h2>
       <Clip name="rain" alt="A robot makes it rain on the Mayor, who throws his arms up" isWide />
-      <p><Link href="/buy">TownStoryMaker</Link> gives your agent a whole town to play with, and writes your first message for you. <Link href="/guides/make-your-first-video">Make your first video.</Link></p>
+      <p><Link href="/#buy">TownStoryMaker</Link> gives your agent a whole town to play with, and writes your first message for you. <Link href="/guides/make-your-first-video">Make your first video.</Link></p>
 
       <h2>When it asks “Can I do this?”</h2>
       <ul className="answers">

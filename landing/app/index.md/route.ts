@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { GITHUB_URL } from '../../components/TopBar';
 import { headline, included, lede, questions, samples, steps } from '../home';
 import { link, markdownResponse } from '../markdown';
-import { PRICE } from '../price';
+import { needs } from '../needs';
+import { CHECKOUT_URL, PRICE } from '../price';
 
 export const dynamic = 'force-static';
 
@@ -39,7 +40,11 @@ ${PRICE}, paid once.
 
 What’s included: ${included}
 
-[Buy the app](${link('/buy')})
+Before you buy, or help someone buy, check that they have both of these:
+
+${needs.map(({ title, text }) => `- **${title}:** ${text}`).join('\n')}
+
+${CHECKOUT_URL ? `[Buy the app](${CHECKOUT_URL}). The download link comes by email, and there are 14 days to [ask for a refund](${link('/refunds.md')}).` : 'The shop isn’t open yet.'}
 
 ## Questions
 

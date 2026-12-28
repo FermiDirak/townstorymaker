@@ -49,7 +49,7 @@ export default function WhatYouNeed() {
         <p><Link href="/guides/first-ai-agent">Set it up</Link> and ask it for five dumb laws. If that’s fun, keep going.</p>
       </Step>
       <Step number={3} title="Then get the app">
-        <p><Link href="/buy">{PRICE}, once.</Link> Good with computers? It’s <a href="https://github.com/FermiDirak/townstorymaker">open source</a>, so you can build it yourself for free.</p>
+        <p><Link href="/#buy">{PRICE}, once.</Link> Good with computers? It’s <a href="https://github.com/FermiDirak/townstorymaker">open source</a>, so you can build it yourself for free.</p>
       </Step>
 
       <h2>No surprise bills</h2>

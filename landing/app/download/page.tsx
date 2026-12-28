@@ -5,7 +5,6 @@ import WindowsHelp from '../../components/WindowsHelp';
 import { System } from '../../shop/downloadLink';
 import { Purchase, checkPurchase } from '../../shop/purchases';
 import { EMAIL } from '../contact';
-import { PRICE } from '../price';
 
 export const metadata: Metadata = {
   title: 'Your download',
@@ -48,7 +47,7 @@ export default async function DownloadPage({ searchParams }: DownloadPageProps) 
     <>
       <main className="guides">
         <div className="guides-top">
-          <TopBar price={PRICE} />
+          <TopBar />
           <div className="guides-title">
             <h1>{title}</h1>
             <p>{text}</p>

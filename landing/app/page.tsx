@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import BuyButton from '../components/BuyButton';
 import BuyFor from '../components/BuyFor';
-import BuyLink from '../components/BuyLink';
 import Film from '../components/Film';
 import Phone from '../components/Phone';
 import Footer from '../components/Footer';
@@ -20,12 +20,12 @@ export default function Page() {
     <>
       <main>
         <Town mood="day">
-          <TopBar price={PRICE} />
+          <TopBar />
           <section className="hero">
             <div className="hero-film"><Film name="trailer" title="The TownStoryMaker trailer" isEager /></div>
             <h1>{headline}</h1>
             <p className="lede">{lede}</p>
-            <BuyLink />
+            <BuyButton />
           </section>
         </Town>
 
@@ -77,7 +77,7 @@ export default function Page() {
               <h2 id="buy-title">Now entering<br />your town</h2>
               <p className="price">{PRICE}</p>
               <p>{included}</p>
-              <BuyLink />
+              <BuyButton />
               <BuyFor />
             </div>
             <div className="posts" aria-hidden="true" />

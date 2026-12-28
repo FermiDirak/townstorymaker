@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import BuyButton from '../../components/BuyButton';
 import BuyFor from '../../components/BuyFor';
-import BuyLink from '../../components/BuyLink';
 import Footer from '../../components/Footer';
 import TopBar from '../../components/TopBar';
-import { PRICE } from '../price';
 import { articles } from './articles';
 import { guideGroups, guidesIntro } from './guides';
 
@@ -20,7 +19,7 @@ export default function Guides() {
     <>
       <main className="guides">
         <div className="guides-top">
-          <TopBar price={PRICE} />
+          <TopBar />
           <div className="guides-title">
             <h1>Make your own <span>“In this town”</span> video.</h1>
             <p>{guidesIntro}</p>
@@ -50,7 +49,7 @@ export default function Guides() {
         <section className="guides-app" aria-labelledby="guides-app">
           <h2 id="guides-app">Or skip ahead.</h2>
           <p>The street is built. The Mayor is angry. All that’s missing is one dumb law.</p>
-          <BuyLink />
+          <BuyButton />
           <BuyFor />
         </section>
       </main>

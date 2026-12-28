@@ -62,7 +62,7 @@ Its honest limits: the agent costs extra or has limited free use, good voices ar
 - It's one of the easy ways. Never word a comparison so that ours sounds like the hard one. The hard way is Roblox Studio or Blender.
 - Say who it isn't for. That earns trust.
 - The page already ends with a buy section and a link to the next guide. Don't add a sales pitch, summary or conclusion.
-- Link the app to `/buy`. Don't promise a release date, or a download that doesn't exist.
+- Link the app to `/#buy`. Don't promise a release date, or a download that doesn't exist.
 
 ## 4. Write it
 

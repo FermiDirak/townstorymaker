@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { EMAIL } from '../app/contact';
-import { PRICE } from '../app/price';
 import Footer from './Footer';
 import TopBar from './TopBar';
 
@@ -15,7 +14,7 @@ export default function PolicyPage({ title, updated, children }: PolicyPageProps
     <>
       <main className="guides">
         <div className="guides-top">
-          <TopBar price={PRICE} />
+          <TopBar />
           <div className="guides-title">
             <h1>{title}</h1>
             <p>Last changed {updated}</p>
