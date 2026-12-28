@@ -1,3 +1,4 @@
+import byteRange from './byteRange';
 import { System, readDownloadLink } from './downloadLink';
 
 const FILES: Record<System, string> = {
@@ -11,10 +12,8 @@ export default async function sendApp(request: Request, storage: CloudflareEnv['
   if (!system) return new Response('This link is too old. Go back to your download page and press the button again.', { status: 403 });
   const name = FILES[system];
   const size = (await storage.head(name))!.size;
-  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range') ?? '');
-  const start = range ? Number(range[1]) : 0;
-  const end = Math.min(range?.[2] ? Number(range[2]) : size - 1, size - 1);
-  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  const range = byteRange(request, size);
+  const { start, end } = range ?? { start: 0, end: size - 1 };
   const file = (await storage.get(name, { range: { offset: start, length: end - start + 1 } }))!;
   return new Response(file.body as unknown as ReadableStream, {
     status: range ? 206 : 200,
