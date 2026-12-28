@@ -94,6 +94,9 @@ h1 {
 .buy:active { transform: translateY(8px); box-shadow: 0 0 0 var(--ink); }
 .buy:focus-visible { outline-offset: 5px; }
 .buy-price { padding: 5px 12px; border-radius: 10px; background: var(--ink); color: var(--caption); font-size: 1.2rem; transform: rotate(-4deg); }
+.buy-systems { display: inline-flex; align-items: center; gap: 0.35em; }
+.buy-systems svg { width: 0.95em; height: 0.95em; }
+.buy-systems svg:first-child { margin-top: -0.14em; }
 .buy-wrap { display: inline-flex; flex-direction: column; align-items: center; }
 .buy-for { margin: 12px 0 0; font-size: 1rem; font-weight: 700; }
 .buy-note:not(:empty) { margin-top: 10px; font-size: 1rem; font-weight: 700; }
@@ -340,6 +343,10 @@ footer a:hover { color: var(--white); }
   }
   .phone-spot { scroll-snap-align: center; }
   .phone-spot .phone.phone { transform: none; }
+}
+@media (max-width: 400px) {
+  .buy { gap: 8px; padding-inline: 14px 10px; font-size: 1.15rem; }
+  .buy-price { padding-inline: 9px; font-size: 1rem; }
 }
 @media (max-width: 520px) {
   .studio ol { grid-template-columns: 1fr; gap: 26px; }
