@@ -15,6 +15,7 @@ const map = `# TownStoryMaker
 ## About the app
 
 - [TownStoryMaker](${link('/index.md')}): what it does, how it works, the price, what you need, and three sample stories
+- [Buy page](${link('/buy')}): what comes with the app, and what you need to run it
 - [Source code](${GITHUB_URL}): the app’s code on GitHub
 
 ${guideList('Guides: ')}

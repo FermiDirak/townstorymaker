@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { GITHUB_URL } from '../../components/TopBar';
 import { headline, included, lede, questions, samples, steps } from '../home';
 import { link, markdownResponse } from '../markdown';
-import { CHECKOUT_URL, PRICE } from '../price';
+import { PRICE } from '../price';
 
 export const dynamic = 'force-static';
 
@@ -39,7 +39,7 @@ ${PRICE}, paid once.
 
 What’s included: ${included}
 
-${CHECKOUT_URL ? `[Buy the download](${CHECKOUT_URL})` : 'The shop isn’t open yet.'}
+[Buy the app](${link('/buy')})
 
 ## Questions
 

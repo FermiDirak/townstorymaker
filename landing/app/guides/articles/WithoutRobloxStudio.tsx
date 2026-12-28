@@ -30,7 +30,7 @@ export default function WithoutRobloxStudio() {
           <h3>TownStoryMaker and an AI app</h3>
           <p>You chat. The AI builds a real 3D town, and you tell it what to change.</p>
           <p><strong>Pick it if</strong> you want the same characters every time, or more than one video.</p>
-          <p><strong>The catch:</strong> you need a Mac or a Windows PC, and <Link href="/#buy">it’s {PRICE}</Link>. The AI is separate.</p>
+          <p><strong>The catch:</strong> you need a Mac or a Windows PC, and <Link href="/buy">it’s {PRICE}</Link>. The AI is separate.</p>
         </section>
         <section className="way">
           <p className="way-tag">Easy</p>

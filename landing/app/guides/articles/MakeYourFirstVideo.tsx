@@ -9,7 +9,7 @@ export default function MakeYourFirstVideo() {
   return (
     <>
       <p className="lead">That video started as about 120 words and a chat with an AI. No drawing. No animating. No editing app.</p>
-      <p>You need a Mac or a Windows PC, <Link href="/#buy">our app</Link> and an AI app. <Link href="/guides/what-you-need">Here’s what that costs.</Link></p>
+      <p>You need a Mac or a Windows PC, <Link href="/buy">our app</Link> and an AI app. <Link href="/guides/what-you-need">Here’s what that costs.</Link></p>
 
       <Step number={1} title="Think of a dumb law">
         <p className="fill-in">In this town, it’s illegal to <span>______</span>.</p>

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://townstorymaker.com/#buy"><strong>Get the app</strong></a> ·
+  <a href="https://townstorymaker.com/buy"><strong>Get the app</strong></a> ·
   <a href="https://townstorymaker.com">Website</a> ·
   <a href="https://townstorymaker.com/guides">Guides</a> ·
   <a href="https://github.com/FermiDirak/townstorymaker/issues">Report a bug</a>
@@ -35,7 +35,7 @@ The painted clothes and sculpted hair in these pictures were added separately. T
 
 ## Install
 
-**[Get TownStorymaker for Mac and Windows](https://townstorymaker.com/#buy)** for $19.99. You pay once, it works on both, and it updates itself. If it isn't for you, you can get a [refund](https://townstorymaker.com/refunds) within 14 days.
+**[Get TownStorymaker for Mac and Windows](https://townstorymaker.com/buy)** for $19.99. You pay once, it works on both, and it updates itself. If it isn't for you, you can get a [refund](https://townstorymaker.com/refunds) within 14 days.
 
 Windows may warn you that it doesn't know the app yet, and some PCs block it. [Check yours first](https://townstorymaker.com/#questions).
 
